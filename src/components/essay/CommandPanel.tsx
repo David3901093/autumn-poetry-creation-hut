@@ -255,7 +255,8 @@ export default function CommandPanel({ workId }: Props) {
 
   return (
     <div className="w-full h-full flex flex-col overflow-hidden">
-      <div className="px-3 py-1.5 border-b border-border-subtle flex items-center justify-end">
+      <div className="px-3 py-2 border-b border-border-subtle flex items-center justify-between">
+        <span className="text-xs font-semibold text-text-secondary tracking-wider">对话</span>
         <button
           onClick={() => {
             if (messages.length === 0) return

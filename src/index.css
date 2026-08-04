@@ -1402,85 +1402,118 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   CommandDock -- 底部命令坞（横条 + 展开面板）
-   不浮动、不挡编辑区宽度。收起时一行高，展开时消息列表+输入区。
+   CommandDock -- 右侧固定竖向面板（不浮动）
+   收起：48px 窄竖条；展开：360px 侧栏，消息列表纵向滚动。
    ═══════════════════════════════════════════════════════════ */
 .command-dock {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
+  position: relative;
   background: var(--bg-surface);
-  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  transition: width 0.28s ease;
   z-index: 25;
-  box-shadow: 0 -2px 12px color-mix(in srgb, var(--bg-base) 30%, transparent);
+  box-shadow: -2px 0 12px color-mix(in srgb, var(--bg-base) 25%, transparent);
 }
-/* 消息+输入区：展开时撑开，收起时高度 0 隐藏 */
-.command-dock .command-dock-body {
-  overflow: hidden;
-  transition: height 0.3s ease, opacity 0.25s ease;
-  height: 0;
-  opacity: 0;
+.command-dock.collapsed {
+  width: 48px;
 }
-.command-dock.expanded .command-dock-body {
-  height: 340px;
-  opacity: 1;
-}
-/* 展开时 body 内部：消息列表可滚 + 输入区固定底部 */
-.command-dock.expanded .command-dock-body > * {
-  height: 100%;
+.command-dock.expanded {
+  width: 360px;
 }
 
-/* 底部横条（始终可见） */
-.command-dock-bar {
+/* 收起态：窄竖条入口 */
+.command-dock-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 48px;
+  height: 100%;
+  padding: 16px 0 20px 0;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg-elevated) 50%, transparent) 0%,
+    var(--bg-surface) 40%,
+    var(--bg-surface) 60%,
+    color-mix(in srgb, var(--bg-elevated) 40%, transparent) 100%);
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.command-dock-rail:hover {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 14%, var(--bg-surface)) 0%,
+    var(--bg-surface) 50%,
+    color-mix(in srgb, var(--accent) 10%, var(--bg-surface)) 100%);
+}
+.dock-rail-badge {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 8px;
+  padding: 1px 6px;
+  min-width: 18px;
+  text-align: center;
+}
+.dock-rail-icon {
+  font-size: 16px;
+}
+.dock-rail-text {
+  font-size: 11px;
+  font-weight: 600;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.35em;
+  color: var(--text-secondary);
+  flex: 1;
+}
+.command-dock-rail:hover .dock-rail-text {
+  color: var(--accent);
+}
+.dock-rail-arrow {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.command-dock-rail:hover .dock-rail-arrow {
+  color: var(--accent);
+}
+
+/* 展开态：内容区 */
+.command-dock-body {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 展开态：收起按钮（左边缘中部，类似侧边栏折叠按钮） */
+.command-dock-collapse {
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 24px;
+  height: 40px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 40px;
-  padding: 0 16px;
-  background: color-mix(in srgb, var(--bg-elevated) 40%, var(--bg-surface));
-  border: none;
-  border-top: 1px solid var(--border-subtle);
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px 0 0 8px;
   cursor: pointer;
-  transition: background 0.15s ease;
-  flex-shrink: 0;
-}
-.command-dock-bar:hover {
-  background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface));
-}
-.command-dock-icon {
-  font-size: 14px;
-  flex-shrink: 0;
-}
-.command-dock-title {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text-primary);
-}
-.command-dock-hint {
-  font-size: 10px;
-  color: var(--text-muted);
-  margin-left: 4px;
-  padding: 1px 8px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-}
-.command-dock-arrow {
-  margin-left: auto;
+  color: var(--text-secondary);
   font-size: 11px;
-  color: var(--text-muted);
-  transition: color 0.15s ease;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  box-shadow: -2px 2px 6px color-mix(in srgb, var(--bg-base) 35%, transparent);
 }
-.command-dock-bar:hover .command-dock-arrow {
+.command-dock-collapse:hover {
   color: var(--accent);
-}
-.command-dock-arrow.up  { /* ▲ 收起态 */
-}
-.command-dock-arrow.down { /* ▼ 展开态 */
-  transform: rotate(180deg);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+  transform: translateY(-50%) translateX(2px);
 }
 
 /* ═══════════════════════════════════════════════════════════

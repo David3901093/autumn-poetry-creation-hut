@@ -9,45 +9,64 @@ interface Props {
 }
 
 /**
- * 底部命令坞 -- 平时是底部一行横条（标题 + 箭头 + 摘要），
- * 点展开向上撑开消息列表 + 输入区。不浮动、不挡编辑区宽度、随时可用。
+ * 右侧命令坞 -- 固定在右侧的竖向面板，不浮动、不飘。
  *
- * 结构（固定在布局区底部，编辑区宽度始终完整）：
- *   收起：┌──────────────────────────┐
- *         │  编辑区（flex-1，宽度完整）  │
- *         ├──────────────────────────┤
- *         │ ✍ 写作Agent  ▲ (点展开)    │
- *         └──────────────────────────┘
- *   展开：┌──────────────────────────┐
- *         │  编辑区（高度收缩）         │
- *         ├──────────────────────────┤
- *         │ 消息列表（滚动，~340px）    │
- *         │ 输入框 + 发送              │
- *         └──────────────────────────┘
+ * 收起态：右侧一条窄竖条（48px），显示竖排标题 + 展开箭头。
+ * 展开态：360px 宽侧栏，消息列表纵向可滚动看完整历史 + 输入框。
+ *
+ * 编辑区高度始终完整，只让出右侧宽度。
+ *
+ *   收起：┌──────────────┬──┐
+ *         │              │写│
+ *         │  编辑区       │作│
+ *         │  （完整宽度）  │A │
+ *         │              │g │
+ *         │              │▸ │
+ *         └──────────────┴──┘
+ *   展开：┌──────────┬────────┐
+ *         │          │消息列表│
+ *         │ 编辑区    │(滚动)  │
+ *         │（让出360）│        │
+ *         │          │输入框  │
+ *         │          │[发送]  │
+ *         └──────────┴────────┘
  */
 export default function CommandDock({ title = '写作Agent', hint, children }: Props) {
   const [expanded, setExpanded] = useState(false)
 
   return (
     <div className={`command-dock ${expanded ? 'expanded' : 'collapsed'}`}>
-      {/* 消息+输入区：展开时撑开，收起时高度 0 隐藏 */}
-      <div className="command-dock-body">
-        {children}
-      </div>
+      {/* 展开：完整侧栏 */}
+      {expanded && (
+        <div className="command-dock-body">
+          {children}
+        </div>
+      )}
 
-      {/* 底部横条（始终可见，点击展开/收起） */}
-      <button
-        className="command-dock-bar"
-        onClick={() => setExpanded(v => !v)}
-        title={expanded ? '收起命令区' : '展开命令区'}
-      >
-        <span className="command-dock-icon">✍</span>
-        <span className="command-dock-title">{title}</span>
-        {hint && <span className="command-dock-hint">{hint}</span>}
-        <span className={`command-dock-arrow ${expanded ? 'down' : 'up'}`}>
-          {expanded ? '▼' : '▲'}
-        </span>
-      </button>
+      {/* 收起态：窄竖条入口 */}
+      {!expanded && (
+        <button
+          className="command-dock-rail"
+          onClick={() => setExpanded(true)}
+          title="展开命令区"
+        >
+          {hint && <span className="dock-rail-badge">{hint}</span>}
+          <span className="dock-rail-icon">✍</span>
+          <span className="dock-rail-text">{title}</span>
+          <span className="dock-rail-arrow">▸</span>
+        </button>
+      )}
+
+      {/* 展开态：顶部收回按钮 */}
+      {expanded && (
+        <button
+          className="command-dock-collapse"
+          onClick={() => setExpanded(false)}
+          title="收起命令区"
+        >
+          ▸
+        </button>
+      )}
     </div>
   )
 }

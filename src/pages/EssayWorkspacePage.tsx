@@ -136,10 +136,8 @@ export default function EssayWorkspacePage() {
         </div>
       </div>
 
-      {/* 根据文体选择不同布局 + 底部命令坞 */}
-      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        {/* 上：文体布局区（侧边栏 + 编辑区），flex-1 撑满 */}
-        <div className="flex-1 flex min-h-0 overflow-hidden">
+      {/* 根据文体选择不同布局 + 右侧命令坞 */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
         {current.category === 'essay' && (
           /* 散文：书籍单页布局 */
           <div className="layout-book flex-1">
@@ -217,14 +215,13 @@ export default function EssayWorkspacePage() {
             </div>
           </div>
         )}
-        </div>
 
-        {/* 下：底部命令坞（横条 + 展开面板，不浮动不挡编辑区） */}
+        {/* 右侧命令坞：固定竖向面板，不浮动。收起 48px 窄条，展开 360px 侧栏 */}
         <CommandDock
-          title={current.category === 'essay' ? '✍ 写作Agent'
-            : current.category === 'script' ? '🎭 剧本Agent'
-            : current.category === 'poetry' ? '💭 灵感Agent'
-            : '⚙ 命令Agent'}
+          title={current.category === 'essay' ? '写作Agent'
+            : current.category === 'script' ? '剧本Agent'
+            : current.category === 'poetry' ? '灵感Agent'
+            : '命令Agent'}
         >
           <CommandPanel workId={current.id!} />
         </CommandDock>
