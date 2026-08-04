@@ -330,8 +330,8 @@ export default function HomePage() {
                     <div
                       key={w.id}
                       onClick={() => navigate(`/essay/${w.id}`)}
-                      className="flex items-center gap-5 py-5 border-b border-border cursor-pointer group transition-all hover:px-2 hover:rounded-lg hover:border-transparent hover:bg-bg-hover"
-                      style={{ marginLeft: -8, marginRight: -8, paddingLeft: 8, paddingRight: 8 }}
+                      className="bookshelf-card flex items-center gap-5 py-5 border-b border-border cursor-pointer group transition-all hover:rounded-lg hover:border-transparent hover:bg-bg-hover"
+                      style={{ marginLeft: -8, marginRight: -8, paddingLeft: 16, paddingRight: 8 }}
                     >
                       <div className="flex-shrink-0 text-text-muted group-hover:text-accent transition-colors" style={{ fontFamily: 'var(--font-serif)', fontSize: 34, fontWeight: 400, width: 44, textAlign: 'center', lineHeight: 1 }}>
                         {(w.title || '?').charAt(0)}

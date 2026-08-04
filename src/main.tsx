@@ -31,11 +31,11 @@ const THEME_INIT_KEY = 'autumn-theme-initialized'
 let savedTheme: string
 if (!localStorage.getItem(THEME_INIT_KEY)) {
   // 首次进入新项目，强制 sage
-  savedTheme = 'sage'
-  localStorage.setItem('autumn-theme', 'sage')
+  savedTheme = 'bamboo'
+  localStorage.setItem('autumn-theme', 'bamboo')
   localStorage.setItem(THEME_INIT_KEY, '1')
 } else {
-  savedTheme = localStorage.getItem('autumn-theme') || 'sage'
+  savedTheme = localStorage.getItem('autumn-theme') || 'bamboo'
 }
 const THEME_MIGRATE: Record<string, string> = {
   work: 'forge', midnight: 'forge', ocean: 'forge', graphite: 'forge',

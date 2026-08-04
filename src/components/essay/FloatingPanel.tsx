@@ -5,10 +5,10 @@ export type PanelVariant = 'note' | 'curtain' | 'bubble' | 'panel'
 
 /** 每个 variant 的默认位置（相对于 layout 容器的 right/bottom 偏移） */
 const DEFAULT_POS: Record<PanelVariant, { right: number; top: number; width: number; height: number | 'auto' }> = {
-  note:    { right: 20,  top: 10,  width: 380, height: 'auto' },
-  curtain: { right: 20,  top: 10,  width: 340, height: 'auto' },
-  bubble:  { right: 24,  top: 12,  width: 360, height: 'auto' },
-  panel:   { right: 20,  top: 10,  width: 420, height: 'auto' },
+  note:    { right: 24,  top: 14,  width: 520, height: 'auto' },
+  curtain: { right: 24,  top: 14,  width: 500, height: 'auto' },
+  bubble:  { right: 28,  top: 14,  width: 500, height: 'auto' },
+  panel:   { right: 24,  top: 14,  width: 540, height: 'auto' },
 }
 
 /** 变体对应的标题文字 */

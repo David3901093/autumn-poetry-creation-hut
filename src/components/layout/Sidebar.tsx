@@ -217,10 +217,10 @@ function NavLeafButton({
       onClick={() => onSelect(leaf.id)}
       title={collapsed ? leaf.label : undefined}
       className={`
-        w-full flex items-center gap-2 text-sm transition-colors
+        novel-bookmark-item w-full flex items-center gap-2 text-sm transition-all
         ${collapsed ? 'justify-center px-0 py-2.5' : 'pr-3 py-1.5'}
         ${active
-          ? 'text-accent bg-accent/10 border-r-2 border-accent'
+          ? 'active text-accent bg-accent/10'
           : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
         }
       `}

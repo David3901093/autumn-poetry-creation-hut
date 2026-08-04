@@ -52,6 +52,25 @@ export function MarkdownLite({ text }: { text: string }) {
     if (line.startsWith('# ')) { flushPara(); blocks.push(<h1 key={key++}>{inlineFmt(line.slice(2))}</h1>); continue }
     // 分隔线
     if (line === '---' || line === '***') { flushPara(); blocks.push(<hr key={key++} className="sf-rule" />); continue }
+    // 剧本对白（人名：对白 / 人名：（动作）对白）
+    const dialogueMatch = line.match(/^(\s{0,2})([^\s:：]{2,8})[：:]\s*(.*)$/)
+    if (dialogueMatch && !line.startsWith('##') && !line.startsWith('#')) {
+      flushPara()
+      blocks.push(
+        <p key={key++} style={{ textIndent: 0 }}>
+          <span className="script-dialogue-name">{dialogueMatch[2]}</span>
+          <span style={{ color: 'var(--text-muted)' }}>：{dialogueMatch[3]}</span>
+        </p>
+      )
+      continue
+    }
+    // 剧本动作指示（（xxx）或（xxx））
+    const actionMatch = line.match(/^\s*[（(]([^）)]+)[）)]\s*$/)
+    if (actionMatch) {
+      flushPara()
+      blocks.push(<p key={key++} className="script-action-note" style={{ textIndent: 0 }}>（{actionMatch[1]}）</p>)
+      continue
+    }
     // 引用
     if (line.startsWith('> ')) { flushPara(); blocks.push(<blockquote key={key++}>{inlineFmt(line.slice(2))}</blockquote>); continue }
     // 列表项（- / * / 数字. ）

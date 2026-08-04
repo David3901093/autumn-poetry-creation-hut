@@ -29,11 +29,11 @@ const PROVIDER_OPTIONS: { value: AIProvider; label: string; cors: boolean; hint:
 ]
 
 const THEME_OPTIONS = [
-  { value: 'sage',    label: '露未晞', emoji: '🌿', desc: '「蒹葭苍苍，白露为霜」— 清晨草叶，露光初现（默认）', swatches: ['#F5F8F2', '#7BAE7E', '#4A5C46'] },
-  { value: 'ink',     label: '墨池烟', emoji: '🖋', desc: '「墨池飞出北溟鱼」— 浓墨素纸，笔走龙蛇', swatches: ['#F7F5F0', '#3B3530', '#7A7468'] },
-  { value: 'ancient', label: '黄卷灯', emoji: '🕯', desc: '「青灯黄卷」— 古籍泛黄，线装灯下', swatches: ['#E8D9B8', '#8B3A2A', '#B88858'] },
-  { value: 'autumn',  label: '霜叶晚', emoji: '🍂', desc: '「停车坐爱枫林晚」— 秋日枫红，暖意含凉', swatches: ['#F5EFE8', '#C97A3A', '#DAA878'] },
-  { value: 'night',   label: '月如霜', emoji: '🌙', desc: '「床前明月光，疑是地上霜」— 深夜清辉，素月孤悬', swatches: ['#1A1E28', '#B8C4D8', '#A0A8B8'] },
+  { value: 'bamboo',  label: '翠竹居', emoji: '🎋', desc: '「独坐幽篁里，弹琴复长啸」- 竹林深处，清幽翠绿（默认）', swatches: ['#F3F7F0', '#5E9E63', '#445C42'] },
+  { value: 'ink',     label: '墨池烟', emoji: '🖋', desc: '「墨池飞出北溟鱼」- 浓墨素纸，笔走龙蛇', swatches: ['#F7F5F0', '#3B3530', '#7A7468'] },
+  { value: 'ancient', label: '黄卷灯', emoji: '🕯', desc: '「青灯黄卷」- 古籍泛黄，线装灯下', swatches: ['#E8D9B8', '#8B3A2A', '#B88858'] },
+  { value: 'autumn',  label: '霜叶晚', emoji: '🍂', desc: '「停车坐爱枫林晚」- 秋日枫红，暖意含凉', swatches: ['#F5EFE8', '#C97A3A', '#DAA878'] },
+  { value: 'night',   label: '月如霜', emoji: '🌙', desc: '「床前明月光，疑是地上霜」- 深夜清辉，素月孤悬', swatches: ['#1A1E28', '#B8C4D8', '#A0A8B8'] },
 ]
 
 export default function AIConfigPanel() {
@@ -89,7 +89,7 @@ export default function AIConfigPanel() {
   // 订阅日志变化
   const logs = useSyncExternalStore(subscribeLogs, getLogs)
 
-  const [currentTheme, setCurrentTheme] = useState(() => localStorage.getItem('autumn-theme') || 'sage')
+  const [currentTheme, setCurrentTheme] = useState(() => localStorage.getItem('autumn-theme') || 'bamboo')
   const currentProviderInfo = PROVIDER_OPTIONS.find((p) => p.value === config.provider)
 
   const handleTest = async () => {

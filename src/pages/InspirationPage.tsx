@@ -13,6 +13,7 @@ import { runAgent } from '../lib/agent/agent-runner'
 import { buildInspirationAgentSystemPrompt } from '../lib/agent/agent-prompt'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
 import { MarkdownLite } from '../components/shared/MarkdownLite'
+import SalonCanvas from '../components/salon/SalonCanvas'
 import type { Category } from '../stores/category'
 
 export default function InspirationPage() {
@@ -20,6 +21,7 @@ export default function InspirationPage() {
   const { sessions, current, messages, loadSessions, loadSession, createSession, removeSession, renameSession, addMessage, editMessageAndTruncate, saveOutline } = useInspirationStore()
   const essayCreate = useEssayWorkStore((s) => s.create)
   const setActive = useCategoryStore((s) => s.setActive)
+  const [currentTheme, setCurrentTheme] = useState(() => localStorage.getItem('autumn-theme') || 'bamboo')
 
   const [input, setInput] = useState('')
   const [streaming, setStreaming] = useState(false)
@@ -30,7 +32,7 @@ export default function InspirationPage() {
   const [outlineText, setOutlineText] = useState('')
   const [generatingOutline, setGeneratingOutline] = useState(false)
   const [inputExpanded, setInputExpanded] = useState(false)
-  const [outlineCollapsed, setOutlineCollapsed] = useState(false)
+  const [outlineCollapsed, setOutlineCollapsed] = useState(true)
   const [headerCollapsed, setHeaderCollapsed] = useState(false)
   // 文体选择对话框
   const [showStylePicker, setShowStylePicker] = useState(false)
@@ -43,6 +45,37 @@ export default function InspirationPage() {
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
+  const [scrollY, setScrollY] = useState(0)
+
+  // 视差滚动：监听对话区滚动位置
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onScroll = () => setScrollY(el.scrollTop)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // 大师数据
+  const masters = [
+    { name: '屈原', years: '前340-278', quote: '路漫漫其修远兮', top: '8%', left: '8%' },
+    { name: '司马迁', years: '前145-87', quote: '究天人之际', top: '15%', left: '72%' },
+    { name: '韩愈', years: '768-824', quote: '文以载道', top: '55%', left: '5%' },
+    { name: '苏轼', years: '1037-1101', quote: '一蓑烟雨', top: '62%', left: '78%' },
+    { name: '鲁迅', years: '1881-1936', quote: '直面惨淡', top: '40%', left: '85%' },
+    { name: '史铁生', years: '1951-2010', quote: '我与地坛', top: '80%', left: '15%' },
+  ]
+
+  // 监听主题变化
+  useEffect(() => {
+    const handler = () => setCurrentTheme(localStorage.getItem('autumn-theme') || 'bamboo')
+    window.addEventListener('themechange', handler)
+    window.addEventListener('storage', handler)
+    return () => {
+      window.removeEventListener('themechange', handler)
+      window.removeEventListener('storage', handler)
+    }
+  }, [])
 
   useEffect(() => {
     loadSessions().then(async () => {
@@ -333,12 +366,45 @@ export default function InspirationPage() {
   }
 
   return (
-    <div className="h-screen bg-bg-base flex flex-col overflow-hidden">
+    <div className="h-screen flex flex-col overflow-hidden salon-parallax">
       <GlobalTopBar hidden={headerCollapsed} />
+
+      {/* 视差背景层 */}
+      <div className="salon-sky" />
+      {/* CSS 星点（背景层，始终显示） */}
+      <div className="salon-stars-far" style={{ transform: `translateY(${scrollY * 0.1}px)` }}>
+        {Array.from({ length: 30 }).map((_, i) => {
+          const top = (i * 37 + 13) % 100
+          const left = (i * 53 + 7) % 100
+          const size = 1 + (i % 3)
+          const delay = (i % 7) * 0.4
+          return (
+            <div key={i} className="salon-star" style={{
+              top: `${top}%`, left: `${left}%`,
+              width: `${size}px`, height: `${size}px`,
+              animationDelay: `${delay}s`,
+            }} />
+          )
+        })}
+        {/* Canvas 主题粒子（竹叶/墨点/烛火/枫叶） */}
+        <SalonCanvas theme={currentTheme} />
+      </div>
+      {/* 月亮（25% 速度）-- 银白月光 */}
+      <div className="salon-moon" style={{ top: '60px', right: '12%', transform: `translateY(${scrollY * 0.25}px)` }} />
+      {/* 大师剪影（40% 速度） */}
+      <div className="salon-masters" style={{ transform: `translateY(${scrollY * 0.4}px)` }}>
+        {masters.map((m, i) => (
+          <div key={i} className="salon-master" style={{ top: m.top, left: m.left, animationDelay: `${i * 0.8}s` }}>
+            <div className="name">{m.name}</div>
+            <div className="years">{m.years}</div>
+            <div className="quote">{m.quote}</div>
+          </div>
+        ))}
+      </div>
 
       {/* ── 标题栏（可折叠：折叠时不渲染） ── */}
       {!headerCollapsed && (
-      <div className="flex-shrink-0 border-b border-border px-3 flex items-center justify-between bg-bg-base" style={{ height: 36 }}>
+      <div className="flex-shrink-0 salon-header px-3 flex items-center justify-between" style={{ height: 36 }}>
         <>
         <div className="flex items-center gap-2 min-w-0">
           <h1 className="text-sm font-medium text-text-primary truncate" style={{ fontFamily: 'var(--font-serif)' }}>
@@ -497,10 +563,10 @@ export default function InspirationPage() {
       )}
 
       {/* ── 对话流（占满剩余空间） ── */}
-      <div ref={scrollRef} className="flex-1 overflow-auto min-h-0">
+      <div ref={scrollRef} className="flex-1 overflow-auto min-h-0 salon-dialogue">
         <div className="max-w-3xl mx-auto px-6 py-6 space-y-4">
           {messages.length === 0 && !streaming && (
-            <div className="text-center py-16">
+            <div className="text-center py-16 salon-welcome">
               <p className="text-text-secondary text-sm mb-2" style={{ fontFamily: 'var(--font-serif)', fontSize: 18 }}>
                 欢迎来到灵感沙龙
               </p>
@@ -519,7 +585,7 @@ export default function InspirationPage() {
           ))}
 
           {streaming && streamText && (
-            <div className="p-4 rounded-xl bg-bg-surface border border-border">
+            <div className="p-4 rounded-xl salon-msg border border-white/10">
               <div className="text-[10px] font-medium mb-1.5" style={{ color: 'var(--accent)' }}>大师</div>
               <div className="text-sm text-text-primary sf-prose" style={{ fontFamily: 'var(--font-serif)', lineHeight: 1.75 }}>
                 <MarkdownLite text={streamText} />
@@ -536,7 +602,7 @@ export default function InspirationPage() {
       </div>
 
       {/* ── 输入区（streaming 时收成最小，只留停止按钮） ── */}
-      <div className="flex-shrink-0 border-t border-border bg-bg-surface">
+      <div className="flex-shrink-0 salon-input">
         <div className="max-w-3xl mx-auto px-4 py-2">
           {streaming ? (
             /* streaming 时：只显示一个居中的停止按钮，输入框隐藏 */
@@ -652,7 +718,7 @@ function MsgBubble({ m, onEdit }: { m: { id?: number; role: 'user' | 'assistant'
   return (
     <div className={[
       'p-4 rounded-xl',
-      m.role === 'user' ? 'bg-bg-hover' : 'bg-bg-surface border border-border',
+      m.role === 'user' ? 'salon-msg salon-msg-user' : 'salon-msg border border-white/10',
     ].join(' ')}>
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-[10px] font-medium" style={{ color: m.role === 'user' ? 'var(--text-muted)' : 'var(--accent)' }}>

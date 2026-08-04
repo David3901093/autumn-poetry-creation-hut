@@ -288,7 +288,7 @@ export default function WorkspacePage() {
       />
 
       {/* 主面板 */}
-      <main className="flex-1 overflow-y-auto p-6 relative">
+      <main className="flex-1 overflow-y-auto p-6 relative novel-scroll-bg">
         {/* 属性面板切换按钮 */}
         <button
           onClick={() => setShowProperties(v => !v)}
