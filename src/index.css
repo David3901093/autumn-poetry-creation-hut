@@ -334,7 +334,43 @@ body {
 }
 
 /* ── 小眉标文字 ───────────────────────────────────── */
-.sec-eye {
+/* 侧边栏内容区：垂直流 + 最小高度，内容自然滚动 */
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 侧边栏"设定"标题区：点 · 中文字 · 英文小标 */
+.sidebar-eye {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 12px 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+.sidebar-eye-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  flex-shrink: 0;
+}
+.sidebar-eye-text {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-primary);
+}
+.sidebar-eye-sub {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
   font-family: var(--font-sans);
   font-size: 10px;
   letter-spacing: 3px;
@@ -838,6 +874,10 @@ body {
   flex: 1;
   position: relative;
   overflow: hidden;
+  padding: 12px 18px 12px 20px;
+  box-sizing: border-box;
+  /* 编辑区与面板区的视觉分界：右侧淡竖线 + 渐变内阴影 */
+  box-shadow: inset -2px 0 8px -4px color-mix(in srgb, var(--bg-base) 50%, transparent);
   /* 书页：左侧折痕阴影 + 纸张底色 + 中线书脊淡线 */
   background:
     linear-gradient(90deg,
@@ -1278,6 +1318,13 @@ body {
 .sidebar-collapsible.collapsed {
   width: 48px !important;
   padding: 0 !important;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-elevated) 60%, transparent) 0%,
+      var(--bg-surface) 40%,
+      var(--bg-surface) 60%,
+      color-mix(in srgb, var(--bg-elevated) 50%, transparent) 100%) !important;
+  box-shadow: inset 4px 0 8px -4px color-mix(in srgb, var(--bg-base) 50%, transparent);
 }
 .sidebar-collapsible.collapsed .sidebar-inner {
   opacity: 0;
@@ -1290,25 +1337,28 @@ body {
   right: -12px;
   transform: translateY(-50%);
   z-index: 25;
-  width: 22px;
-  height: 36px;
+  width: 26px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 8px 8px 0;
   cursor: pointer;
-  color: var(--text-muted);
-  font-size: 10px;
-  transition: all 0.15s ease;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.2s ease;
   box-shadow: 2px 2px 6px color-mix(in srgb, var(--bg-base) 40%, transparent);
 }
 .sidebar-collapse-btn:hover {
   color: var(--accent);
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+  transform: translateY(-50%) translateX(-2px);
 }
-/* 折叠态的展开入口（侧边栏内部居中） */
+/* 折叠态的展开入口（侧边栏内部居中）— 精致竖排标签 */
 .sidebar-expand-hint {
   position: absolute;
   top: 0; bottom: 0; left: 0; right: 0;
@@ -1316,17 +1366,36 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 14px;
   cursor: pointer;
-  color: var(--text-muted);
-  transition: color 0.15s ease;
+  color: var(--text-secondary);
+  transition: color 0.2s ease, background 0.2s ease;
   z-index: 20;
+  padding: 12px 0;
 }
-.sidebar-expand-hint:hover { color: var(--accent); }
+.sidebar-expand-hint:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
 .sidebar-expand-hint .expand-icon {
-  font-size: 18px;
+  font-size: 14px;
   transform: rotate(90deg);
   display: inline-block;
+  opacity: 0.9;
+}
+.sidebar-expand-hint .expand-text {
+  font-size: 11px;
+  font-weight: 600;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.35em;
+  opacity: 0.85;
+}
+.sidebar-expand-hint .expand-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.6;
+  margin: 4px 0;
 }
 .sidebar-expand-hint .expand-label {
   font-size: 9px;

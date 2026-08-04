@@ -93,7 +93,11 @@ export default function EssaySidebar({ workId, category }: Props) {
 
   return (
     <div className="w-full h-full space-y-3 overflow-auto">
-      <div className="sec-eye">设定（可选）</div>
+      <div className="sidebar-eye">
+        <span className="sidebar-eye-dot" />
+        <span className="sidebar-eye-text">设定</span>
+        <span className="sidebar-eye-sub">SET · 可选</span>
+      </div>
 
       {/* 小分类（自定义类别不显示下拉，因为类别自带提示词） */}
       {category !== 'custom' ? (

@@ -242,7 +242,7 @@ export default function BodyPanel({ workId, category }: Props) {
     : '📖 散文'
 
   return (
-    <div className={`flex-1 flex flex-col min-w-0 ${bgClass}`}>
+    <div className={`flex-1 flex flex-col min-w-0 ${bgClass}`} style={{ marginRight: 540 }}>
       {/* 顶部 tab */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-border">
         <div className="flex items-center gap-3">
