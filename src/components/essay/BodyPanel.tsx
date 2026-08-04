@@ -3,6 +3,7 @@ import { useEssayWorkStore } from '../../stores/essay-work'
 
 interface Props {
   workId: number
+  category?: string
 }
 
 /**
@@ -16,8 +17,13 @@ interface Props {
  * - 编辑模式：textarea 直接是 markdown
  * - 可视化模式：contentEditable 里是 HTML，保存时转 markdown；加载时 markdown 转 HTML
  */
-export default function BodyPanel({ workId }: Props) {
+export default function BodyPanel({ workId, category }: Props) {
   const work = useEssayWorkStore((s) => s.current)
+
+  // 根据文体决定背景 class
+  const bgClass = category === 'script' ? 'script-body-bg'
+    : category === 'poetry' ? 'poetry-body-bg'
+    : 'essay-body-bg'
   const updateBody = useEssayWorkStore((s) => s.updateBody)
   const stageBody = useEssayWorkStore((s) => s.stageBody)
   const [mode, setMode] = useState<'edit' | 'visual'>('edit')
@@ -82,6 +88,25 @@ export default function BodyPanel({ workId }: Props) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [work?.id])
+
+  // 外部更新 body 时（如命令区插入正文），同步到编辑区和可视化区
+  // 用 updatedAt 判断是否是外部更新（不是用户自己编辑触发的）
+  const lastBodyUpdate = useRef(0)
+  useEffect(() => {
+    if (!work?.body) return
+    // 如果 work.updatedAt 比上次记录的新，说明是外部更新（插入/恢复等）
+    if (work.updatedAt && work.updatedAt !== lastBodyUpdate.current) {
+      lastBodyUpdate.current = work.updatedAt
+      // 只在 text 跟 work.body 不一致时更新（避免用户正在打字时覆盖）
+      if (text !== work.body) {
+        setText(work.body)
+        if (mode === 'visual' && visualRef.current) {
+          visualRef.current.innerHTML = mdToHtml(work.body)
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [work?.updatedAt])
 
   // 切到可视化模式 / 进出专注模式时，初始化 innerHTML（只在未初始化时设，不覆盖用户编辑）
   useEffect(() => {
@@ -211,69 +236,36 @@ export default function BodyPanel({ workId }: Props) {
 
   const wordCount = mode === 'visual' ? visualWordCount : (text.trim() ? text.trim().length : 0)
 
-  const toolbar = mode === 'edit' ? (
-    <div className="sticky top-0 z-10 bg-bg-base flex flex-wrap gap-1 mb-3 pb-2 border-b border-border-subtle">
-      <ToolBtn onClick={doUndo} title="撤销 (Ctrl+Z)">↶</ToolBtn>
-      <ToolBtn onClick={doRedo} title="恢复 (Ctrl+Y)">↷</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => insertLinePrefix('# ')} title="一级标题">H1</ToolBtn>
-      <ToolBtn onClick={() => insertLinePrefix('## ')} title="二级标题">H2</ToolBtn>
-      <ToolBtn onClick={() => insertLinePrefix('### ')} title="三级标题">H3</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => insertMarkdown('**', '**', '加粗')} title="加粗" bold>B</ToolBtn>
-      <ToolBtn onClick={() => insertMarkdown('*', '*', '斜体')} title="斜体" italic>I</ToolBtn>
-      <ToolBtn onClick={() => insertMarkdown('`', '`', '代码')} title="行内代码">{'<>'}</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => insertLinePrefix('> ')} title="引用">"</ToolBtn>
-      <ToolBtn onClick={() => insertLinePrefix('- ')} title="无序列表">•</ToolBtn>
-      <ToolBtn onClick={() => insertLinePrefix('1. ')} title="有序列表">1.</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => { const next = text + '\n---\n'; setText(next); scheduleSave(next) }} title="分隔线">─</ToolBtn>
-      <ToolBtn onClick={insertTable} title="表格">▦</ToolBtn>
-    </div>
-  ) : (
-    <div className="sticky top-0 z-10 bg-bg-base flex flex-wrap gap-1 mb-3 pb-2 border-b border-border-subtle">
-      <ToolBtn onClick={() => execCmd('undo')} title="撤销 (Ctrl+Z)">↶</ToolBtn>
-      <ToolBtn onClick={() => execCmd('redo')} title="恢复 (Ctrl+Y)">↷</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => execCmd('formatBlock', '<h1>')} title="一级标题">H1</ToolBtn>
-      <ToolBtn onClick={() => execCmd('formatBlock', '<h2>')} title="二级标题">H2</ToolBtn>
-      <ToolBtn onClick={() => execCmd('formatBlock', '<h3>')} title="三级标题">H3</ToolBtn>
-      <ToolBtn onClick={() => execCmd('formatBlock', '<p>')} title="正文">P</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => execCmd('bold')} title="加粗" bold>B</ToolBtn>
-      <ToolBtn onClick={() => execCmd('italic')} title="斜体" italic>I</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => execCmd('formatBlock', '<blockquote>')} title="引用">"</ToolBtn>
-      <ToolBtn onClick={() => execCmd('insertUnorderedList')} title="无序列表">•</ToolBtn>
-      <ToolBtn onClick={() => execCmd('insertOrderedList')} title="有序列表">1.</ToolBtn>
-      <Sep />
-      <ToolBtn onClick={() => execCmd('insertHorizontalRule')} title="分隔线">─</ToolBtn>
-    </div>
-  )
+  /** 根据文体给出封面/卷轴标签 */
+  const genreLabel = category === 'script' ? '🎭 剧本'
+    : category === 'poetry' ? '🖌 诗歌'
+    : '📖 散文'
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-bg-base">
+    <div className={`flex-1 flex flex-col min-w-0 ${bgClass}`}>
       {/* 顶部 tab */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-        <div className="flex gap-1">
-          <ModeBtn active={mode === 'edit'} onClick={() => {
-            // 切到 edit：从 visual 读 HTML 转 md
-            if (mode === 'visual' && visualRef.current) {
-              const md = htmlToMd(visualRef.current.innerHTML)
-              setText(md); scheduleSave(md)
-            }
-            visualInitRef.current = false
-            setMode('edit')
-          }}>编辑</ModeBtn>
-          <ModeBtn active={mode === 'visual'} onClick={() => {
-            // 切到 visual：把 md 转 HTML 填进 contentEditable
-            if (visualRef.current) {
-              visualRef.current.innerHTML = mdToHtml(text)
-              visualInitRef.current = true
-            }
-            setMode('visual')
-          }}>可视化</ModeBtn>
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] text-text-muted font-medium tracking-wider">{genreLabel}</span>
+          <div className="flex gap-1">
+            <ModeBtn active={mode === 'edit'} onClick={() => {
+              // 切到 edit：从 visual 读 HTML 转 md
+              if (mode === 'visual' && visualRef.current) {
+                const md = htmlToMd(visualRef.current.innerHTML)
+                setText(md); scheduleSave(md)
+              }
+              visualInitRef.current = false
+              setMode('edit')
+            }}>编辑</ModeBtn>
+            <ModeBtn active={mode === 'visual'} onClick={() => {
+              // 切到 visual：把 md 转 HTML 填进 contentEditable
+              if (visualRef.current) {
+                visualRef.current.innerHTML = mdToHtml(text)
+                visualInitRef.current = true
+              }
+              setMode('visual')
+            }}>可视化</ModeBtn>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs text-text-muted">{wordCount} 字</span>
@@ -288,11 +280,53 @@ export default function BodyPanel({ workId }: Props) {
         </div>
       </div>
 
+      {/* 工具栏（顶格，在内容区外面） */}
+      {mode === 'edit' && (
+        <div className="sticky top-0 z-20 flex flex-wrap gap-1 px-6 py-2 border-b border-border-subtle" style={{ backgroundColor: 'var(--bg-base)' }}>
+          <ToolBtn onClick={doUndo} title="撤销 (Ctrl+Z)">↶</ToolBtn>
+          <ToolBtn onClick={doRedo} title="恢复 (Ctrl+Y)">↷</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => insertLinePrefix('# ')} title="一级标题">H1</ToolBtn>
+          <ToolBtn onClick={() => insertLinePrefix('## ')} title="二级标题">H2</ToolBtn>
+          <ToolBtn onClick={() => insertLinePrefix('### ')} title="三级标题">H3</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => insertMarkdown('**', '**', '加粗')} title="加粗" bold>B</ToolBtn>
+          <ToolBtn onClick={() => insertMarkdown('*', '*', '斜体')} title="斜体" italic>I</ToolBtn>
+          <ToolBtn onClick={() => insertMarkdown('`', '`', '代码')} title="行内代码">{'<>'}</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => insertLinePrefix('> ')} title="引用">"</ToolBtn>
+          <ToolBtn onClick={() => insertLinePrefix('- ')} title="无序列表">•</ToolBtn>
+          <ToolBtn onClick={() => insertLinePrefix('1. ')} title="有序列表">1.</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => { const next = text + '\n---\n'; setText(next); scheduleSave(next) }} title="分隔线">─</ToolBtn>
+          <ToolBtn onClick={insertTable} title="表格">▦</ToolBtn>
+        </div>
+      )}
+      {mode === 'visual' && (
+        <div className="sticky top-0 z-20 flex flex-wrap gap-1 px-6 py-2 border-b border-border-subtle" style={{ backgroundColor: 'var(--bg-base)' }}>
+          <ToolBtn onClick={() => execCmd('undo')} title="撤销 (Ctrl+Z)">↶</ToolBtn>
+          <ToolBtn onClick={() => execCmd('redo')} title="恢复 (Ctrl+Y)">↷</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => execCmd('formatBlock', '<h1>')} title="一级标题">H1</ToolBtn>
+          <ToolBtn onClick={() => execCmd('formatBlock', '<h2>')} title="二级标题">H2</ToolBtn>
+          <ToolBtn onClick={() => execCmd('formatBlock', '<h3>')} title="三级标题">H3</ToolBtn>
+          <ToolBtn onClick={() => execCmd('formatBlock', '<p>')} title="正文">P</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => execCmd('bold')} title="加粗" bold>B</ToolBtn>
+          <ToolBtn onClick={() => execCmd('italic')} title="斜体" italic>I</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => execCmd('formatBlock', '<blockquote>')} title="引用">"</ToolBtn>
+          <ToolBtn onClick={() => execCmd('insertUnorderedList')} title="无序列表">•</ToolBtn>
+          <ToolBtn onClick={() => execCmd('insertOrderedList')} title="有序列表">1.</ToolBtn>
+          <Sep />
+          <ToolBtn onClick={() => execCmd('insertHorizontalRule')} title="分隔线">─</ToolBtn>
+        </div>
+      )}
+
       {/* 内容 */}
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto" style={{ paddingLeft: 24, paddingRight: 0, paddingTop: 24, paddingBottom: 24 }}>
         {mode === 'edit' ? (
           <>
-            {toolbar}
             <textarea
               ref={editorRef}
               value={text}
@@ -300,12 +334,11 @@ export default function BodyPanel({ workId }: Props) {
               onBlur={() => updateBody(workId, text)}
               placeholder="正文将在这里累积。在左侧命令区让 AI 写一段，点 [插入] 即可进入这里。"
               className="w-full h-full bg-transparent text-text-primary resize-none outline-none"
-              style={{ fontFamily: 'var(--font-serif)', fontSize: 16, lineHeight: 'var(--line-height-base, 1.7)' }}
+              style={{ fontFamily: 'var(--font-serif)', fontSize: 16, lineHeight: 'var(--line-height-base, 1.7)', paddingRight: 8 }}
             />
           </>
         ) : (
           <>
-            {toolbar}
             <div
               ref={visualRef}
               contentEditable
@@ -313,7 +346,7 @@ export default function BodyPanel({ workId }: Props) {
               onInput={handleVisualInput}
               onBlur={() => updateBody(workId, text)}
               className="sf-prose w-full min-h-full outline-none"
-              style={{ maxWidth: 'var(--reading-width, 768px)', margin: '0 auto', minHeight: '60vh' }}
+              style={{ minHeight: '60vh', paddingRight: 8 }}
             />
           </>
         )}
@@ -351,8 +384,7 @@ export default function BodyPanel({ workId }: Props) {
                   fontFamily: 'var(--font-serif)',
                   fontSize: 18,
                   lineHeight: 'var(--line-height-base, 1.8)',
-                  maxWidth: 'var(--reading-width, 768px)',
-                  margin: '0 auto',
+                  paddingRight: 8,
                 }}
               />
             ) : (
@@ -362,7 +394,7 @@ export default function BodyPanel({ workId }: Props) {
                 suppressContentEditableWarning
                 onInput={handleVisualInput}
                 className="sf-prose w-full min-h-full outline-none"
-                style={{ maxWidth: 'var(--reading-width, 768px)', margin: '0 auto' }}
+                style={{ paddingRight: 8 }}
               />
             )}
           </div>

@@ -92,7 +92,7 @@ export default function EssaySidebar({ workId, category }: Props) {
   }
 
   return (
-    <aside className="w-64 flex-shrink-0 border-r border-border bg-bg-surface p-4 space-y-3 overflow-auto">
+    <div className="w-full h-full space-y-3 overflow-auto">
       <div className="sec-eye">设定（可选）</div>
 
       {/* 小分类（自定义类别不显示下拉，因为类别自带提示词） */}
@@ -188,7 +188,7 @@ export default function EssaySidebar({ workId, category }: Props) {
           </Field>
         </>
       )}
-    </aside>
+    </div>
   )
 }
 

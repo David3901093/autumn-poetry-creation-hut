@@ -133,11 +133,65 @@ export default function EssayWorkspacePage() {
         </div>
       </div>
 
-      {/* 三栏：侧边栏 + 命令区 + 正文区（各自滚动，侧边栏永远可见） */}
+      {/* 根据文体选择不同布局 */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        <EssaySidebar workId={current.id!} category={current.category} />
-        <CommandPanel workId={current.id!} />
-        <BodyPanel workId={current.id!} />
+        {current.category === 'essay' && (
+          /* 散文：书籍单页布局 -- 设定=书脊笔记，命令=浮在书页的批注，主体=大书页 */
+          <div className="layout-book flex-1">
+            <div className="book-notes">
+              <EssaySidebar workId={current.id!} category={current.category} />
+            </div>
+            <div className="book-page flex-1">
+              <BodyPanel workId={current.id!} category={current.category} />
+              <div className="book-float-panel">
+                <CommandPanel workId={current.id!} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {current.category === 'script' && (
+          /* 剧本：舞台幕布布局 -- 两侧幕布藏着设定/命令，中间聚光灯舞台上演剧本 */
+          <div className="layout-stage flex-1">
+            <div className="stage-left">
+              <EssaySidebar workId={current.id!} category={current.category} />
+            </div>
+            <div className="stage-center flex-1">
+              <BodyPanel workId={current.id!} category={current.category} />
+            </div>
+            <div className="stage-right">
+              <CommandPanel workId={current.id!} />
+            </div>
+          </div>
+        )}
+
+        {current.category === 'poetry' && (
+          /* 诗歌：宣纸卷轴布局 -- 设定=笔搁，主体=卷轴宣纸，命令=飘出的灵感气泡 */
+          <div className="layout-scroll flex-1">
+            <div className="scroll-quill">
+              <EssaySidebar workId={current.id!} category={current.category} />
+            </div>
+            <div className="scroll-paper flex-1">
+              <BodyPanel workId={current.id!} category={current.category} />
+              <div className="scroll-bubble">
+                <CommandPanel workId={current.id!} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {current.category === 'custom' && (
+          /* 自定义：维持三栏 */
+          <div className="flex-1 flex min-h-0">
+            <div className="w-64 flex-shrink-0 border-r border-border bg-bg-surface p-4 overflow-auto">
+              <EssaySidebar workId={current.id!} category={current.category} />
+            </div>
+            <div className="w-[420px] flex-shrink-0 border-r border-border bg-bg-surface overflow-hidden">
+              <CommandPanel workId={current.id!} />
+            </div>
+            <BodyPanel workId={current.id!} category={current.category} />
+          </div>
+        )}
       </div>
 
       {/* 版本历史浮层 */}

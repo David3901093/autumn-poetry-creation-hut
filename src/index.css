@@ -4,7 +4,7 @@
 
 /* ============================================================
    秋天的怀念 · 五主题
-   露未晞(sage) / 墨池烟(ink) / 黄卷灯(ancient) / 霜叶晚(autumn) / 月如霜(night)
+   翠竹居(bamboo) / 墨池烟(ink) / 黄卷灯(ancient) / 霜叶晚(autumn) / 月如霜(night)
    ============================================================ */
 
 /* ---------- 全局不变量 ---------- */
@@ -16,36 +16,41 @@
 }
 
 /* ============================================================
-   露未晞 · Sage — 「蒹葭苍苍，白露为霜」（诗经·秦风）
-   清晨草叶，露光初现。浅绿底，护眼温润。
+   翠竹居 · Bamboo - 「独坐幽篁里，弹琴复长啸」（王维·竹里馆）
+   竹林深处，清幽翠绿。浅竹绿底，翠竹青 accent。
    ============================================================ */
 :root,
-[data-theme="sage"] {
-  --bg-base: #F5F8F2;
-  --bg-surface: #ECF2E6;
+[data-theme="bamboo"] {
+  --bg-base: #F3F7F0;
+  --bg-surface: #E8EFE3;
   --bg-elevated: #FFFFFF;
   --bg-hover: rgba(74, 124, 89, 0.06);
-  --text-primary: #1F2A1E;
-  --text-secondary: #4A5C46;
+  --text-primary: #1A2A18;
+  --text-secondary: #445C42;
   --text-muted: #8A9A86;
-  --accent: #7BAE7E;
-  --accent-hover: #6A9E6E;
-  --accent-muted: #A8C8A8;
+  --accent: #5E9E63;
+  --accent-hover: #4E8E53;
+  --accent-muted: #9CC8A0;
   --success: #4A9D5F;
   --warning: #C9A227;
   --error: #C75D5D;
   --info: #5B89B5;
   --border: rgba(45, 70, 40, 0.12);
   --border-hover: rgba(45, 70, 40, 0.22);
-  --accent-soft: rgba(123, 174, 126, 0.14);
+  --accent-soft: rgba(94, 158, 99, 0.14);
   --border-subtle: rgba(45, 70, 40, 0.06);
   --shadow-sm: 0 1px 2px rgba(45, 70, 40, 0.04);
   --shadow-md: 0 4px 12px rgba(45, 70, 40, 0.08);
   --shadow-lg: 0 12px 40px rgba(45, 70, 40, 0.10);
+  /* 沙龙背景 */
+  --salon-bg: linear-gradient(180deg, #E8F0E2 0%, #DDE8D5 50%, #D0DFC8 100%);
+  --salon-particle: #6B9E6E;
+  --salon-particle-glow: rgba(107, 158, 110, 0.4);
+  --salon-moon-display: none;
 }
 
 /* ============================================================
-   墨池烟 · Ink — 「墨池飞出北溟鱼」（李白·草书歌行）
+   墨池烟 · Ink - 「墨池飞出北溟鱼」（李白·草书歌行）
    浓墨素纸，笔走龙蛇。米白底，水墨黑 accent。
    ============================================================ */
 [data-theme="ink"] {
@@ -70,10 +75,15 @@
   --shadow-sm: 0 1px 2px rgba(40, 35, 30, 0.06);
   --shadow-md: 0 4px 12px rgba(40, 35, 30, 0.10);
   --shadow-lg: 0 12px 40px rgba(40, 35, 30, 0.12);
+  /* 沙龙背景 */
+  --salon-bg: linear-gradient(180deg, #EDEAE3 0%, #E0DDD5 50%, #D4D0C8 100%);
+  --salon-particle: #4A453D;
+  --salon-particle-glow: rgba(74, 69, 61, 0.3);
+  --salon-moon-display: none;
 }
 
 /* ============================================================
-   黄卷灯 · Ancient — 「青灯黄卷」（陆游·秋夜）
+   黄卷灯 · Ancient - 「青灯黄卷」（陆游·秋夜）
    古籍泛黄，线装灯下。深黄褐底，暗朱 accent。
    ============================================================ */
 [data-theme="ancient"] {
@@ -98,10 +108,15 @@
   --shadow-sm: 0 1px 3px rgba(80, 40, 10, 0.10);
   --shadow-md: 0 4px 16px rgba(80, 40, 10, 0.12);
   --shadow-lg: 0 8px 32px rgba(80, 40, 10, 0.15);
+  /* 沙龙背景 */
+  --salon-bg: linear-gradient(180deg, #E0D0A8 0%, #D8C898 50%, #C8B888 100%);
+  --salon-particle: #C8902A;
+  --salon-particle-glow: rgba(200, 144, 42, 0.4);
+  --salon-moon-display: none;
 }
 
 /* ============================================================
-   霜叶晚 · Autumn — 「停车坐爱枫林晚」（杜牧·山行）
+   霜叶晚 · Autumn - 「停车坐爱枫林晚」（杜牧·山行）
    秋日枫红，暖意含凉。暖灰底，琥珀橘 accent。
    ============================================================ */
 [data-theme="autumn"] {
@@ -126,10 +141,15 @@
   --shadow-sm: 0 1px 2px rgba(80, 50, 30, 0.05);
   --shadow-md: 0 4px 12px rgba(80, 50, 30, 0.10);
   --shadow-lg: 0 12px 40px rgba(80, 50, 30, 0.12);
+  /* 沙龙背景 */
+  --salon-bg: linear-gradient(180deg, #F0E8DC 0%, #E8DCCC 50%, #DCD0BC 100%);
+  --salon-particle: #C97A3A;
+  --salon-particle-glow: rgba(201, 122, 58, 0.35);
+  --salon-moon-display: none;
 }
 
 /* ============================================================
-   月如霜 · Night — 「床前明月光，疑是地上霜」（李白·静夜思）
+   月如霜 · Night - 「床前明月光，疑是地上霜」（李白·静夜思）
    深夜清辉，素月孤悬。深蓝灰底，月白 accent。
    ============================================================ */
 [data-theme="night"] {
@@ -154,6 +174,11 @@
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.45);
+  /* 沙龙背景 -- 夜空+月亮 */
+  --salon-bg: linear-gradient(180deg, #0A0E1A 0%, #121829 50%, #1A1E2E 100%);
+  --salon-particle: #E8E4D8;
+  --salon-particle-glow: rgba(232, 228, 216, 0.5);
+  --salon-moon-display: block;
 }
 
 /* ========================================
@@ -404,4 +429,662 @@ body {
 @keyframes thinking-pulse {
   0%, 100% { opacity: 0.3; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ── 灵感沙龙视差背景 ──────────────────────────────── */
+
+/* 视差容器 -- 背景跟主题走 */
+.salon-parallax {
+  position: relative;
+  overflow: hidden;
+  background: var(--salon-bg);
+  color: var(--text-primary);
+}
+
+/* 天幕层（不动，透明，让 salon-bg 透出来） */
+.salon-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 粒子层（星点/竹叶/墨点等，颜色跟主题走） */
+.salon-stars-far {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform;
+}
+.salon-star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--salon-particle);
+  animation: star-twinkle 3s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 0.7; transform: scale(1.3); box-shadow: 0 0 6px var(--salon-particle-glow); }
+}
+
+/* 月亮层 -- 只在月如霜主题显示 */
+.salon-moon {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #F8F6F0 0%, #E0DDD4 40%, #C8C4B8 80%, #B0ACA0 100%);
+  box-shadow:
+    0 0 40px rgba(248, 246, 240, 0.4),
+    0 0 80px rgba(248, 246, 240, 0.2),
+    0 0 120px rgba(248, 246, 240, 0.1);
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+  animation: moon-glow 4s ease-in-out infinite;
+  display: var(--salon-moon-display, none);
+}
+@keyframes moon-glow {
+  0%, 100% { box-shadow: 0 0 40px rgba(248, 246, 240, 0.4), 0 0 80px rgba(248, 246, 240, 0.2), 0 0 120px rgba(248, 246, 240, 0.1); }
+  50% { box-shadow: 0 0 60px rgba(248, 246, 240, 0.5), 0 0 100px rgba(248, 246, 240, 0.25), 0 0 160px rgba(248, 246, 240, 0.12); }
+}
+
+/* 大师剪影层 */
+.salon-masters {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+.salon-master {
+  position: absolute;
+  text-align: center;
+  opacity: 0.5;
+  animation: salon-breath 6s ease-in-out infinite;
+  transition: opacity 0.5s;
+  pointer-events: auto;
+}
+.salon-master:hover { opacity: 0.85; }
+.salon-master .name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text-primary);
+  letter-spacing: 4px;
+  text-shadow: 0 0 8px var(--salon-particle-glow);
+}
+.salon-master .years {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+.salon-master .quote {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-style: italic;
+}
+@keyframes salon-breath {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.6; }
+}
+
+/* 对话层 */
+.salon-dialogue {
+  position: relative;
+  z-index: 5;
+}
+
+/* 对话卡片 -- 半透明 + 毛玻璃，颜色跟主题走 */
+.salon-msg {
+  background: color-mix(in srgb, var(--bg-surface) 65%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.salon-msg p, .salon-msg div { color: var(--text-primary); }
+.salon-msg strong { color: var(--accent); font-weight: 600; }
+.salon-msg em { color: var(--text-secondary); }
+.salon-msg h1, .salon-msg h2, .salon-msg h3, .salon-msg h4 { color: var(--text-primary); }
+.salon-msg blockquote {
+  border-left: 3px solid var(--accent-muted);
+  padding-left: 14px;
+  margin: 0.8em 0;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+.salon-msg ul, .salon-msg ol { color: var(--text-primary); }
+.salon-msg li { color: var(--text-primary); }
+.salon-msg code {
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.salon-msg hr {
+  border: none;
+  border-top: 1px solid var(--border);
+}
+.salon-msg a { color: var(--info); }
+
+/* 用户消息略亮 */
+.salon-msg-user {
+  background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-subtle);
+}
+
+/* 卷轴遮罩 -- 用主题底色渐变 */
+.salon-fade-top {
+  position: sticky;
+  top: 0;
+  height: 30px;
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-base) 95%, transparent), transparent);
+}
+.salon-fade-bottom {
+  position: sticky;
+  bottom: 0;
+  height: 30px;
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg-base) 95%, transparent), transparent);
+}
+
+/* 标题栏/输入区 -- 半透明 + 毛玻璃，颜色跟主题走 */
+.salon-header {
+  position: relative;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg-base) 75%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.salon-input {
+  position: relative;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg-base) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border-subtle);
+}
+.salon-input textarea, .salon-input input {
+  background: color-mix(in srgb, var(--bg-elevated) 60%, transparent) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+}
+.salon-input textarea::placeholder, .salon-input input::placeholder {
+  color: var(--text-muted) !important;
+}
+.salon-input button { color: var(--text-primary); }
+
+/* 欢迎文字 */
+.salon-welcome {
+  color: var(--text-secondary);
+}
+.salon-welcome p { color: var(--text-secondary); }
+
+/* ── 全局按钮风格统一 ──────────────────────────────── */
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-secondary:hover { background: var(--accent-soft); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-ghost:hover { color: var(--accent); background: var(--bg-hover); }
+
+/* ── 散文工作区：书页纹理 + 翻页过渡 ──────────────────── */
+.essay-body-bg {
+  background:
+    /* 书脊竖线（中间偏左） */
+    linear-gradient(90deg, transparent 48%, var(--border-subtle) 49%, var(--border-subtle) 49.5%, transparent 50%),
+    /* 极淡纸张纹理 */
+    var(--bg-base);
+  background-attachment: local;
+}
+.essay-body-bg .sf-prose {
+  column-count: 1;
+}
+/* 翻页过渡 */
+.essay-page-flip {
+  animation: page-flip 0.4s ease-out;
+}
+@keyframes page-flip {
+  0% { opacity: 0.3; transform: rotateY(-8deg); }
+  100% { opacity: 1; transform: rotateY(0); }
+}
+
+/* ── 剧本工作区：舞台幕布 + 对白高亮 ──────────────────── */
+.script-body-bg {
+  background:
+    /* 顶部幕布渐变 */
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 80%, transparent) 0%, transparent 15%),
+    var(--bg-base);
+}
+.script-act-divider {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent-muted), transparent);
+  margin: 2em 0;
+  opacity: 0.4;
+}
+.script-dialogue-name {
+  color: var(--accent);
+  font-weight: 600;
+}
+.script-action-note {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ── 诗歌工作区：宣纸纹理 + 墨意 ────────────────────── */
+.poetry-body-bg {
+  background:
+    /* 宣纸纹理（极淡噪点） */
+    radial-gradient(ellipse at 20% 30%, color-mix(in srgb, var(--bg-hover) 50%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, color-mix(in srgb, var(--bg-hover) 30%, transparent) 0%, transparent 50%),
+    var(--bg-base);
+}
+.poetry-body-bg .sf-prose {
+  line-height: 2.4;
+  letter-spacing: 0.1em;
+}
+.poetry-body-bg textarea {
+  line-height: 2.4 !important;
+  letter-spacing: 0.05em;
+}
+
+/* ── 小说工作区：卷轴纹理 + 书签侧栏 ──────────────────── */
+.novel-scroll-bg {
+  background:
+    /* 卷轴边缘阴影（左右内阴影） */
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-hover) 60%, transparent) 0%, transparent 4%,
+      transparent 96%, color-mix(in srgb, var(--bg-hover) 60%, transparent) 100%),
+    var(--bg-base);
+}
+.novel-bookmark-item {
+  position: relative;
+  transition: all 0.2s ease;
+}
+.novel-bookmark-item:hover {
+  transform: translateX(3px);
+}
+.novel-bookmark-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  width: 3px; height: 0;
+  background: var(--accent);
+  transition: height 0.2s ease;
+  transform: translateY(-50%);
+}
+.novel-bookmark-item:hover::before,
+.novel-bookmark-item.active::before {
+  height: 60%;
+}
+
+/* ── 自定义首页：书架卡片 ───────────────────────────── */
+.bookshelf-card {
+  position: relative;
+  padding-left: 16px;
+  transition: transform 0.2s ease;
+}
+.bookshelf-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 8px; bottom: 8px;
+  width: 4px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.bookshelf-card:hover {
+  transform: translateX(4px);
+}
+
+/* ══════════════════════════════════════════════════════
+   文体专属布局（替代三栏式）
+   ══════════════════════════════════════════════════════ */
+
+/* ── 散文：书籍单页布局 ────────────────────────────── */
+/* 整体是一本"翻开的书"：左侧是书脊装订区（设定），中间是大书页（正文），
+   右侧是浮在书页上的"批注便签"（命令面板），整页就是一个书籍的样子 */
+.layout-book {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-base);
+  /* 整页像一本书：轻微透视感 + 内嵌阴影 */
+  position: relative;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 50%, transparent),
+    inset 0 -1px 0 var(--border-subtle);
+}
+/* 左侧书脊装订区（设定=页边笔记） */
+.layout-book .book-notes {
+  width: 240px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-elevated) 50%, transparent) 0%,
+      var(--bg-surface) 30%,
+      var(--bg-surface) 100%);
+  border-right: 1px solid var(--border-subtle);
+  padding: 16px 14px 16px 20px;
+  overflow-y: auto;
+  position: relative;
+  /* 装订线（左侧深色书脊） */
+  box-shadow: inset 4px 0 8px -4px color-mix(in srgb, var(--bg-base) 80%, transparent);
+}
+/* 装订孔痕迹 */
+.layout-book .book-notes::before {
+  content: '';
+  position: absolute;
+  left: 10px; top: 60px; bottom: 60px;
+  width: 2px;
+  background:
+    repeating-linear-gradient(180deg,
+      var(--border) 0, var(--border) 2px,
+      transparent 2px, transparent 28px);
+  opacity: 0.35;
+  border-radius: 1px;
+}
+/* 书页折痕（与正文交接处） */
+.layout-book .book-notes::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 24px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg-base) 40%, transparent));
+  pointer-events: none;
+}
+/* 书页主体 */
+.layout-book .book-page {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  /* 书页：左侧折痕阴影 + 纸张底色 + 中线书脊淡线 */
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-base) 70%, transparent) 0%,
+      transparent 5%),
+    linear-gradient(90deg,
+      transparent calc(50% - 0.5px),
+      var(--border-subtle) calc(50% - 0.5px),
+      var(--border-subtle) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)),
+    var(--bg-base);
+  background-attachment: local;
+}
+/* 浮动命令面板 = 压在书页上的"批注便签" */
+.layout-book .book-float-panel {
+  position: absolute;
+  right: 18px;
+  top: 14px;
+  bottom: 14px;
+  width: 380px;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  /* 便签：左下被折角 */
+  border-radius: 6px 14px 6px 14px;
+  box-shadow:
+    2px 4px 16px color-mix(in srgb, var(--bg-base) 50%, transparent),
+    -1px -2px 6px color-mix(in srgb, var(--bg-elevated) 30%, transparent);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* 像一张便签贴在书页上：轻微旋转 */
+  transform: rotate(-0.4deg);
+}
+/* 便签左上角小三角（翻页感） */
+.layout-book .book-float-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  background: linear-gradient(135deg, var(--bg-surface) 50%, var(--bg-base) 50%);
+  border-radius: 0 0 6px 0;
+  z-index: 1;
+}
+
+/* ── 剧本：舞台幕布布局 ────────────────────────────── */
+/* 整页是一个剧院：两侧是"拉开的幕布"（深色竖条+光泽），中间是"舞台"（聚光灯），
+   左边幕布后藏着"设定"，右边幕布后藏着"命令"，中间舞台上演剧本正文 */
+.layout-stage {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--bg-base);
+  /* 剧院：顶部穹顶暗光 */
+  overflow: hidden;
+}
+/* 顶部穹顶装饰（暗色渐变） */
+.layout-stage::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 60%, transparent), transparent);
+  z-index: 30;
+  pointer-events: none;
+}
+/* 两侧幕布（设定 & 命令）— 像拉开的红色天鹅绒幕 */
+.layout-stage .stage-left,
+.layout-stage .stage-right {
+  width: 220px;
+  flex-shrink: 0;
+  background:
+    /* 幕布光泽（高光竖条纹） */
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-elevated) 30%, transparent) 0px,
+      color-mix(in srgb, var(--bg-elevated) 15%, transparent) 6px,
+      color-mix(in srgb, var(--bg-elevated) 25%, transparent) 12px,
+      transparent 12px, transparent 24px),
+    var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: 16px 14px;
+  overflow-y: auto;
+  position: relative;
+  /* 幕布下摆阴影 */
+  box-shadow:
+    inset 8px 0 12px -8px color-mix(in srgb, var(--bg-base) 60%, transparent),
+    0 0 24px color-mix(in srgb, var(--bg-base) 40%, transparent);
+}
+.layout-stage .stage-left {
+  box-shadow: inset 8px 0 14px -8px color-mix(in srgb, var(--bg-base) 60%, transparent),
+    inset -6px 0 10px -6px color-mix(in srgb, var(--bg-elevated) 30%, transparent);
+}
+.layout-stage .stage-right {
+  border-right: none;
+  border-left: 1px solid var(--border-subtle);
+  box-shadow: inset -8px 0 14px -8px color-mix(in srgb, var(--bg-base) 60%, transparent),
+    inset 6px 0 10px -6px color-mix(in srgb, var(--bg-elevated) 30%, transparent);
+}
+/* 幕布下摆褶皱（底部波浪暗色） */
+.layout-stage .stage-left::after,
+.layout-stage .stage-right::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg-base) 60%, transparent));
+  pointer-events: none;
+}
+/* 中间舞台 — 聚光灯照亮，四周边缘渐暗 */
+.layout-stage .stage-center {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background:
+    /* 聚光灯：顶部椭圆高光 */
+    radial-gradient(ellipse 70% 60% at 50% 0%,
+      color-mix(in srgb, var(--bg-elevated) 40%, transparent) 0%,
+      transparent 60%),
+    /* 舞台地板渐变 */
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-elevated) 20%, transparent) 0%,
+      var(--bg-base) 25%,
+      color-mix(in srgb, var(--bg-elevated) 30%, transparent) 100%),
+    var(--bg-base);
+  background-attachment: local;
+  /* 舞台边框：像剧场开口 */
+  border-left: 2px solid var(--border-subtle);
+  border-right: 2px solid var(--border-subtle);
+}
+
+/* ── 诗歌：宣纸卷轴布局 ──────────────────────────── */
+/* 整页是一卷展开的"宣纸卷轴"：左侧是"毛笔笔搁"区（设定），
+   中间是"宣纸"（正文），右上方是"灵感气泡"（命令），气泡从纸上飘出 */
+.layout-scroll {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--bg-base);
+}
+/* 左侧：毛笔笔搁（设定区），造型像一支竖立的毛笔 */
+.layout-scroll .scroll-quill {
+  width: 200px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-elevated) 40%, transparent) 0%,
+      color-mix(in srgb, var(--bg-elevated) 15%, transparent) 30%,
+      var(--bg-surface) 60%);
+  border-right: 1px solid var(--border-subtle);
+  padding: 32px 14px 16px 14px;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: inset 6px 0 10px -6px color-mix(in srgb, var(--bg-base) 60%, transparent);
+}
+/* 笔尖造型（顶部红色印章/笔头装饰） */
+.layout-scroll .scroll-quill::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 24px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 50%, transparent),
+    color-mix(in srgb, var(--bg-surface) 60%, transparent));
+  border-radius: 0 0 60% 60%;
+  opacity: 0.5;
+}
+/* 笔杆（贯穿左侧竖线） */
+.layout-scroll .scroll-quill::after {
+  content: '';
+  position: absolute;
+  top: 28px; bottom: 0; left: 14px;
+  width: 1px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 50%, transparent),
+    transparent 80%);
+  opacity: 0.4;
+}
+/* 宣纸卷轴主体 */
+.layout-scroll .scroll-paper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-elevated) 50%, transparent) 0%,
+      transparent 4%),
+    linear-gradient(0deg,
+      color-mix(in srgb, var(--bg-elevated) 50%, transparent) 0%,
+      transparent 4%),
+    radial-gradient(ellipse at 25% 35%, color-mix(in srgb, var(--bg-hover) 50%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 65%, color-mix(in srgb, var(--bg-hover) 30%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--bg-hover) 20%, transparent) 0%, transparent 70%),
+    var(--bg-base);
+  background-attachment: local;
+  box-shadow: inset 4px 0 8px -4px color-mix(in srgb, var(--bg-base) 70%, transparent),
+    inset -4px 0 8px -4px color-mix(in srgb, var(--bg-base) 70%, transparent);
+}
+/* 上下卷轴棒 */
+.layout-scroll .scroll-paper::before,
+.layout-scroll .scroll-paper::after {
+  content: '';
+  position: absolute;
+  left: 6%; right: 6%;
+  height: 6px;
+  background: linear-gradient(180deg,
+    var(--bg-elevated), var(--bg-surface) 50%, var(--bg-elevated));
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--bg-base) 60%, transparent);
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 2px;
+}
+.layout-scroll .scroll-paper::before { top: 0; }
+.layout-scroll .scroll-paper::after { bottom: 0; }
+/* 命令面板 = 从纸上飘出的"灵感气泡" */
+.layout-scroll .scroll-bubble {
+  position: absolute;
+  right: 22px;
+  bottom: 32px;
+  width: 360px;
+  max-height: 55%;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 20px 20px 6px 20px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* 气泡尾巴（指向宣纸） */
+.layout-scroll .scroll-bubble::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  bottom: -10px;
+  width: 22px;
+  height: 22px;
+  background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+  border-radius: 0 0 4px 0;
+  backdrop-filter: blur(8px);
 }
