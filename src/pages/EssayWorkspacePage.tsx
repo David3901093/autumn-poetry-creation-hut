@@ -4,7 +4,7 @@ import GlobalTopBar from '../components/layout/GlobalTopBar'
 import EssaySidebar from '../components/essay/EssaySidebar'
 import CommandPanel from '../components/essay/CommandPanel'
 import BodyPanel from '../components/essay/BodyPanel'
-import FloatingPanel from '../components/essay/FloatingPanel'
+import CommandDock from '../components/essay/CommandDock'
 import { useEssayWorkStore, type SaveStatus } from '../stores/essay-work'
 import { useCategoryStore } from '../stores/category'
 import { exportMarkdown, exportWechat, exportDoc, exportPdf } from '../lib/essay/essay-export'
@@ -136,8 +136,10 @@ export default function EssayWorkspacePage() {
         </div>
       </div>
 
-      {/* 根据文体选择不同布局 */}
-      <div className="flex-1 flex min-h-0 overflow-hidden relative">
+      {/* 根据文体选择不同布局 + 底部命令坞 */}
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+        {/* 上：文体布局区（侧边栏 + 编辑区），flex-1 撑满 */}
+        <div className="flex-1 flex min-h-0 overflow-hidden">
         {current.category === 'essay' && (
           /* 散文：书籍单页布局 */
           <div className="layout-book flex-1">
@@ -215,21 +217,17 @@ export default function EssayWorkspacePage() {
             </div>
           </div>
         )}
+        </div>
 
-        {/* 命令区浮层：在整个视口漂浮，不在编辑区副容器内 */}
-        <FloatingPanel
-          variant={current.category === 'essay' ? 'note'
-            : current.category === 'script' ? 'curtain'
-            : current.category === 'poetry' ? 'bubble'
-            : 'panel'}
-          width={current.category === 'essay' ? 520
-            : current.category === 'script' ? 500
-            : current.category === 'poetry' ? 500
-            : 540}
-          collapsed={current.category === 'essay' ? true : undefined}
+        {/* 下：底部命令坞（横条 + 展开面板，不浮动不挡编辑区） */}
+        <CommandDock
+          title={current.category === 'essay' ? '✍ 写作Agent'
+            : current.category === 'script' ? '🎭 剧本Agent'
+            : current.category === 'poetry' ? '💭 灵感Agent'
+            : '⚙ 命令Agent'}
         >
           <CommandPanel workId={current.id!} />
-        </FloatingPanel>
+        </CommandDock>
       </div>
 
       {/* 版本历史浮层 */}
