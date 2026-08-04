@@ -13,7 +13,7 @@ const DEFAULT_POS: Record<PanelVariant, { right: number; top: number; width: num
 
 /** 变体对应的标题文字 */
 const VARIANT_TITLE: Record<PanelVariant, string> = {
-  note:    '📝 批注',
+  note:    '✍ 写作Agent',
   curtain: '🎭 命令',
   bubble:  '💭 灵感',
   panel:   '⚙ 命令',
@@ -52,9 +52,9 @@ export default function FloatingPanel({
   // 位置状态：null 表示使用 variant 默认位置（right/top 偏移）
   const [left, setLeft] = useState<number | null>(null)
   const [top, setTop] = useState<number | null>(null)
-  // 内部折叠（即使父组件传了 collapsed，也可独立控制）
-  const [selfCollapsed, setSelfCollapsed] = useState(false)
-  const isCollapsed = collapsed ?? selfCollapsed
+  // 内部折叠状态：collapsed prop 仅作为初始默认值，之后由内部接管
+  const [selfCollapsed, setSelfCollapsed] = useState(collapsed ?? false)
+  const isCollapsed = selfCollapsed
 
   const panelRef = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -85,9 +85,15 @@ export default function FloatingPanel({
   }, [isCollapsed, panelWidth])
 
   /** 根据当前 left/top 算出 right/bottom 显示值 */
+  // 最大高度：基于父容器实际高度计算（容器已是视口减去顶栏后的剩余高度），
+  // 减去 top 偏移和底部留白，保证和顶栏一起刚好占满视口、不被 Chrome 底部遮挡。
+  const computedMaxHeight = containerRect
+    ? `calc(${containerRect.height - dflt.top - 14}px)`
+    : (maxHeightCSS ?? 'calc(100vh - 110px)')
+
   const cssStyle: React.CSSProperties = isCollapsed
     ? { position: 'absolute', left: left ?? (containerRect ? containerRect.width - dflt.right - 120 : undefined), top: top ?? dflt.top, width: 120, height: 'auto', transition: 'left 0.25s ease, top 0.25s ease, width 0.25s ease' }
-    : { position: 'absolute', left: left ?? (containerRect ? containerRect.width - dflt.right - panelWidth : undefined), top: top ?? dflt.top, width: panelWidth, height: 'auto', transition: 'left 0.25s ease, top 0.25s ease, width 0.25s ease, max-height 0.25s ease', maxHeight: maxHeightCSS ?? '92vh' }
+    : { position: 'absolute', left: left ?? (containerRect ? containerRect.width - dflt.right - panelWidth : undefined), top: top ?? dflt.top, width: panelWidth, height: 'auto', transition: 'left 0.25s ease, top 0.25s ease, width 0.25s ease, max-height 0.25s ease', maxHeight: computedMaxHeight }
 
   /** 鼠标按下拖动 handle */
   const onDragStart = useCallback((e: React.MouseEvent) => {

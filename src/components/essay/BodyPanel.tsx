@@ -242,7 +242,7 @@ export default function BodyPanel({ workId, category }: Props) {
     : '📖 散文'
 
   return (
-    <div className={`flex-1 flex flex-col min-w-0 ${bgClass}`} style={{ marginRight: 540 }}>
+    <div className={`flex-1 flex flex-col min-w-0 min-h-0 ${bgClass}`} style={{ marginRight: 20 }}>
       {/* 顶部 tab */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-border">
         <div className="flex items-center gap-3">
@@ -324,7 +324,7 @@ export default function BodyPanel({ workId, category }: Props) {
       )}
 
       {/* 内容 */}
-      <div className="flex-1 overflow-auto" style={{ paddingLeft: 24, paddingRight: 0, paddingTop: 24, paddingBottom: 24 }}>
+      <div className="flex-1 overflow-auto min-h-0" style={{ paddingLeft: 24, paddingRight: 0, paddingTop: 24, paddingBottom: 24 }}>
         {mode === 'edit' ? (
           <>
             <textarea
@@ -346,7 +346,7 @@ export default function BodyPanel({ workId, category }: Props) {
               onInput={handleVisualInput}
               onBlur={() => updateBody(workId, text)}
               className="sf-prose w-full min-h-full outline-none"
-              style={{ minHeight: '60vh', paddingRight: 8 }}
+              style={{ minHeight: '100%', paddingRight: 8 }}
             />
           </>
         )}

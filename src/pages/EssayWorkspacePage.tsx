@@ -137,7 +137,7 @@ export default function EssayWorkspacePage() {
       </div>
 
       {/* 根据文体选择不同布局 */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {current.category === 'essay' && (
           /* 散文：书籍单页布局 */
           <div className="layout-book flex-1">
@@ -150,12 +150,9 @@ export default function EssayWorkspacePage() {
             >
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
-            {/* 书页 + 浮动命令面板 */}
+            {/* 书页 */}
             <div className="book-page flex-1">
               <BodyPanel workId={current.id!} category={current.category} />
-              <FloatingPanel variant="note" width={520} maxHeightCSS="92vh">
-                <CommandPanel workId={current.id!} />
-              </FloatingPanel>
             </div>
           </div>
         )}
@@ -173,9 +170,6 @@ export default function EssayWorkspacePage() {
             </CollapsibleSidebar>
             <div className="stage-center flex-1">
               <BodyPanel workId={current.id!} category={current.category} />
-              <FloatingPanel variant="curtain" width={500} maxHeightCSS="92vh">
-                <CommandPanel workId={current.id!} />
-              </FloatingPanel>
             </div>
           </div>
         )}
@@ -200,15 +194,12 @@ export default function EssayWorkspacePage() {
               <span className="scroll-paper-curl-top" />
               <span className="scroll-paper-curl-bottom" />
               <BodyPanel workId={current.id!} category={current.category} />
-              <FloatingPanel variant="bubble" width={500} maxHeightCSS="92vh">
-                <CommandPanel workId={current.id!} />
-              </FloatingPanel>
             </div>
           </div>
         )}
 
         {current.category === 'custom' && (
-          /* 自定义：可折叠侧边栏 + 浮动命令面板 + 正文 */
+          /* 自定义：可折叠侧边栏 + 正文 */
           <div className="flex-1 flex min-h-0">
             <CollapsibleSidebar
               collapsed={sidebarCollapsed}
@@ -219,14 +210,26 @@ export default function EssayWorkspacePage() {
             >
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
-            <div className="flex-1 relative min-w-0">
+            <div className="flex-1 relative min-w-0 flex flex-col">
               <BodyPanel workId={current.id!} category={current.category} />
-              <FloatingPanel variant="panel" width={540} maxHeightCSS="92vh">
-                <CommandPanel workId={current.id!} />
-              </FloatingPanel>
             </div>
           </div>
         )}
+
+        {/* 命令区浮层：在整个视口漂浮，不在编辑区副容器内 */}
+        <FloatingPanel
+          variant={current.category === 'essay' ? 'note'
+            : current.category === 'script' ? 'curtain'
+            : current.category === 'poetry' ? 'bubble'
+            : 'panel'}
+          width={current.category === 'essay' ? 520
+            : current.category === 'script' ? 500
+            : current.category === 'poetry' ? 500
+            : 540}
+          collapsed={current.category === 'essay' ? true : undefined}
+        >
+          <CommandPanel workId={current.id!} />
+        </FloatingPanel>
       </div>
 
       {/* 版本历史浮层 */}

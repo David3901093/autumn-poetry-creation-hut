@@ -39,9 +39,10 @@ const RELATION_COLORS: Record<string, string> = {
   other:      '#6b7280',
 }
 // 阵营颜色
-const MORAL_COLOR: Record<string, string> = {
-  good: '#22c55e', neutral: '#94a3b8', evil: '#ef4444',
-}
+// 当前版本未使用，预留
+// const _MORAL_COLOR: Record<string, string> = {
+//   good: '#22c55e', neutral: '#94a3b8', evil: '#ef4444',
+// }
 const RELATION_LABELS: Record<string, string> = {
   family:'亲属', lover:'恋人', friend:'朋友', rival:'对手',
   enemy:'敌人', master:'师父', student:'弟子', ally:'盟友',
@@ -667,7 +668,6 @@ interface Props { width?: number; height?: number }
     const node = rawNode as PositionedNode
     const char = characters.find(c => String(c.id) === node.id)
     const roleWeight = char?.roleWeight ?? 'main'
-    const moral = char?.moralAxis ?? 'neutral'
     const count = relCountMap.get(node.id) ?? 0
     const padX = 4, padY = 2
     const avatarR = Math.max(6, nodeFontSize * 1.4)
@@ -1046,6 +1046,7 @@ interface Props { width?: number; height?: number }
             onNodeDragEnd={handleNodeDragEnd}
             minZoom={0.1}
             maxZoom={8}
+            // @ts-expect-error minimap props not in type defs but supported at runtime
             minimap={true}
             minimapNodeColor={() => '#334155'}
             minimapNodeBorder={1}
