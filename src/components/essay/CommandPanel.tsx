@@ -254,7 +254,7 @@ export default function CommandPanel({ workId }: Props) {
   }
 
   return (
-    <div className="w-[420px] border-r border-border bg-bg-surface flex flex-col flex-shrink-0">
+    <div className="w-full h-full flex flex-col overflow-hidden">
       <div className="px-4 py-2 border-b border-border flex items-center justify-between">
         <span className="sec-eye">命令区</span>
         <button

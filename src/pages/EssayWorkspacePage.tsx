@@ -4,6 +4,7 @@ import GlobalTopBar from '../components/layout/GlobalTopBar'
 import EssaySidebar from '../components/essay/EssaySidebar'
 import CommandPanel from '../components/essay/CommandPanel'
 import BodyPanel from '../components/essay/BodyPanel'
+import FloatingPanel from '../components/essay/FloatingPanel'
 import { useEssayWorkStore, type SaveStatus } from '../stores/essay-work'
 import { useCategoryStore } from '../stores/category'
 import { exportMarkdown, exportWechat, exportDoc, exportPdf } from '../lib/essay/essay-export'
@@ -20,6 +21,8 @@ export default function EssayWorkspacePage() {
   const [showExport, setShowExport] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const [exportMsg, setExportMsg] = useState<string | null>(null)
+  // 左侧设定栏折叠状态
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   const handleExport = async (fmt: 'md' | 'wechat' | 'doc' | 'pdf') => {
     if (!current) return
@@ -136,60 +139,92 @@ export default function EssayWorkspacePage() {
       {/* 根据文体选择不同布局 */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {current.category === 'essay' && (
-          /* 散文：书籍单页布局 -- 设定=书脊笔记，命令=浮在书页的批注，主体=大书页 */
+          /* 散文：书籍单页布局 */
           <div className="layout-book flex-1">
-            <div className="book-notes">
+            {/* 左侧可折叠书脊 */}
+            <CollapsibleSidebar
+              collapsed={sidebarCollapsed}
+              onToggle={() => setSidebarCollapsed(v => !v)}
+              defaultWidth={240}
+              className="book-notes"
+            >
               <EssaySidebar workId={current.id!} category={current.category} />
-            </div>
+            </CollapsibleSidebar>
+            {/* 书页 + 浮动命令面板 */}
             <div className="book-page flex-1">
               <BodyPanel workId={current.id!} category={current.category} />
-              <div className="book-float-panel">
+              <FloatingPanel variant="note" width={380} maxHeightCSS="92vh">
                 <CommandPanel workId={current.id!} />
-              </div>
+              </FloatingPanel>
             </div>
           </div>
         )}
 
         {current.category === 'script' && (
-          /* 剧本：舞台幕布布局 -- 两侧幕布藏着设定/命令，中间聚光灯舞台上演剧本 */
+          /* 剧本：舞台幕布布局 */
           <div className="layout-stage flex-1">
-            <div className="stage-left">
+            <CollapsibleSidebar
+              collapsed={sidebarCollapsed}
+              onToggle={() => setSidebarCollapsed(v => !v)}
+              defaultWidth={220}
+              className="stage-left"
+            >
               <EssaySidebar workId={current.id!} category={current.category} />
-            </div>
+            </CollapsibleSidebar>
             <div className="stage-center flex-1">
               <BodyPanel workId={current.id!} category={current.category} />
-            </div>
-            <div className="stage-right">
-              <CommandPanel workId={current.id!} />
+              <FloatingPanel variant="curtain" width={340} maxHeightCSS="92vh">
+                <CommandPanel workId={current.id!} />
+              </FloatingPanel>
             </div>
           </div>
         )}
 
         {current.category === 'poetry' && (
-          /* 诗歌：宣纸卷轴布局 -- 设定=笔搁，主体=卷轴宣纸，命令=飘出的灵感气泡 */
+          /* 诗歌：宣纸卷轴布局 */
           <div className="layout-scroll flex-1">
-            <div className="scroll-quill">
+            <CollapsibleSidebar
+              collapsed={sidebarCollapsed}
+              onToggle={() => setSidebarCollapsed(v => !v)}
+              defaultWidth={200}
+              className="scroll-quill"
+            >
               <EssaySidebar workId={current.id!} category={current.category} />
-            </div>
+            </CollapsibleSidebar>
             <div className="scroll-paper flex-1">
+              {/* 卷轴装饰：四角朱砂印章 + 卷曲感 */}
+              <span className="scroll-paper-stamp-tl">诗</span>
+              <span className="scroll-paper-stamp-tr">印</span>
+              <span className="scroll-paper-stamp-bl">卷</span>
+              <span className="scroll-paper-stamp-br">章</span>
+              <span className="scroll-paper-curl-top" />
+              <span className="scroll-paper-curl-bottom" />
               <BodyPanel workId={current.id!} category={current.category} />
-              <div className="scroll-bubble">
+              <FloatingPanel variant="bubble" width={360} maxHeightCSS="92vh">
                 <CommandPanel workId={current.id!} />
-              </div>
+              </FloatingPanel>
             </div>
           </div>
         )}
 
         {current.category === 'custom' && (
-          /* 自定义：维持三栏 */
+          /* 自定义：可折叠侧边栏 + 浮动命令面板 + 正文 */
           <div className="flex-1 flex min-h-0">
-            <div className="w-64 flex-shrink-0 border-r border-border bg-bg-surface p-4 overflow-auto">
+            <CollapsibleSidebar
+              collapsed={sidebarCollapsed}
+              onToggle={() => setSidebarCollapsed(v => !v)}
+              defaultWidth={256}
+              className="flex-shrink-0 border-r border-border bg-bg-surface overflow-auto"
+              inlineStyle={{ padding: sidebarCollapsed ? 0 : 16 }}
+            >
               <EssaySidebar workId={current.id!} category={current.category} />
+            </CollapsibleSidebar>
+            <div className="flex-1 relative min-w-0">
+              <BodyPanel workId={current.id!} category={current.category} />
+              <FloatingPanel variant="panel" width={420} maxHeightCSS="92vh">
+                <CommandPanel workId={current.id!} />
+              </FloatingPanel>
             </div>
-            <div className="w-[420px] flex-shrink-0 border-r border-border bg-bg-surface overflow-hidden">
-              <CommandPanel workId={current.id!} />
-            </div>
-            <BodyPanel workId={current.id!} category={current.category} />
           </div>
         )}
       </div>
@@ -202,6 +237,52 @@ export default function EssayWorkspacePage() {
           listSnapshots={listSnapshots}
           restoreSnapshot={restoreSnapshot}
         />
+      )}
+    </div>
+  )
+}
+
+/** 可折叠侧边栏：展开时显示完整内容，折叠时缩成 48px 入口条 */
+function CollapsibleSidebar({
+  collapsed,
+  onToggle,
+  defaultWidth,
+  className = '',
+  children,
+  inlineStyle,
+}: {
+  collapsed: boolean
+  onToggle: () => void
+  defaultWidth: number
+  className?: string
+  children: React.ReactNode
+  inlineStyle?: React.CSSProperties
+}) {
+  return (
+    <div
+      className={`sidebar-collapsible ${collapsed ? 'collapsed' : ''} ${className}`}
+      style={{
+        width: collapsed ? 48 : defaultWidth,
+        flexShrink: 0,
+        ...inlineStyle,
+      }}
+    >
+      <div className="sidebar-inner" style={{ opacity: collapsed ? 0 : 1 }}>
+        {children}
+      </div>
+      <button
+        type="button"
+        className="sidebar-collapse-btn"
+        onClick={onToggle}
+        title={collapsed ? '展开设定栏' : '折叠设定栏'}
+      >
+        {collapsed ? '▸' : '▾'}
+      </button>
+      {collapsed && (
+        <div className="sidebar-expand-hint" onClick={onToggle}>
+          <span className="sidebar-expand-icon">⋮</span>
+          <span className="sidebar-expand-text">设定</span>
+        </div>
       )}
     </div>
   )

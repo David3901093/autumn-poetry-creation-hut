@@ -1088,3 +1088,315 @@ body {
   border-radius: 0 0 4px 0;
   backdrop-filter: blur(8px);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   FloatingPanel —— 可拖动/折叠命令面板浮层
+   ═══════════════════════════════════════════════════════════ */
+
+.fp-floating-panel {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--bg-base) 50%, transparent);
+}
+
+/* 拖动条 */
+.fp-drag-handle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  cursor: grab;
+  user-select: none;
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-elevated) 40%, transparent);
+  transition: background 0.15s ease;
+}
+.fp-drag-handle:active { cursor: grabbing; }
+.fp-drag-handle:hover {
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-elevated));
+}
+.fp-drag-dots {
+  font-size: 11px;
+  letter-spacing: -1px;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+.fp-drag-title {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+}
+.fp-drag-toggle {
+  background: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.fp-drag-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 内容区 */
+.fp-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 折叠态提示栏 */
+.fp-collapsed-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 10px;
+  text-align: center;
+  letter-spacing: 0.05em;
+  transition: color 0.15s ease;
+}
+.fp-collapsed-hint:hover { color: var(--accent); }
+
+/* ── 变体：便签（散文） ────────────────────────────── */
+.fp-variant-note {
+  border-radius: 6px 14px 6px 14px;
+  box-shadow:
+    2px 4px 16px color-mix(in srgb, var(--bg-base) 50%, transparent),
+    -1px -2px 6px color-mix(in srgb, var(--bg-elevated) 30%, transparent);
+  transform: rotate(-0.4deg);
+}
+.fp-variant-note .fp-drag-handle {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface));
+}
+.fp-variant-note::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  background: linear-gradient(135deg, var(--bg-surface) 50%, var(--bg-base) 50%);
+  border-radius: 0 0 6px 0;
+  z-index: 2;
+}
+
+/* ── 变体：幕布（剧本） ────────────────────────────── */
+.fp-variant-curtain {
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-elevated) 25%, transparent) 0px,
+      color-mix(in srgb, var(--bg-elevated) 12%, transparent) 8px,
+      transparent 8px, transparent 20px),
+    color-mix(in srgb, var(--bg-surface) 95%, transparent);
+  box-shadow:
+    inset 6px 0 10px -6px color-mix(in srgb, var(--bg-base) 60%, transparent),
+    0 4px 16px color-mix(in srgb, var(--bg-base) 50%, transparent);
+}
+.fp-variant-curtain .fp-drag-handle {
+  background: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
+}
+.fp-variant-curtain .fp-content { background: color-mix(in srgb, var(--bg-surface) 85%, transparent); }
+
+/* ── 变体：气泡（诗歌） ────────────────────────────── */
+.fp-variant-bubble {
+  border-radius: 20px 20px 6px 20px;
+}
+.fp-variant-bubble .fp-drag-handle {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+/* 气泡尾巴 */
+.fp-variant-bubble::after {
+  content: '';
+  position: absolute;
+  left: 24px;
+  bottom: -10px;
+  width: 22px; height: 22px;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+  border-radius: 0 0 4px 0;
+  backdrop-filter: blur(8px);
+}
+
+/* ── 变体：普通面板（自定义） ──────────────────────── */
+.fp-variant-panel {
+  border-radius: 10px;
+  background: var(--bg-surface);
+  backdrop-filter: blur(6px);
+}
+.fp-variant-panel .fp-drag-handle {
+  background: color-mix(in srgb, var(--bg-elevated) 50%, transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CollapsibleSidebar —— 可折叠左侧设定栏
+   ═══════════════════════════════════════════════════════════ */
+
+.sidebar-collapsible {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.3s ease, padding 0.3s ease, opacity 0.2s ease;
+}
+/* 内部内容容器，折叠时整体隐藏 */
+.sidebar-collapsible .sidebar-inner {
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.2s ease;
+}
+.sidebar-collapsible.collapsed {
+  width: 48px !important;
+  padding: 0 !important;
+}
+.sidebar-collapsible.collapsed .sidebar-inner {
+  opacity: 0;
+  pointer-events: none;
+}
+/* 折叠/展开按钮（侧边栏右边缘中部） */
+.sidebar-collapse-btn {
+  position: absolute;
+  top: 50%;
+  right: -12px;
+  transform: translateY(-50%);
+  z-index: 25;
+  width: 22px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 10px;
+  transition: all 0.15s ease;
+  box-shadow: 2px 2px 6px color-mix(in srgb, var(--bg-base) 40%, transparent);
+}
+.sidebar-collapse-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+/* 折叠态的展开入口（侧边栏内部居中） */
+.sidebar-expand-hint {
+  position: absolute;
+  top: 0; bottom: 0; left: 0; right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+  z-index: 20;
+}
+.sidebar-expand-hint:hover { color: var(--accent); }
+.sidebar-expand-hint .expand-icon {
+  font-size: 18px;
+  transform: rotate(90deg);
+  display: inline-block;
+}
+.sidebar-expand-hint .expand-label {
+  font-size: 9px;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.15em;
+  opacity: 0.7;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   诗歌 · 卷轴感加强
+   ═══════════════════════════════════════════════════════════ */
+
+/* 上下卷轴棒加粗成 14px，圆柱立体感 + 轴头装饰 */
+.layout-scroll .scroll-paper::before,
+.layout-scroll .scroll-paper::after {
+  height: 16px;
+  left: 4%;
+  right: 4%;
+  /* 圆柱：上亮下暗的渐变 */
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-elevated) 90%, transparent) 0%,
+      var(--bg-surface) 30%,
+      var(--bg-elevated) 70%,
+      color-mix(in srgb, var(--bg-base) 60%, transparent) 100%);
+  box-shadow:
+    0 3px 6px color-mix(in srgb, var(--bg-base) 60%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 40%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--bg-base) 50%, transparent);
+  border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+}
+.layout-scroll .scroll-paper::before { top: 0; }
+.layout-scroll .scroll-paper::after  { bottom: 0; }
+
+/* 纸面四角朱砂印章 */
+.scroll-paper-stamp-tl,
+.scroll-paper-stamp-tr,
+.scroll-paper-stamp-bl,
+.scroll-paper-stamp-br {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #a8322b;
+  background: color-mix(in srgb, #a8322b 15%, transparent);
+  border: 1.5px solid #a8322b;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: serif;
+  z-index: 3;
+  opacity: 0.85;
+  box-shadow: inset 0 0 4px color-mix(in srgb, #a8322b 30%, transparent);
+}
+.scroll-paper-stamp-tl { top: 28px; left: 22px; }
+.scroll-paper-stamp-tr { top: 28px; right: 22px; }
+.scroll-paper-stamp-bl { bottom: 28px; left: 22px; }
+.scroll-paper-stamp-br { bottom: 28px; right: 22px; }
+
+/* 宣纸卷曲：上下各一段暗色渐变，模拟纸面边缘向上/向下卷起 */
+.scroll-paper-curl-top,
+.scroll-paper-curl-bottom {
+  position: absolute;
+  left: 0; right: 0;
+  height: 50px;
+  pointer-events: none;
+  z-index: 1;
+}
+.scroll-paper-curl-top {
+  top: 18px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg-base) 60%, transparent) 0%,
+    transparent 100%);
+}
+.scroll-paper-curl-bottom {
+  bottom: 18px;
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--bg-base) 50%, transparent) 0%,
+    transparent 100%);
+}
