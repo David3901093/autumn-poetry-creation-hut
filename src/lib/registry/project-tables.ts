@@ -1,0 +1,247 @@
+/**
+ * PROJECT_TABLES 注册表(Phase 1.1a)· 单一事实源
+ *
+ * 全部项目 Dexie 表的元信息登记在此。
+ * 导出/导入/删项目/删世界组/迁移多世界 全部从这里派生(见 lifecycle.ts)。
+ *
+ * ⚠️ 加新表 = 在此加一行 + schema.ts 加版本 + types 加类型。其它生命周期自动覆盖。
+ *
+ * 事实来源:docs/refactor/PROJECT_TABLES_ALL.md(表硬清单 + owner 分类 + refs)
+ * 设计依据:docs/MASTER-BLUEPRINT.md §5.1
+ */
+import { db } from '../db/schema'
+import type { Table } from 'dexie'
+import type { TableSpec } from './types'
+
+export const PROJECT_TABLES: TableSpec[] = [
+  // ───────────────────────── 项目根表 ─────────────────────────
+  { table: db.projects, name: 'projects', owner: 'project', exportable: true,
+    note: '项目本身' },
+
+  // ───────────────────── 世界观/设定(world-scoped 多)─────────────────────
+  { table: db.worldviews, name: 'worldviews', owner: 'project', worldScoped: true,
+    exportable: true,
+    exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }] },
+
+  { table: db.storyCores, name: 'storyCores', owner: 'project', exportable: true,
+    note: '项目级,跨世界共享主线' },
+
+  { table: db.powerSystems, name: 'powerSystems', owner: 'project', worldScoped: true,
+    exportable: true,
+    exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }] },
+
+  { table: db.geographies, name: 'geographies', owner: 'project', worldScoped: true,
+    exportable: true,
+    exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }] },
+
+  { table: db.histories, name: 'histories', owner: 'project', worldScoped: true,
+    exportable: true,
+    exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }] },
+
+  { table: db.worldNodes, name: 'worldNodes', owner: 'project', worldScoped: true,
+    exportable: true, tree: { parentField: 'parentId' }, exportIdField: true,
+    refs: [
+      { kind: 'json', field: 'portalsJSON', jsonPath: '$[].targetWorldId', target: 'worldNodes[id]', onDelete: 'remap' },
+    ],
+    exportRemap: [
+      { field: 'parentId', remapVia: 'worldNodes', selfTree: true, exportAs: '_parentExportId' },
+      { field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' },
+    ],
+    exportRefRemap: [{ field: 'portalsJSON', remapVia: 'worldNodes', kind: 'portals' }],
+    note: 'portalsJSON 内含指向其它节点的引用' },
+
+  { table: db.historicalTimelineEvents, name: 'historicalTimelineEvents', owner: 'project',
+    worldScoped: true, exportable: true,
+    exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }] },
+
+  { table: db.historicalKeywords, name: 'historicalKeywords', owner: 'project',
+    worldScoped: true, exportable: true,
+    exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }] },
+
+  { table: db.importantLocations, name: 'importantLocations', owner: 'project',
+    exportable: true, tree: { parentField: 'parentId' }, exportIdField: true,
+    exportRemap: [{ field: 'parentId', remapVia: 'importantLocations', selfTree: true, exportAs: '_parentExportId' }],
+    note: '⚠️ 无 worldGroupId,当前全局注入写作上下文' },
+
+  { table: db.worldRulesProfiles, name: 'worldRulesProfiles', owner: 'project',
+    worldScoped: true, exportable: true,
+    exportRemap: [{ field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' }],
+    note: '真实与幻想规则每世界一套;null 为单世界/默认主世界' },
+
+  // ───────────────────── 角色 ─────────────────────
+  { table: db.characters, name: 'characters', owner: 'project', homeWorldScoped: true,
+    exportable: true,
+    refs: [
+      // 删角色 → 关系级联删 + 细纲数组引用清理(Phase 2.6 实现 JSON/array 级联)
+      { kind: 'simple', field: 'id', target: 'characterRelations[fromCharacterId]', onDelete: 'cascade' },
+      { kind: 'simple', field: 'id', target: 'characterRelations[toCharacterId]', onDelete: 'cascade' },
+      { kind: 'array', field: 'appearingCharacterIds', itemTarget: 'detailedOutlines', onDelete: 'removeItem' },
+    ],
+    exportRemap: [{ field: 'homeWorldGroupId', remapVia: 'worldGroups', exportAs: '_homeWorldGroupExportId' }] },
+
+  { table: db.characterRelations, name: 'characterRelations', owner: 'project',
+    exportable: true,
+    exportRemap: [
+      { field: 'fromCharacterId', remapVia: 'characters', exportAs: '_fromCharacterIndex', onUnmapped: 'drop' },
+      { field: 'toCharacterId', remapVia: 'characters', exportAs: '_toCharacterIndex', onUnmapped: 'drop' },
+    ] },
+
+  // (factions 表已于 DB v29 并入 codex.faction 词条并删除)
+
+  // ───────────────────── 大纲 / 章节 / 细纲 ─────────────────────
+  { table: db.outlineNodes, name: 'outlineNodes', owner: 'project', worldScoped: true,
+    exportable: true, tree: { parentField: 'parentId' }, exportIdField: true,
+    refs: [
+      { kind: 'simple', field: 'id', target: 'chapters[outlineNodeId]', onDelete: 'cascade' },
+      { kind: 'simple', field: 'id', target: 'detailedOutlines[outlineNodeId]', onDelete: 'cascade' },
+    ],
+    exportRemap: [
+      { field: 'parentId', remapVia: 'outlineNodes', selfTree: true, exportAs: '_parentExportId' },
+      { field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' },
+    ] },
+
+  { table: db.chapters, name: 'chapters', owner: 'project', exportable: true,
+    refs: [
+      { kind: 'simple', field: 'id', target: 'emotionBeatCards[chapterId]', onDelete: 'cascade' },
+      // 软引用:itemLedger/storyTimelineEvents 的 chapterId 保留(独立产物,见 chapter store 注释)
+    ],
+    exportRemap: [{ field: 'outlineNodeId', remapVia: 'outlineNodes', exportAs: '_outlineExportId', onUnmapped: 'require' }] },
+
+  { table: db.detailedOutlines, name: 'detailedOutlines', owner: 'project', exportable: true,
+    refs: [
+      { kind: 'array', field: 'appearingCharacterIds', itemTarget: 'characters', onDelete: 'removeItem' },
+      { kind: 'array', field: 'foreshadowIds', itemTarget: 'foreshadows', onDelete: 'removeItem' },
+      { kind: 'json', field: 'scenes', jsonPath: '$[].characterIds[]', target: 'characters[id]', onDelete: 'remap' },
+    ],
+    exportRemap: [{ field: 'outlineNodeId', remapVia: 'outlineNodes', exportAs: '_outlineExportId', onUnmapped: 'require' }] },
+
+  { table: db.emotionBeatCards, name: 'emotionBeatCards', owner: 'project', exportable: true,
+    exportRemap: [{ field: 'chapterId', remapVia: 'chapters', exportAs: '_chapterExportId', onUnmapped: 'require' }] },
+
+  // ───────────────────── 下游产物 / 工具 ─────────────────────
+  { table: db.foreshadows, name: 'foreshadows', owner: 'project', exportable: true,
+    note: '可跨世界;plant/resolveChapterId 为软引用(删章不强删)' },
+
+  { table: db.storyArcs, name: 'storyArcs', owner: 'project', exportable: true },
+
+  { table: db.stateCards, name: 'stateCards', owner: 'project', exportable: true },
+
+  { table: db.itemLedger, name: 'itemLedger', owner: 'project', exportable: true,
+    exportRemap: [{ field: 'chapterId', remapVia: 'chapters', exportAs: '_chapterExportId' }],
+    note: 'chapterId 软引用;诸天流主角跨世界携带物品' },
+
+  { table: db.storyTimelineEvents, name: 'storyTimelineEvents', owner: 'project', exportable: true,
+    exportRemap: [{ field: 'chapterId', remapVia: 'chapters', exportAs: '_chapterExportId' }] },
+
+  { table: db.notes, name: 'notes', owner: 'project', exportable: true },
+
+  { table: db.creativeRules, name: 'creativeRules', owner: 'project', exportable: true,
+    refs: [
+      { kind: 'array', field: 'citedReferenceIds', itemTarget: 'references', onDelete: 'removeItem' },
+    ] },
+
+  // (itemSystems 表已于 DB v29 并入 codex.artifact 词条并删除)
+
+  // ───────────────────── 词条系统 ─────────────────────
+  { table: db.codexCategories, name: 'codexCategories', owner: 'project', worldScoped: true,
+    exportable: true, tree: { parentField: 'parentId' }, exportIdField: true,
+    refs: [{ kind: 'simple', field: 'id', target: 'codexEntries[categoryId]', onDelete: 'cascade' }],
+    exportRemap: [
+      { field: 'parentId', remapVia: 'codexCategories', selfTree: true, exportAs: '_parentExportId' },
+      { field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' },
+    ],
+    note: '内置分类(builtInKey 非空)保持 worldGroupId=null 全局,不盖章不按世界删' },
+
+  { table: db.codexEntries, name: 'codexEntries', owner: 'project', worldScoped: true,
+    exportable: true,
+    refs: [{ kind: 'json', field: 'refs', jsonPath: '$.*', target: 'codexEntries[id]', onDelete: 'remap' }],
+    exportRemap: [
+      { field: 'categoryId', remapVia: 'codexCategories', exportAs: '_categoryExportId', onUnmapped: 'require' },
+      { field: 'worldGroupId', remapVia: 'worldGroups', exportAs: '_worldGroupExportId' },
+    ] },
+
+  // ───────────────────── 文风学习（FB-5） ─────────────────────
+  { table: db.userStyleProfiles, name: 'userStyleProfiles', owner: 'project', exportable: true,
+    note: '每项目一份 AI 文风画像;projectId 单例' },
+
+  // ───────────────────── 多世界 ─────────────────────
+  { table: db.worldGroups, name: 'worldGroups', owner: 'project', exportable: true,
+    exportIdField: true, exportOrderBy: 'order',
+    note: '导出用 _exportId(导出序)重映射;按 order 排序保证序稳定' },
+
+  { table: db.worldGroupLinks, name: 'worldGroupLinks', owner: 'project', exportable: true,
+    exportRemap: [
+      { field: 'fromGroupId', remapVia: 'worldGroups', exportAs: '_fromGroupExportId', onUnmapped: 'require' },
+      { field: 'toGroupId', remapVia: 'worldGroups', exportAs: '_toGroupExportId', onUnmapped: 'require' },
+    ] },
+
+  // ───────────────────── 参考书 / 作品分析 ─────────────────────
+  { table: db.references, name: 'references', owner: 'project', exportable: true,
+    exportIdField: true,
+    refs: [{ kind: 'simple', field: 'id', target: 'referenceChunkAnalysis[referenceId]', onDelete: 'cascade' }] },
+
+  { table: db.referenceChunkAnalysis, name: 'referenceChunkAnalysis', owner: 'direct-child',
+    exportable: true,
+    projectResolver: async (projectId) =>
+      (await db.references.where('projectId').equals(projectId).primaryKeys()) as number[],
+    refs: [{ kind: 'indirect', via: { table: 'references', field: 'referenceId', resolveProject: 'projectId' }, onDelete: 'cascade' }],
+    exportRemap: [{ field: 'referenceId', remapVia: 'references', exportAs: '_referenceExportId', onUnmapped: 'require' }] },
+
+  // ───────────────────── 临时态 / blob ─────────────────────
+  { table: db.importSessions, name: 'importSessions', owner: 'transient', exportable: false },
+
+  { table: db.importJobs, name: 'importJobs', owner: 'transient', exportable: false,
+    note: '直接 projectId' },
+
+  { table: db.importLogs, name: 'importLogs', owner: 'indirect', exportable: false,
+    projectResolver: async (projectId) =>
+      (await db.importSessions.where('projectId').equals(projectId).primaryKeys()) as number[],
+    refs: [{ kind: 'indirect', via: { table: 'importSessions', field: 'sessionId', resolveProject: 'projectId' }, onDelete: 'cascade' }] },
+
+  { table: db.importFiles, name: 'importFiles', owner: 'blob', exportable: false,
+    note: '主键=sessionId;导入原文 blob 复用 importSessions.id' },
+
+  // ───────────────────── 全局 / 本地态 ─────────────────────
+  { table: db.snapshots, name: 'snapshots', owner: 'project', exportable: false,
+    note: '本地版本历史;不导出(避免循环嵌套)' },
+
+  { table: db.promptTemplates, name: 'promptTemplates', owner: 'global', exportable: false,
+    note: '全局 scope=system|user' },
+
+  { table: db.promptWorkflows, name: 'promptWorkflows', owner: 'global', exportable: false },
+
+  // R-23: LLM /models 响应缓存(全局用户级,不绑项目;主键 = string)
+  { table: db.llmModelCache as unknown as Table<any, number>, name: 'llmModelCache', owner: 'global', exportable: false,
+    note: '/models API 响应缓存;主键 = provider::baseUrl;用户级不导出' },
+
+  { table: db.aiUsageLog, name: 'aiUsageLog', owner: 'project', exportable: false,
+    note: '消耗统计;projectId 可空;体积大不导出' },
+
+  // ───────────────────── 散文模块（Phase 3，与项目体系独立）─────────────────────
+  // 散文/剧本/诗歌/自定义共用 essayWorks 主表 + essayConfigs/essayMessages 子表。
+  // 这些表不绑 storyforge 的 projectId，故 owner='global'，
+  // 不参与项目级联删——删散文作品时由 essay-work store 自行级联（删 work+config+messages）。
+  { table: db.essayWorks, name: 'essayWorks', owner: 'global', exportable: false,
+    note: '散文/剧本/诗歌/自定义作品主表；category 区分文体；不绑 projectId' },
+  { table: db.essayConfigs, name: 'essayConfigs', owner: 'global', exportable: false,
+    note: '散文作品配置档案；删作品时由 store 级联' },
+  { table: db.essayMessages, name: 'essayMessages', owner: 'global', exportable: false,
+    note: '命令区消息流；删作品时由 store 级联' },
+  { table: db.essaySnapshots, name: 'essaySnapshots', owner: 'global', exportable: false,
+    note: '散文作品版本历史快照；删作品时由 store 级联' },
+  { table: db.customCategories, name: 'customCategories', owner: 'global', exportable: false,
+    note: '用户自定义类别（名字+提示词）' },
+  { table: db.appSettings as unknown as Table<any, number>, name: 'appSettings', owner: 'global', exportable: false,
+    note: '全局应用设置 key-value（ZCode 模式开关等）；主键=string' },
+
+  // ───────────────────── 灵感沙龙（全局独立模块）─────────────────────
+  { table: db.inspirationSessions, name: 'inspirationSessions', owner: 'global', exportable: false,
+    note: '灵感沙龙会话；不绑作品' },
+  { table: db.inspirationMessages, name: 'inspirationMessages', owner: 'global', exportable: false,
+    note: '灵感沙龙对话消息；删会话时由 store 级联' },
+]
+
+/** 按表名快速查找 */
+export const REGISTRY_BY_NAME: ReadonlyMap<string, TableSpec> = new Map(
+  PROJECT_TABLES.map(s => [s.name, s] as const),
+)

@@ -1,0 +1,407 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   秋天的怀念 · 五主题
+   露未晞(sage) / 墨池烟(ink) / 黄卷灯(ancient) / 霜叶晚(autumn) / 月如霜(night)
+   ============================================================ */
+
+/* ---------- 全局不变量 ---------- */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Source Serif 4", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ============================================================
+   露未晞 · Sage — 「蒹葭苍苍，白露为霜」（诗经·秦风）
+   清晨草叶，露光初现。浅绿底，护眼温润。
+   ============================================================ */
+:root,
+[data-theme="sage"] {
+  --bg-base: #F5F8F2;
+  --bg-surface: #ECF2E6;
+  --bg-elevated: #FFFFFF;
+  --bg-hover: rgba(74, 124, 89, 0.06);
+  --text-primary: #1F2A1E;
+  --text-secondary: #4A5C46;
+  --text-muted: #8A9A86;
+  --accent: #7BAE7E;
+  --accent-hover: #6A9E6E;
+  --accent-muted: #A8C8A8;
+  --success: #4A9D5F;
+  --warning: #C9A227;
+  --error: #C75D5D;
+  --info: #5B89B5;
+  --border: rgba(45, 70, 40, 0.12);
+  --border-hover: rgba(45, 70, 40, 0.22);
+  --accent-soft: rgba(123, 174, 126, 0.14);
+  --border-subtle: rgba(45, 70, 40, 0.06);
+  --shadow-sm: 0 1px 2px rgba(45, 70, 40, 0.04);
+  --shadow-md: 0 4px 12px rgba(45, 70, 40, 0.08);
+  --shadow-lg: 0 12px 40px rgba(45, 70, 40, 0.10);
+}
+
+/* ============================================================
+   墨池烟 · Ink — 「墨池飞出北溟鱼」（李白·草书歌行）
+   浓墨素纸，笔走龙蛇。米白底，水墨黑 accent。
+   ============================================================ */
+[data-theme="ink"] {
+  --bg-base: #F7F5F0;
+  --bg-surface: #EFEBE3;
+  --bg-elevated: #FFFFFF;
+  --bg-hover: rgba(40, 35, 30, 0.05);
+  --text-primary: #1A1814;
+  --text-secondary: #4A453D;
+  --text-muted: #8A8478;
+  --accent: #3B3530;
+  --accent-hover: #2A2520;
+  --accent-muted: #7A7468;
+  --success: #4A8A5F;
+  --warning: #B8902A;
+  --error: #A04040;
+  --info: #4A6A8A;
+  --border: rgba(40, 35, 30, 0.12);
+  --border-hover: rgba(40, 35, 30, 0.24);
+  --accent-soft: rgba(59, 53, 48, 0.10);
+  --border-subtle: rgba(40, 35, 30, 0.06);
+  --shadow-sm: 0 1px 2px rgba(40, 35, 30, 0.06);
+  --shadow-md: 0 4px 12px rgba(40, 35, 30, 0.10);
+  --shadow-lg: 0 12px 40px rgba(40, 35, 30, 0.12);
+}
+
+/* ============================================================
+   黄卷灯 · Ancient — 「青灯黄卷」（陆游·秋夜）
+   古籍泛黄，线装灯下。深黄褐底，暗朱 accent。
+   ============================================================ */
+[data-theme="ancient"] {
+  --bg-base: #E8D9B8;
+  --bg-surface: #EFE3C8;
+  --bg-elevated: #F7EED6;
+  --bg-hover: rgba(80, 40, 10, 0.06);
+  --text-primary: #2A1A08;
+  --text-secondary: #5C4220;
+  --text-muted: #8A6A40;
+  --accent: #8B3A2A;
+  --accent-hover: #7A2E20;
+  --accent-muted: #B88858;
+  --success: #5A7A3A;
+  --warning: #A8780A;
+  --error: #A03030;
+  --info: #3A5A7A;
+  --border: rgba(80, 40, 10, 0.14);
+  --border-hover: rgba(80, 40, 10, 0.26);
+  --accent-soft: rgba(139, 58, 42, 0.12);
+  --border-subtle: rgba(80, 40, 10, 0.07);
+  --shadow-sm: 0 1px 3px rgba(80, 40, 10, 0.10);
+  --shadow-md: 0 4px 16px rgba(80, 40, 10, 0.12);
+  --shadow-lg: 0 8px 32px rgba(80, 40, 10, 0.15);
+}
+
+/* ============================================================
+   霜叶晚 · Autumn — 「停车坐爱枫林晚」（杜牧·山行）
+   秋日枫红，暖意含凉。暖灰底，琥珀橘 accent。
+   ============================================================ */
+[data-theme="autumn"] {
+  --bg-base: #F5EFE8;
+  --bg-surface: #EDE5DA;
+  --bg-elevated: #FFFFFF;
+  --bg-hover: rgba(160, 80, 30, 0.06);
+  --text-primary: #2A1E16;
+  --text-secondary: #5A4838;
+  --text-muted: #9A8A78;
+  --accent: #C97A3A;
+  --accent-hover: #B86A2A;
+  --accent-muted: #DAA878;
+  --success: #5A8A4A;
+  --warning: #C9A027;
+  --error: #B8483A;
+  --info: #5A7A9A;
+  --border: rgba(80, 50, 30, 0.12);
+  --border-hover: rgba(80, 50, 30, 0.22);
+  --accent-soft: rgba(201, 122, 58, 0.12);
+  --border-subtle: rgba(80, 50, 30, 0.06);
+  --shadow-sm: 0 1px 2px rgba(80, 50, 30, 0.05);
+  --shadow-md: 0 4px 12px rgba(80, 50, 30, 0.10);
+  --shadow-lg: 0 12px 40px rgba(80, 50, 30, 0.12);
+}
+
+/* ============================================================
+   月如霜 · Night — 「床前明月光，疑是地上霜」（李白·静夜思）
+   深夜清辉，素月孤悬。深蓝灰底，月白 accent。
+   ============================================================ */
+[data-theme="night"] {
+  --bg-base: #1A1E28;
+  --bg-surface: #222838;
+  --bg-elevated: #2A3042;
+  --bg-hover: rgba(180, 190, 210, 0.06);
+  --text-primary: #E0E4EC;
+  --text-secondary: #A0A8B8;
+  --text-muted: #687080;
+  --accent: #B8C4D8;
+  --accent-hover: #A8B4C8;
+  --accent-muted: #8898AC;
+  --success: #6AAA7A;
+  --warning: #D4A838;
+  --error: #C86858;
+  --info: #6A8AB8;
+  --border: rgba(180, 190, 210, 0.12);
+  --border-hover: rgba(180, 190, 210, 0.24);
+  --accent-soft: rgba(184, 196, 216, 0.10);
+  --border-subtle: rgba(180, 190, 210, 0.06);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* ========================================
+   全局基础样式
+   ======================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  /* 外观偏好：字号缩放 + 行高（由 stores/appearance.ts 动态设置 CSS 变量） */
+  font-size: calc(15px * var(--font-scale, 1));
+  line-height: var(--line-height-base, 1.7);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+
+/* 选中文字颜色 */
+::selection {
+  background: var(--accent-muted);
+  color: var(--text-primary);
+}
+
+/* ── 衬线正文（章节内容区）───────────────────────── */
+.sf-prose {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 2.05;
+  color: var(--text-primary);
+}
+.sf-prose p {
+  margin: 0 0 1.3em;
+  text-indent: 2em;
+}
+
+/* ── markdown 渲染样式（草绿主题，标题不加粗） ────────── */
+.sf-prose h1 {
+  font-size: 1.5em;
+  font-weight: 400;
+  color: var(--accent);
+  margin: 1.5em 0 0.8em;
+  text-indent: 0;
+  line-height: 1.4;
+}
+.sf-prose h2 {
+  font-size: 1.25em;
+  font-weight: 400;
+  color: var(--accent);
+  margin: 1.4em 0 0.6em;
+  text-indent: 0;
+  line-height: 1.4;
+}
+.sf-prose h3 {
+  font-size: 1.1em;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin: 1.2em 0 0.5em;
+  text-indent: 0;
+  line-height: 1.4;
+}
+.sf-prose h4 {
+  font-size: 1em;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin: 1em 0 0.4em;
+  text-indent: 0;
+}
+.sf-prose strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+.sf-prose em {
+  color: var(--text-secondary);
+}
+.sf-prose blockquote {
+  border-left: 3px solid var(--accent-muted);
+  padding-left: 14px;
+  margin: 1em 0;
+  color: var(--text-secondary);
+  font-style: italic;
+  text-indent: 0;
+}
+.sf-prose ul, .sf-prose ol {
+  margin: 0 0 1.3em 1.5em;
+  text-indent: 0;
+}
+.sf-prose li {
+  margin: 0.3em 0;
+}
+.sf-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg-hover);
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--accent);
+}
+.sf-prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.8em 0;
+}
+
+/* ── 稿纸横线背景 ─────────────────────────────────── */
+.sf-ruled {
+  background-image: repeating-linear-gradient(
+    0deg, transparent 0, transparent 31px, rgba(31,27,22,0.04) 32px
+  );
+}
+
+/* ── AI 协作块 ──────────────────────────────────────── */
+.sf-ai-block {
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 14px 18px;
+  border-radius: 0 6px 6px 0;
+}
+
+/* ── 金色细分隔线 ──────────────────────────────────── */
+.sf-rule {
+  height: 1px;
+  border: none;
+  background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+  opacity: 0.5;
+}
+
+/* ── 小眉标文字 ───────────────────────────────────── */
+.sec-eye {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ========================================
+   ✍️ TipTap 富文本编辑器样式
+   ======================================== */
+.tiptap-editor {
+  min-height: 100%;
+  outline: none;
+}
+
+.tiptap-editor p {
+  margin: 0 0 0.75em 0;
+}
+
+.tiptap-editor p:last-child {
+  margin-bottom: 0;
+}
+
+.tiptap-editor h1,
+.tiptap-editor h2,
+.tiptap-editor h3,
+.tiptap-editor h4 {
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin: 1.2em 0 0.6em 0;
+}
+
+.tiptap-editor h2 { font-size: 1.3em; }
+.tiptap-editor h3 { font-size: 1.15em; }
+.tiptap-editor h4 { font-size: 1.05em; }
+
+.tiptap-editor strong { font-weight: 700; color: var(--text-primary); }
+.tiptap-editor em { font-style: italic; }
+
+.tiptap-editor ul,
+.tiptap-editor ol {
+  padding-left: 1.5em;
+  margin: 0.5em 0 0.75em 0;
+}
+
+.tiptap-editor li {
+  margin: 0.2em 0;
+}
+
+.tiptap-editor blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.3em 0 0.3em 1em;
+  margin: 0.75em 0;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border-radius: 0 4px 4px 0;
+}
+
+.tiptap-editor hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.2em 0;
+}
+
+.tiptap-editor code {
+  background: var(--bg-elevated);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  font-size: 0.9em;
+  color: var(--accent);
+}
+
+/* 占位符 */
+.tiptap-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+  height: 0;
+  float: left;
+}
+
+/* ── Agent 思考中动态点 ── */
+.thinking-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: thinking-pulse 1.4s ease-in-out infinite;
+}
+@keyframes thinking-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}

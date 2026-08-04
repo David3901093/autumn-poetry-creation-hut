@@ -1,0 +1,397 @@
+import Dexie, { type Table } from 'dexie'
+import { migrateLegacyTablesToCodex } from '../migrations/legacy-to-codex-upgrade'
+import { migrateCharactersToAxes } from '../migrations/character-axes-upgrade'
+import type {
+  Project,
+  Worldview,
+  StoryCore,
+  PowerSystem,
+  Character,
+  OutlineNode,
+  Chapter,
+  Foreshadow,
+  Geography,
+  History,
+  CreativeRules,
+  CharacterRelation,
+  Snapshot,
+  Reference,
+  ReferenceChunkAnalysis,
+  PromptTemplate,
+  DetailedOutline,
+  ImportJob,
+  ImportSession,
+  ImportLog,
+  ImportFileBlob,
+  PromptWorkflow,
+  Note,
+  StateCard,
+  EmotionBeatCard,
+  WorldNode,
+  StoryArc,
+  HistoricalTimelineEvent,
+  HistoricalKeyword,
+  ImportantLocation,
+  WorldRulesProfile,
+  UserStyleProfile,
+  WorldGroup,
+  WorldGroupLink,
+  ItemLedgerEntry,
+  StoryTimelineEvent,
+  CodexCategory,
+  CodexEntry,
+  LLMModelCacheEntry,
+} from '../types'
+import type {
+  EssayWork,
+  EssayConfig,
+  EssayMessage,
+  CustomCategory,
+  AppSetting,
+  InspirationSession,
+  InspirationMessage,
+  EssaySnapshot,
+} from '../types/essay'
+import type { AIUsageEntry } from '../ai/usage-log'
+
+class StoryForgeDB extends Dexie {
+  projects!: Table<Project>
+  worldviews!: Table<Worldview>
+  storyCores!: Table<StoryCore>
+  powerSystems!: Table<PowerSystem>
+  characters!: Table<Character>
+  outlineNodes!: Table<OutlineNode>
+  chapters!: Table<Chapter>
+  foreshadows!: Table<Foreshadow>
+  geographies!: Table<Geography>
+  histories!: Table<History>
+  creativeRules!: Table<CreativeRules>
+  characterRelations!: Table<CharacterRelation>
+  snapshots!: Table<Snapshot>
+  references!: Table<Reference>
+  promptTemplates!: Table<PromptTemplate>
+  detailedOutlines!: Table<DetailedOutline>
+  importJobs!: Table<ImportJob>
+  importSessions!: Table<ImportSession>
+  importLogs!: Table<ImportLog>
+  importFiles!: Table<ImportFileBlob, number>
+  promptWorkflows!: Table<PromptWorkflow>
+
+  // Phase 20 —— 参考作品深度分析（八维分块分析）
+  referenceChunkAnalysis!: Table<ReferenceChunkAnalysis, number>
+
+  // A1 —— 状态表（角色/地点/物品/势力状态追踪）
+  stateCards!: Table<StateCard, number>
+
+  // A3 —— 情感节拍卡
+  emotionBeatCards!: Table<EmotionBeatCard, number>
+
+  // R-23 —— LLM 模型列表缓存(provider + baseUrl → models[])
+  llmModelCache!: Table<LLMModelCacheEntry, string>
+
+  // Phase B — 全局故事线
+  storyArcs!: Table<StoryArc, number>
+
+  // Phase H3 — 便签/笔记
+  notes!: Table<Note, number>
+
+  // 多世界 / 世界树
+  worldNodes!: Table<WorldNode, number>
+
+  // PHASE-H1 —— 历史时间线事件
+  historicalTimelineEvents!: Table<HistoricalTimelineEvent, number>
+
+  // PHASE-H2 —— 历史关键词与细节
+  historicalKeywords!: Table<HistoricalKeyword, number>
+
+  // Phase 25.3 —— 重要地点
+  importantLocations!: Table<ImportantLocation, number>
+
+  // Phase 32 —— 世界规则（真实与幻想）
+  worldRulesProfiles!: Table<WorldRulesProfile, number>
+
+  // Phase 25.4 —— 多世界系统
+  worldGroups!: Table<WorldGroup, number>
+  worldGroupLinks!: Table<WorldGroupLink, number>
+
+  // Phase 25.5.2-b —— 物品流水（游戏包裹式物品栏）
+  itemLedger!: Table<ItemLedgerEntry, number>
+
+  // Phase 25.5.2-a —— 故事进程年表
+  storyTimelineEvents!: Table<StoryTimelineEvent, number>
+
+  // Phase 35-a —— 词条系统（Codex）
+  codexCategories!: Table<CodexCategory, number>
+  codexEntries!: Table<CodexEntry, number>
+
+  // FB-5 —— 自适应文风学习（每项目一份 AI 文风画像）
+  userStyleProfiles!: Table<UserStyleProfile, number>
+
+  // AI 消耗统计
+  aiUsageLog!: Table<AIUsageEntry, number>
+
+  // ── 散文模块（Phase 3：散文/剧本/诗歌/自定义共用）──
+  /** 作品主表（散文/剧本/诗歌/自定义，category 字段区分） */
+  essayWorks!: Table<EssayWork, number>
+  /** 作品配置档案（每作品一份：核心问题/项目设定词/生成模式等） */
+  essayConfigs!: Table<EssayConfig, number>
+  /** 命令区消息流（user/draft/revision/idea） */
+  essayMessages!: Table<EssayMessage, number>
+  /** 自定义类别（用户造的创作类型 + 提示词） */
+  customCategories!: Table<CustomCategory, number>
+  /** 全局应用设置（key-value，ZCode 模式开关/思辨开关等） */
+  appSettings!: Table<AppSetting, string>
+
+  // ── 灵感沙龙（全局独立模块，不绑作品）──
+  /** 灵感沙龙会话 */
+  inspirationSessions!: Table<InspirationSession, number>
+  /** 灵感沙龙对话消息 */
+  inspirationMessages!: Table<InspirationMessage, number>
+
+  // ── 散文版本历史 ──
+  essaySnapshots!: Table<EssaySnapshot, number>
+
+  constructor() {
+    super('autumn-poetry')
+
+    this.version(1).stores({
+      projects: '++id, name, createdAt, updatedAt',
+      worldviews: '++id, projectId',
+      storyCores: '++id, projectId',
+      powerSystems: '++id, projectId',
+      characters: '++id, projectId, name, role',
+      factions: '++id, projectId, name',
+      outlineNodes: '++id, projectId, parentId, order, type',
+      chapters: '++id, projectId, outlineNodeId, order, status',
+      foreshadows: '++id, projectId, status, type',
+    })
+
+    this.version(2).stores({
+      geographies: '++id, projectId',
+      histories: '++id, projectId',
+      itemSystems: '++id, projectId',
+      creativeRules: '++id, projectId',
+    })
+
+    this.version(3).stores({
+      characterRelations: '++id, projectId, fromCharacterId, toCharacterId',
+    })
+
+    this.version(4).stores({
+      snapshots: '++id, projectId, type, createdAt',
+    })
+
+    // v5: 新增参考书目表，projects 表支持 genres[] / status / coverImage
+    this.version(5).stores({
+      references: '++id, projectId, type, createdAt',
+    })
+
+    // v6: 提示词模板表（Phase 1 — 提示词基础设施）
+    this.version(6).stores({
+      promptTemplates: '++id, scope, moduleKey, isActive, updatedAt',
+    })
+
+    // v7: 细纲 + AI 导入任务（Phase 3 — 数据模型增量扩展）
+    this.version(7).stores({
+      detailedOutlines: '++id, projectId, outlineNodeId',
+      importJobs: '++id, projectId, type, status, createdAt',
+    })
+
+    // v8: 提示词工作流（Phase 16）
+    this.version(8).stores({
+      promptWorkflows: '++id, scope, isDefault, updatedAt',
+    })
+
+    // v9: 大文档分块导入流水线（Phase 18）
+    this.version(9).stores({
+      importSessions: '++id, projectId, status, updatedAt, fileHash',
+      importLogs: '++id, sessionId, chunkIndex, createdAt',
+    })
+
+    // v10: 导入原文 Blob 持久化（Phase 18 方案 A — 2026-05-12）
+    //      key = sessionId（与 importSessions 主键一致）。
+    //      没用 ++ 是因为要手动用 session.id 做主键。
+    this.version(10).stores({
+      importFiles: 'sessionId, fileHash, createdAt',
+    })
+
+    // v11: 作品学习系统（Phase 19 — 2026-05-12）
+    //      5 张独立表，不掺进创作 19 张表的 schema；
+    //      genre 索引留着跨作品归纳（Layer 3）时按流派筛用。
+    this.version(11).stores({
+      masterWorks: '++id, projectId, genre, status, updatedAt',
+      masterChunkAnalysis: '++id, workId, chunkIndex',
+      masterChapterBeats: '++id, workId, chapterIndex, type',
+      masterStyleMetrics: '++id, workId',
+      masterInsights: '++id, genre, updatedAt',
+    })
+
+    // v12: 状态表 — 角色/地点/物品/势力状态追踪（A1）
+    this.version(12).stores({
+      stateCards: '++id, projectId, category, entityName, lastChapterId',
+    })
+
+    // v13: 情感节拍卡（A3）
+    this.version(13).stores({
+      emotionBeatCards: '++id, projectId, chapterId',
+    })
+
+    // v14: 参考作品八维深度分析（Phase 20 — 整合作品学习到项目参考）
+    this.version(14).stores({
+      referenceChunkAnalysis: '++id, referenceId, chunkIndex',
+    })
+
+    // v15: 多世界/世界树 — 每个世界节点独立地图配置
+    this.version(15).stores({
+      worldNodes: '++id, projectId, parentId, sortOrder',
+    })
+
+    // v16: Phase B — 全局故事线
+    this.version(16).stores({
+      storyArcs: '++id, projectId, type',
+    })
+
+    // Phase H3: 便签/笔记
+    this.version(17).stores({
+      notes: '++id, projectId, chapterId, pinned',
+    })
+
+    // PHASE-H1: 历史时间线事件
+    this.version(18).stores({
+      historicalTimelineEvents: '++id, projectId, era, year',
+    })
+
+    // PHASE-H2: 历史关键词与细节
+    this.version(19).stores({
+      historicalKeywords: '++id, projectId, category, era',
+    })
+
+    // Phase 25.3: 重要地点
+    this.version(20).stores({
+      importantLocations: '++id, projectId, parentId, sortOrder',
+    })
+
+    // Phase 32: 世界规则（真实与幻想）—— singleton per project
+    this.version(21).stores({
+      worldRulesProfiles: '++id, &projectId',
+    })
+
+    // Phase 25.4: 多世界系统
+    this.version(22).stores({
+      worldGroups: '++id, projectId, type, order',
+      worldGroupLinks: '++id, projectId, fromGroupId, toGroupId',
+    })
+
+    // Phase 25.5.2-b: 物品流水（物品栏）
+    this.version(23).stores({
+      itemLedger: '++id, projectId, itemName, chapterId',
+    })
+
+    // Phase 25.5.2-a: 故事进程年表
+    this.version(24).stores({
+      storyTimelineEvents: '++id, projectId, chapterId, order',
+    })
+
+    // Phase 35-a: 词条系统（Codex）
+    this.version(25).stores({
+      codexCategories: '++id, projectId, domain, parentId, builtInKey, worldGroupId, order',
+      codexEntries: '++id, projectId, categoryId, worldGroupId, order',
+    })
+
+    // AI 消耗统计
+    this.version(26).stores({
+      aiUsageLog: '++id, projectId, timestamp, category, model',
+    })
+
+    // v27: 真实与幻想从项目级单例升级为每世界一套
+    this.version(27).stores({
+      worldRulesProfiles: '++id, projectId, worldGroupId',
+    })
+
+    // v28: 导入会话记录多世界目标世界
+    this.version(28).stores({
+      importSessions: '++id, projectId, status, updatedAt, fileHash, targetWorldGroupId',
+    })
+
+    // v29: 词条化收尾 —— 旧 itemSystems / factions 表彻底并入词条后删除。
+    // 升级事务内"先迁移后删":先把数据搬进「人工器物」/「势力」词条(含体系总述并入
+    // worldview.itemDesign、势力 mapRegion/color),再把这两张表置 null 删除。零丢失。
+    this.version(29).stores({
+      itemSystems: null,
+      factions: null,
+    }).upgrade(async (tx) => {
+      await migrateLegacyTablesToCodex(tx)
+    })
+
+    // v30: 自适应文风学习（FB-5）—— 纯新增空表,无存量数据,无需迁移函数。
+    this.version(30).stores({
+      userStyleProfiles: '++id, projectId',
+    })
+
+    // v31: 作品分析统一为 13 维（旧 8 维字段名不同 → 弃旧重跑）。
+    //   字段非索引,stores() 不变。升级钩子只清 referenceChunkAnalysis 的旧分析行 +
+    //   把受影响 reference 的 analysisStatus 复位为 none,让用户重新跑统一分析。
+    //   **绝不碰 importSessions / importFiles**（解析缓存跨更新存活）。
+    this.version(31).stores({
+      referenceChunkAnalysis: '++id, referenceId, chunkIndex',
+    }).upgrade(async (tx) => {
+      await tx.table('referenceChunkAnalysis').clear()
+      await tx.table('references').toCollection().modify((r: { analysisStatus?: string; analysisProgress?: number }) => {
+        if (r.analysisStatus && r.analysisStatus !== 'none') {
+          r.analysisStatus = 'none'
+          r.analysisProgress = 0
+        }
+      })
+    })
+
+    // v32: 下线「作品学习」旧子系统（已被「项目参考·作品分析」取代）。
+    //   删除 5 张 master 表(masterWorks/masterChunkAnalysis/masterChapterBeats/
+    //   masterStyleMetrics/masterInsights)。仅作品分析数据,非手稿,直接置 null 删除。
+    this.version(32).stores({
+      masterWorks: null,
+      masterChunkAnalysis: null,
+      masterChapterBeats: null,
+      masterStyleMetrics: null,
+      masterInsights: null,
+    })
+
+    // v33: R1 角色模型拆成戏份权重 + DnD 九宫格双轴。
+    // 旧 role 保留为派生兼容字段；升级前先在 snapshots 写入受影响角色原始行。
+    this.version(33).stores({
+      characters: '++id, projectId, name, role, roleWeight, moralAxis, orderAxis',
+    }).upgrade(async (tx) => {
+      await migrateCharactersToAxes(tx)
+    })
+
+    // R-23 —— LLM 模型列表缓存表(主键是 string id = provider::baseUrl)
+    this.version(34).stores({
+      llmModelCache: 'id, provider, baseUrl, fetchedAt',
+    })
+
+    // v35: 散文模块（散文/剧本/诗歌/自定义共用）。
+    // 5 张新表，与小说原有表完全独立，不动旧 schema。
+    // - essayWorks/categoryIndex 用于按大类列表筛选
+    // - essayConfigs/essayMessages 的 workId 用于按作品级联查
+    // - appSettings 是 key-value 单表（key 主键）
+    this.version(35).stores({
+      essayWorks: '++id, category, customCategoryId, createdAt, updatedAt',
+      essayConfigs: '++id, workId, updatedAt',
+      essayMessages: '++id, workId, seq, createdAt',
+      customCategories: '++id, name, createdAt',
+      appSettings: 'key, updatedAt',
+    })
+
+    // v36: 灵感沙龙（全局独立模块，不绑作品）
+    this.version(36).stores({
+      inspirationSessions: '++id, title, createdAt, updatedAt',
+      inspirationMessages: '++id, sessionId, seq, createdAt',
+    })
+
+    // v37: 散文版本历史
+    this.version(37).stores({
+      essaySnapshots: '++id, workId, createdAt',
+    })
+  }
+}
+
+export const db = new StoryForgeDB()

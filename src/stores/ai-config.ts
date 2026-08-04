@@ -1,0 +1,376 @@
+import { create } from 'zustand'
+import type { AIConfig, AIProvider, AIConfigPreset } from '../lib/types'
+import { PROVIDER_PRESETS } from '../lib/types'
+import { createLog, updateLog } from '../lib/ai/logger'
+import { nanoid } from '../lib/utils/id'
+
+// localStorage key 已从 storyforge-* 迁移到 autumn-*。
+// 读取时做双向兼容（先读新 key，回退旧 key），写入时只写新 key，
+// 让用过 storyforge 的用户升级后 AI 配置（API Key/provider/model）不丢。
+const STORAGE_KEY = 'autumn-ai-config'
+const PRESETS_KEY = 'autumn-ai-presets'
+const SESSION_API_KEY = 'autumn-ai-api-key-session'
+const REMEMBER_API_KEY = 'autumn-ai-api-key-remember'
+// 旧 key（仅用于读取回退迁移）
+const LEGACY_STORAGE_KEY = 'storyforge-ai-config'
+const LEGACY_PRESETS_KEY = 'storyforge-ai-presets'
+const LEGACY_SESSION_API_KEY = 'storyforge-ai-api-key-session'
+const LEGACY_REMEMBER_API_KEY = 'storyforge-ai-api-key-remember'
+
+const DEFAULT_CONFIG: AIConfig = {
+  provider: 'deepseek',
+  apiKey: '',
+  model: 'deepseek-chat',
+  baseUrl: 'https://api.deepseek.com/v1',
+  temperature: 0.7,
+  maxTokens: 0,
+}
+
+/**
+ * 比较两个 AIConfig 是否"等同"(用于智能关联预设)
+ * 字段顺序无关;数值用绝对误差;apiKey 不参与(预设里通常空)
+ */
+function isSameConfig(a: AIConfig, b: AIConfig): boolean {
+  if (!a || !b) return false
+  const keys: (keyof AIConfig)[] = ['provider', 'model', 'baseUrl', 'temperature', 'maxTokens']
+  for (const k of keys) {
+    const va = a[k]
+    const vb = b[k]
+    if (typeof va === 'number' && typeof vb === 'number') {
+      if (Math.abs(va - vb) > 1e-9) return false
+    } else if (va !== vb) {
+      return false
+    }
+  }
+  return true
+}
+
+/** 从 localStorage 加载预设列表 */
+function loadPresets(): AIConfigPreset[] {
+  try {
+    const saved = localStorage.getItem(PRESETS_KEY) || localStorage.getItem(LEGACY_PRESETS_KEY)
+    if (saved) {
+      const arr = JSON.parse(saved)
+      if (Array.isArray(arr)) return arr
+    }
+  } catch { /* ignore */ }
+  return []
+}
+
+function savePresets(presets: AIConfigPreset[]) {
+  localStorage.setItem(PRESETS_KEY, JSON.stringify(presets))
+}
+
+/** 根据 HTTP 状态码和英文错误信息，返回中文解释 */
+function getChineseExplanation(status: number, msg: string): string {
+  const lower = msg.toLowerCase()
+
+  // 按 HTTP 状态码
+  if (status === 401) return 'API Key 无效或已过期'
+  if (status === 402) return '账户余额不足，请充值后使用'
+  if (status === 403) return 'API Key 权限不足，无权访问该模型'
+  if (status === 404) return 'API 地址或模型名称错误，请检查 Base URL 和模型名'
+  if (status === 429) return '请求频率超限，请稍后再试'
+  if (status === 500) return '服务器内部错误，请稍后重试'
+  if (status === 502) return '网关错误，服务暂时不可用'
+  if (status === 503) return '服务暂时不可用，可能正在维护'
+
+  // 按错误信息关键词匹配
+  if (lower.includes('insufficient balance') || lower.includes('insufficient_balance'))
+    return '账户余额不足，请充值'
+  if (lower.includes('invalid api key') || lower.includes('invalid_api_key'))
+    return 'API Key 无效，请检查是否填写正确'
+  if (lower.includes('authentication') || lower.includes('unauthorized'))
+    return '认证失败，API Key 无效或已过期'
+  if (lower.includes('rate limit') || lower.includes('rate_limit'))
+    return '请求频率超限，请稍后再试'
+  if (lower.includes('model not found') || lower.includes('model_not_found'))
+    return '模型不存在，请检查模型名称是否正确'
+  if (lower.includes('context length') || lower.includes('context_length'))
+    return '输入内容超过模型最大上下文长度'
+  if (lower.includes('quota exceeded') || lower.includes('quota_exceeded'))
+    return '配额已用完'
+  if (lower.includes('server error') || lower.includes('internal error'))
+    return '服务器内部错误'
+  if (lower.includes('timeout'))
+    return '请求超时'
+  if (lower.includes('bad request'))
+    return '请求格式错误，请检查参数'
+  if (lower.includes('not found'))
+    return '接口不存在，请检查 Base URL'
+  if (lower.includes('permission denied'))
+    return '权限不足'
+  if (lower.includes('billing') || lower.includes('payment'))
+    return '账单/付款问题，请检查账户'
+  if (lower.includes('overloaded') || lower.includes('capacity'))
+    return '服务过载，请稍后重试'
+  if (lower.includes('thinking') && lower.includes('budget'))
+    return '思考模式参数冲突，请不要手动传 thinking 相关参数'
+
+  return ''
+}
+
+/** 从 localStorage 加载配置 */
+function loadInitialConfig(): { config: AIConfig; rememberApiKey: boolean } {
+  let savedConfig: Partial<AIConfig> = {}
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY)
+    if (saved) savedConfig = JSON.parse(saved)
+  } catch { /* ignore */ }
+
+  const rememberRaw = localStorage.getItem(REMEMBER_API_KEY) ?? localStorage.getItem(LEGACY_REMEMBER_API_KEY)
+  const legacyHasLocalKey = typeof savedConfig.apiKey === 'string' && savedConfig.apiKey.length > 0
+  const rememberApiKey = rememberRaw == null ? legacyHasLocalKey : rememberRaw === 'true'
+  const sessionKey = sessionStorage.getItem(SESSION_API_KEY) || sessionStorage.getItem(LEGACY_SESSION_API_KEY) || ''
+
+  return {
+    config: {
+      ...DEFAULT_CONFIG,
+      ...savedConfig,
+      apiKey: rememberApiKey ? (savedConfig.apiKey || '') : sessionKey,
+    },
+    rememberApiKey,
+  }
+}
+
+function persistConfig(config: AIConfig, rememberApiKey: boolean): void {
+  const persisted: AIConfig = rememberApiKey ? config : { ...config, apiKey: '' }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted))
+  localStorage.setItem(REMEMBER_API_KEY, String(rememberApiKey))
+  if (rememberApiKey) {
+    sessionStorage.removeItem(SESSION_API_KEY)
+  } else if (config.apiKey) {
+    sessionStorage.setItem(SESSION_API_KEY, config.apiKey)
+  } else {
+    sessionStorage.removeItem(SESSION_API_KEY)
+  }
+}
+
+function presetConfig(config: AIConfig, rememberApiKey: boolean): AIConfig {
+  return rememberApiKey ? { ...config } : { ...config, apiKey: '' }
+}
+
+export interface TestResult {
+  ok: boolean
+  message: string
+  statusCode?: number
+  duration?: number
+}
+
+interface AIConfigStore {
+  config: AIConfig
+  rememberApiKey: boolean
+  presets: AIConfigPreset[]
+  /** 当前生效的预设 id(null = 未对应任何预设/已改动) */
+  activePresetId: string | null
+  /** 最近一次"点 chip 选中"的预设 id(用于 ↺ 重置) */
+  lastSelectedPresetId: string | null
+  setConfig: (config: Partial<AIConfig>) => void
+  setRememberApiKey: (remember: boolean) => void
+  switchProvider: (provider: AIProvider) => void
+  testConnection: () => Promise<TestResult>
+  // ── 预设管理 ──
+  saveAsPreset: (name: string) => string
+  applyPreset: (id: string) => void
+  updatePresetFromCurrent: (id: string) => void
+  renamePreset: (id: string, name: string) => void
+  deletePreset: (id: string) => void
+  /** 把 config 重置回 lastSelectedPresetId 对应的预设 */
+  resetToLastSelectedPreset: () => void
+}
+
+const initial = loadInitialConfig()
+
+export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
+  config: initial.config,
+  rememberApiKey: initial.rememberApiKey,
+  presets: loadPresets(),
+  activePresetId: null,
+  lastSelectedPresetId: null,
+
+  setConfig: (partial: Partial<AIConfig>) => {
+    const newConfig = { ...get().config, ...partial }
+    persistConfig(newConfig, get().rememberApiKey)
+    // 智能脱钩:改动完如果跟某个预设完全一致,自动关联回去;否则脱钩
+    const matched = get().presets.find((p) => isSameConfig(p.config, newConfig))
+    set({ config: newConfig, activePresetId: matched ? matched.id : null })
+  },
+
+  setRememberApiKey: (remember: boolean) => {
+    persistConfig(get().config, remember)
+    set({ rememberApiKey: remember })
+  },
+
+  saveAsPreset: (name: string) => {
+    const id = nanoid()
+    const preset: AIConfigPreset = {
+      id,
+      name: name.trim() || '未命名配置',
+      config: presetConfig(get().config, get().rememberApiKey),
+    }
+    const presets = [...get().presets, preset]
+    savePresets(presets)
+    set({ presets, activePresetId: id, lastSelectedPresetId: id })
+    return id
+  },
+
+  applyPreset: (id: string) => {
+    const preset = get().presets.find(p => p.id === id)
+    if (!preset) return
+    const newConfig = { ...preset.config, apiKey: preset.config.apiKey || get().config.apiKey }
+    persistConfig(newConfig, get().rememberApiKey)
+    set({ config: newConfig, activePresetId: id, lastSelectedPresetId: id })
+  },
+
+  updatePresetFromCurrent: (id: string) => {
+    const presets = get().presets.map(p => p.id === id ? {
+      ...p,
+      config: presetConfig(get().config, get().rememberApiKey),
+    } : p)
+    savePresets(presets)
+    set({ presets, activePresetId: id })
+  },
+
+  renamePreset: (id: string, name: string) => {
+    const presets = get().presets.map(p => p.id === id ? { ...p, name: name.trim() || p.name } : p)
+    savePresets(presets)
+    set({ presets })
+  },
+
+  deletePreset: (id: string) => {
+    const presets = get().presets.filter(p => p.id !== id)
+    savePresets(presets)
+    const s = get()
+    set({
+      presets,
+      activePresetId: s.activePresetId === id ? null : s.activePresetId,
+      lastSelectedPresetId: s.lastSelectedPresetId === id ? null : s.lastSelectedPresetId,
+    })
+  },
+
+  /**
+   * 把 config 重置回最近一次选中的预设(lastSelectedPresetId)
+   * 没有 lastSelectedPresetId 时什么都不做
+   */
+  resetToLastSelectedPreset: () => {
+    const s = get()
+    if (!s.lastSelectedPresetId) return
+    const preset = s.presets.find((p) => p.id === s.lastSelectedPresetId)
+    if (!preset) return
+    const newConfig = { ...preset.config, apiKey: preset.config.apiKey || s.config.apiKey }
+    persistConfig(newConfig, s.rememberApiKey)
+    set({ config: newConfig, activePresetId: preset.id })
+  },
+
+  switchProvider: (provider: AIProvider) => {
+    const preset = PROVIDER_PRESETS[provider] || {}
+    const newConfig: AIConfig = {
+      ...get().config,
+      provider,
+      ...preset,
+      apiKey: provider === get().config.provider ? get().config.apiKey : (preset.apiKey || ''),
+    }
+    persistConfig(newConfig, get().rememberApiKey)
+    // 智能脱钩:切 provider 后如果跟某预设一致就关联,否则脱钩
+    const matched = get().presets.find((p) => isSameConfig(p.config, newConfig))
+    set({ config: newConfig, activePresetId: matched ? matched.id : null })
+  },
+
+  testConnection: async (): Promise<TestResult> => {
+    const { config } = get()
+    // 标准化 baseUrl：去除尾部斜杠
+    const baseUrl = config.baseUrl.replace(/\/+$/, '')
+    const url = `${baseUrl}/chat/completions`
+    const startTime = Date.now()
+
+    // 创建日志
+    const log = createLog({
+      type: 'test',
+      provider: config.provider,
+      url,
+      model: config.model,
+      status: 'pending',
+    })
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${config.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: config.model,
+          messages: [{ role: 'user', content: '请回复"连接成功"' }],
+        }),
+      })
+
+      const duration = Date.now() - startTime
+      const bodyText = await response.text()
+
+      if (response.ok) {
+        // 智谱 GLM 等国产 API 常见"伪 200"：外层 HTTP 200，但 body 里是
+        // {success:false, code:xxx, msg:"..."}。这里识破它，否则会误报"连接成功"
+        // 却在实际调用时收到空响应（用户之前踩过的坑：404 NOT_FOUND 被当成连接成功）。
+        try {
+          const bodyJson = JSON.parse(bodyText)
+          if (bodyJson && bodyJson.success === false) {
+            const bizCode = bodyJson.code ?? '?'
+            const bizMsg = bodyJson.msg || bodyJson.message || `业务错误码 ${bizCode}`
+            const hint = bizMsg.includes('404') || bizCode === 404
+              ? ' — 通常原因：模型名拼错（注意大小写和点号，如 glm-5.2 必须全小写）、或 baseUrl 版本号错误'
+              : ''
+            const errorMsg = `服务端返回业务错误（code:${bizCode}）：${bizMsg}${hint}`
+            updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: errorMsg, responseBody: bodyText.slice(0, 500) })
+            return { ok: false, message: `❌ ${errorMsg}`, statusCode: response.status, duration }
+          }
+        } catch { /* body 不是 JSON，按正常流程处理 */ }
+
+        updateLog(log.id, { status: 'success', statusCode: response.status, duration, responseBody: bodyText.slice(0, 200) })
+        return { ok: true, message: '✅ 连接成功', statusCode: response.status, duration }
+      }
+
+      // 解析错误信息
+      let rawErrorMsg = `HTTP ${response.status}`
+      try {
+        const errJson = JSON.parse(bodyText)
+        if (errJson.error?.message) rawErrorMsg = errJson.error.message
+        else if (errJson.message) rawErrorMsg = errJson.message
+        else if (errJson.error_msg) rawErrorMsg = errJson.error_msg
+      } catch {
+        if (bodyText.length < 200) rawErrorMsg += ': ' + bodyText
+      }
+
+      // 常见英文错误 → 中文翻译映射
+      const cnExplanation = getChineseExplanation(response.status, rawErrorMsg)
+
+      // HTTP 402 = 余额不足，但说明连接和认证都成功了
+      if (response.status === 402) {
+        const msg = `${rawErrorMsg}（${cnExplanation}）`
+        updateLog(log.id, { status: 'success', statusCode: response.status, duration, responseBody: bodyText.slice(0, 200) })
+        return { ok: true, message: `✅ 连接成功 — ${msg}`, statusCode: response.status, duration }
+      }
+
+      const errorMsg = cnExplanation ? `${rawErrorMsg}（${cnExplanation}）` : rawErrorMsg
+
+      updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: errorMsg, responseBody: bodyText.slice(0, 500) })
+      return { ok: false, message: `❌ ${errorMsg}`, statusCode: response.status, duration }
+
+    } catch (err: unknown) {
+      const duration = Date.now() - startTime
+      const error = err as Error
+      let errorMsg: string
+
+      if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+        errorMsg = '网络错误 — 可能原因：1) 网络不通 2) 该平台不支持浏览器直接调用(CORS) 3) Base URL 错误'
+      } else if (error.name === 'AbortError') {
+        errorMsg = '请求超时'
+      } else {
+        errorMsg = error.message || '未知错误'
+      }
+
+      updateLog(log.id, { status: 'error', duration, errorMessage: errorMsg })
+      return { ok: false, message: `❌ ${errorMsg}`, duration }
+    }
+  },
+}))

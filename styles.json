@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "styles": [
+    {
+      "id": "character-voice",
+      "name": "人物立论",
+      "builtin": true,
+      "applicableTo": ["essay"],
+      "sentenceBase": "第一人称长句叙述，复句把意思说透，克制展现内心曲折；有体温但不滥情",
+      "source": "范例《牝鸡司晨》后半段；鲁迅《野草》、史铁生《我与地坛》",
+      "temperature": "暖而克制",
+      "promptHint": "站在某个人物（历史人物或虚构人物）的立场替他开口，第一人称自剖。像他在夜里捋事情、为自己立言。长句复句把意思说透，有体温但不渲染过度。适合'如果 TA 自己开口会怎么说'。"
+    },
+    {
+      "id": "stage-dialogue",
+      "name": "舞台对话",
+      "builtin": true,
+      "applicableTo": ["essay"],
+      "sentenceBase": "长短句交错，长句把意思说透，关键处可用短句反问停顿；不刻意碎句独词成段",
+      "source": "范例《牝鸡司晨》前半段",
+      "temperature": "适中",
+      "promptHint": "两个'我'（或多个声音）交替独白、互相质疑。剧场化，但用长句把意思说透，不刻意碎句独词成段。关键情绪高潮处可用短句反问停顿。适合'史实视角 vs 演绎视角''今人 vs 古人'这种对立对话。"
+    },
+    {
+      "id": "script",
+      "name": "剧本",
+      "builtin": true,
+      "applicableTo": ["script"],
+      "sentenceBase": "场景说明、人物表、对白、动作指示；场与场之间用分割线或场景说明切换",
+      "source": "戏剧剧本",
+      "temperature": "视每场而定",
+      "promptHint": "完整剧本格式：场景说明（时间地点氛围）+ 人物表 + 对白 + 动作指示。多个声音分场出场，场与场之间用分割线或场景说明切换。"
+    },
+    {
+      "id": "argument",
+      "name": "议论文",
+      "builtin": true,
+      "applicableTo": ["essay"],
+      "sentenceBase": "史论/论赞笔法，长句议论、排比造势、不下绝对结论",
+      "source": "韩愈《张中丞传后叙》、苏轼《范增论》、王夫之《读通鉴论》",
+      "temperature": "客观，偶有掷地之声",
+      "promptHint": "议论为主，史论/论赞笔法。张力来自主流定论 vs 被忽略的侧面。长句议论、排比造势，但不轻易下绝对结论。适合人物功过评价、动机争议。"
+    },
+    {
+      "id": "history-review",
+      "name": "历史评论",
+      "builtin": true,
+      "applicableTo": ["essay"],
+      "sentenceBase": "散文长句、复句、意思完整地说理；站在待评人物立场上给予同情的理解，同时点出局限",
+      "source": "韩愈、苏轼、王夫之史论传统 + 余英时、牟宗三随笔",
+      "temperature": "冷峻中带同情",
+      "promptHint": "第三方评论者视角，张力来自'史实/文本/后世评价'三层错位。站在待评人物落笔那一刻理解他为什么这么做，同时揪住他的局限不放过。同情与思辨并拽，不滑向辩护也不滑向纯粹声讨。"
+    },
+    {
+      "id": "letter",
+      "name": "书信体",
+      "builtin": true,
+      "applicableTo": ["essay"],
+      "sentenceBase": "对'你'说话的笔法，长短句交错，有交流的回环感",
+      "source": "司马迁《报任安书》、韩愈书信 + 现代书信体散文",
+      "temperature": "亲，近",
+      "promptHint": "作者以'你'对人物/事件/小说写信或对话。可以单向叙述，也可以和人物的回信交替（剧本式）。有交流的回环感。适合'给某个历史人物写信'。"
+    },
+    {
+      "id": "poem-modern",
+      "name": "现代诗",
+      "builtin": true,
+      "applicableTo": ["poetry"],
+      "sentenceBase": "自由体，意象跳跃，分行有节奏感",
+      "source": "现代诗传统",
+      "temperature": "随情绪起伏",
+      "promptHint": "现代诗，重意象与节奏，不押韵亦可，分行即是呼吸。"
+    },
+    {
+      "id": "poem-classic",
+      "name": "古体诗",
+      "builtin": true,
+      "applicableTo": ["poetry"],
+      "sentenceBase": "讲究平仄押韵对仗，五言/七言/词牌",
+      "source": "古诗传统",
+      "temperature": "含蓄凝练",
+      "promptHint": "古体诗或词，注意格律平仄押韵，含蓄凝练。"
+    }
+  ]
+}
