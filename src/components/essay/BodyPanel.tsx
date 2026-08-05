@@ -30,7 +30,6 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
   const stageBody = useEssayWorkStore((s) => s.stageBody)
   const [mode, setMode] = useState<'edit' | 'visual'>('edit')
   const [focus, setFocus] = useState(false)
-  const [toolbarOpen, setToolbarOpen] = useState(true)
   const [text, setText] = useState(work?.body ?? '')
   const [visualWordCount, setVisualWordCount] = useState(0)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -246,49 +245,40 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
 
   return (
     <div className={`flex-1 flex flex-col min-w-0 min-h-0 ${bgClass}`}>
-      {/* 顶部 tab：三段式，可折叠，右侧放信物 */}
-      <div className={`flex items-center px-4 border-b border-border relative ${toolbarOpen ? 'py-2' : 'py-0.5'}`}>
-        {/* 左：折叠/展开按钮 */}
-        <button
-          onClick={() => setToolbarOpen(v => !v)}
-          className="text-[10px] text-text-muted hover:text-accent transition-colors flex-shrink-0"
-          title={toolbarOpen ? '收起工具栏' : '展开工具栏'}
-        >
-          {toolbarOpen ? '▾' : '▸'}
-        </button>
-        {/* 中：居中内容（折叠时隐藏） */}
-        {toolbarOpen && (
-          <div className="flex items-center gap-3 mx-auto">
-            <span className="text-[10px] text-text-muted font-medium tracking-wider">{genreLabel}</span>
-            <div className="flex gap-1">
-              <ModeBtn active={mode === 'edit'} onClick={() => {
-                if (mode === 'visual' && visualRef.current) {
-                  const md = htmlToMd(visualRef.current.innerHTML)
-                  setText(md); scheduleSave(md)
-                }
-                visualInitRef.current = false
-                setMode('edit')
-              }}>编辑</ModeBtn>
-              <ModeBtn active={mode === 'visual'} onClick={() => {
-                if (visualRef.current) {
-                  visualRef.current.innerHTML = mdToHtml(text)
-                  visualInitRef.current = true
-                }
-                setMode('visual')
-              }}>可视化</ModeBtn>
-            </div>
-            <span className="text-xs text-text-muted">{wordCount} 字</span>
-            <span className="text-[10px] text-text-muted">Ctrl+/ 切换</span>
-            <button
-              onClick={() => { visualInitRef.current = false; setFocus(true) }}
-              className="text-xs text-text-muted hover:text-accent transition-colors"
-              title="进入专注模式（全屏创作）"
-            >
-              专注
-            </button>
+      {/* 顶部 tab：三段式，中间居中，右侧放信物 */}
+      <div className="flex items-center px-4 py-2 border-b border-border relative">
+        {/* 左：占位 */}
+        <div style={{ width: 20, flexShrink: 0 }} />
+        {/* 中：居中内容 */}
+        <div className="flex items-center gap-3 mx-auto">
+          <span className="text-[10px] text-text-muted font-medium tracking-wider">{genreLabel}</span>
+          <div className="flex gap-1">
+            <ModeBtn active={mode === 'edit'} onClick={() => {
+              if (mode === 'visual' && visualRef.current) {
+                const md = htmlToMd(visualRef.current.innerHTML)
+                setText(md); scheduleSave(md)
+              }
+              visualInitRef.current = false
+              setMode('edit')
+            }}>编辑</ModeBtn>
+            <ModeBtn active={mode === 'visual'} onClick={() => {
+              if (visualRef.current) {
+                visualRef.current.innerHTML = mdToHtml(text)
+                visualInitRef.current = true
+              }
+              setMode('visual')
+            }}>可视化</ModeBtn>
           </div>
-        )}
-        {!toolbarOpen && <div className="flex-1" />}
+          <span className="text-xs text-text-muted">{wordCount} 字</span>
+          <span className="text-[10px] text-text-muted">Ctrl+/ 切换</span>
+          <button
+            onClick={() => { visualInitRef.current = false; setFocus(true) }}
+            className="text-xs text-text-muted hover:text-accent transition-colors"
+            title="进入专注模式（全屏创作）"
+          >
+            专注
+          </button>
+        </div>
         {/* 右：信物插槽 */}
         <div className="flex items-center justify-end" style={{ flexShrink: 0, position: 'relative' }}>
           {toolbarSlot}

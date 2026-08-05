@@ -1614,8 +1614,8 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .poetry-brush {
   position: relative;
-  width: 22px;
-  height: 80px;
+  width: 18px;
+  height: 44px;
   z-index: 30;
   cursor: pointer;
   display: flex;
@@ -1797,8 +1797,8 @@ body {
 
 /* 书签主体：竖长条，底部 V 型缺口 */
 .bookmark-body {
-  width: 28px;
-  height: 80px;
+  width: 20px;
+  height: 44px;
   background: linear-gradient(180deg,
     color-mix(in srgb, var(--accent) 75%, var(--bg-elevated)) 0%,
     var(--accent) 40%,
@@ -1808,7 +1808,7 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 18px;
+  padding-top: 8px;
   box-shadow:
     2px 2px 10px color-mix(in srgb, var(--bg-base) 45%, transparent),
     inset 1px 0 0 color-mix(in srgb, var(--bg-elevated) 40%, transparent);
@@ -1816,9 +1816,9 @@ body {
 }
 /* 书签上的竖排文字 */
 .bookmark-text {
-  font-size: 13px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.25em;
+  letter-spacing: 0.15em;
   writing-mode: vertical-rl;
   color: var(--bg-elevated);
   opacity: 0.9;
@@ -1868,8 +1868,8 @@ body {
 
 /* 戏折子卷轴（竹简横条） */
 .script-scroll-rod {
-  width: 36px;
-  height: 8px;
+  width: 28px;
+  height: 6px;
   background: linear-gradient(180deg,
     color-mix(in srgb, var(--text-secondary) 50%, var(--bg-elevated)),
     color-mix(in srgb, var(--text-secondary) 70%, var(--bg-base)),
@@ -1883,8 +1883,8 @@ body {
 
 /* 戏折子纸面 */
 .script-scroll-paper {
-  width: 30px;
-  height: 70px;
+  width: 24px;
+  height: 38px;
   background:
     linear-gradient(90deg,
       color-mix(in srgb, var(--bg-base) 20%, transparent) 0%,
@@ -1902,20 +1902,20 @@ body {
   transition: height 0.4s ease;
 }
 .script-scroll[data-expanded='false'] .script-scroll-paper {
-  height: 45px;
+  height: 24px;
 }
 .script-scroll[data-expanded='true'] .script-scroll-paper {
-  height: 70px;
+  height: 38px;
 }
 .script-scroll-text {
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--accent);
 }
 .script-scroll-text-sub {
   font-family: var(--font-serif);
-  font-size: 13px;
+  font-size: 9px;
   color: var(--text-muted);
   letter-spacing: 0.1em;
 }
