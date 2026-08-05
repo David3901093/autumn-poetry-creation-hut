@@ -33,8 +33,8 @@ export default function ScriptScroll({ expanded, onToggle }: Props) {
 
       {/* 戏折子纸面（折叠态窄、展开态宽） */}
       <div className="script-scroll-paper">
-        <span className="script-scroll-text">戏</span>
-        <span className="script-scroll-text-sub">折</span>
+        <span className="script-scroll-text">幕</span>
+        <span className="script-scroll-text-sub">本</span>
       </div>
 
       {/* 戏折子卷轴底部 */}
