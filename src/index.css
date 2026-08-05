@@ -1355,50 +1355,29 @@ body {
   background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
   transform: translateY(-50%) translateX(-2px);
 }
-/* 折叠态的展开入口（侧边栏内部居中）— 精致竖排标签 */
+
+/* 折叠态的展开入口（侧边栏内部居中）- 齿轮图标 */
 .sidebar-expand-hint {
   position: absolute;
   top: 0; bottom: 0; left: 0; right: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
   cursor: pointer;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   transition: color 0.2s ease, background 0.2s ease;
   z-index: 20;
-  padding: 12px 0;
 }
 .sidebar-expand-hint:hover {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
-.sidebar-expand-hint .expand-icon {
-  font-size: 14px;
-  transform: rotate(90deg);
-  display: inline-block;
-  opacity: 0.9;
-}
-.sidebar-expand-hint .expand-text {
-  font-size: 11px;
-  font-weight: 600;
-  writing-mode: vertical-rl;
-  letter-spacing: 0.35em;
-  opacity: 0.85;
-}
-.sidebar-expand-hint .expand-dot {
-  width: 4px; height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
+.sidebar-expand-hint .sidebar-expand-icon {
   opacity: 0.6;
-  margin: 4px 0;
+  transition: opacity 0.2s ease;
 }
-.sidebar-expand-hint .expand-label {
-  font-size: 9px;
-  writing-mode: vertical-rl;
-  letter-spacing: 0.15em;
-  opacity: 0.7;
+.sidebar-expand-hint:hover .sidebar-expand-icon {
+  opacity: 1;
 }
 
 /* ═══════════════════════════════════════════════════════════

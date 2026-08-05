@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { Settings } from 'lucide-react'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
 import EssaySidebar from '../components/essay/EssaySidebar'
 import CommandPanel from '../components/essay/CommandPanel'
@@ -298,8 +299,7 @@ function CollapsibleSidebar({
       </button>
       {collapsed && (
         <div className="sidebar-expand-hint" onClick={onToggle}>
-          <span className="sidebar-expand-icon">⋮</span>
-          <span className="sidebar-expand-text">设定</span>
+          <Settings size={20} className="sidebar-expand-icon" />
         </div>
       )}
     </div>
