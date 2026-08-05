@@ -1615,10 +1615,10 @@ body {
 .poetry-brush {
   position: absolute;
   top: 24px;
-  right: 70px;
+  right: 16px;
   width: 28px;
   height: 140px;
-  z-index: 20;
+  z-index: 30;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -1778,9 +1778,9 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .essay-bookmark {
   position: absolute;
-  top: 16px;
-  right: 70px;
-  z-index: 20;
+  top: 12px;
+  right: 16px;
+  z-index: 30;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -1853,9 +1853,9 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .script-scroll {
   position: absolute;
-  top: 16px;
-  right: 70px;
-  z-index: 20;
+  top: 12px;
+  right: 16px;
+  z-index: 30;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -1951,9 +1951,9 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .inspiration-bubble {
   position: absolute;
-  top: 20px;
-  right: 70px;
-  z-index: 20;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
   cursor: pointer;
   display: flex;
   flex-direction: column;
