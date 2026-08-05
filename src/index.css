@@ -1614,7 +1614,7 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .poetry-brush {
   position: absolute;
-  top: 24px;
+  top: 48px;
   right: 16px;
   width: 28px;
   height: 140px;
@@ -1778,7 +1778,7 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .essay-bookmark {
   position: absolute;
-  top: 12px;
+  top: 48px;
   right: 16px;
   z-index: 30;
   cursor: pointer;
@@ -1801,28 +1801,28 @@ body {
 
 /* 书签主体：长条形，底部 V 型缺口 */
 .bookmark-body {
-  width: 28px;
-  height: 90px;
+  width: 36px;
+  height: 130px;
   background: linear-gradient(180deg,
     color-mix(in srgb, var(--accent) 75%, var(--bg-elevated)) 0%,
     var(--accent) 40%,
     color-mix(in srgb, var(--accent) 85%, var(--bg-base)) 100%);
   /* 底部 V 型缺口 */
-  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 80%, 0% 100%);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 82%, 0% 100%);
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 14px;
+  padding-top: 18px;
   box-shadow:
-    2px 2px 8px color-mix(in srgb, var(--bg-base) 40%, transparent),
+    2px 2px 10px color-mix(in srgb, var(--bg-base) 45%, transparent),
     inset 1px 0 0 color-mix(in srgb, var(--bg-elevated) 40%, transparent);
-  border-radius: 3px 3px 0 0;
+  border-radius: 4px 4px 0 0;
 }
 /* 书签上的竖排文字 */
 .bookmark-text {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.25em;
   writing-mode: vertical-rl;
   color: var(--bg-elevated);
   opacity: 0.9;
@@ -1853,7 +1853,7 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .script-scroll {
   position: absolute;
-  top: 12px;
+  top: 48px;
   right: 16px;
   z-index: 30;
   cursor: pointer;
@@ -1874,23 +1874,23 @@ body {
 
 /* 戏折子卷轴（竹简横条） */
 .script-scroll-rod {
-  width: 36px;
-  height: 8px;
+  width: 44px;
+  height: 10px;
   background: linear-gradient(180deg,
     color-mix(in srgb, var(--text-secondary) 50%, var(--bg-elevated)),
     color-mix(in srgb, var(--text-secondary) 70%, var(--bg-base)),
     color-mix(in srgb, var(--text-secondary) 50%, var(--bg-elevated)));
-  border-radius: 4px;
+  border-radius: 5px;
   box-shadow:
-    0 1px 3px color-mix(in srgb, var(--bg-base) 40%, transparent),
+    0 1px 4px color-mix(in srgb, var(--bg-base) 45%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 30%, transparent);
   flex-shrink: 0;
 }
 
 /* 戏折子纸面 */
 .script-scroll-paper {
-  width: 30px;
-  height: 80px;
+  width: 38px;
+  height: 110px;
   background:
     linear-gradient(90deg,
       color-mix(in srgb, var(--bg-base) 20%, transparent) 0%,
@@ -1903,25 +1903,25 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   overflow: hidden;
   transition: height 0.4s ease;
 }
 .script-scroll[data-expanded='false'] .script-scroll-paper {
-  height: 50px;
+  height: 70px;
 }
 .script-scroll[data-expanded='true'] .script-scroll-paper {
-  height: 80px;
+  height: 110px;
 }
 .script-scroll-text {
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--accent);
 }
 .script-scroll-text-sub {
   font-family: var(--font-serif);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
   letter-spacing: 0.1em;
 }
@@ -1951,7 +1951,7 @@ body {
    ═══════════════════════════════════════════════════════════ */
 .inspiration-bubble {
   position: absolute;
-  top: 16px;
+  top: 52px;
   right: 16px;
   z-index: 30;
   cursor: pointer;
@@ -1982,8 +1982,8 @@ body {
 
 /* 气泡主体 */
 .bubble-body {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: linear-gradient(135deg,
     color-mix(in srgb, var(--accent) 15%, var(--bg-surface)) 0%,
@@ -1994,23 +1994,23 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   box-shadow:
-    0 2px 8px color-mix(in srgb, var(--bg-base) 30%, transparent),
+    0 3px 10px color-mix(in srgb, var(--bg-base) 35%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 50%, transparent);
   backdrop-filter: blur(4px);
   transition: all 0.3s ease;
 }
 .inspiration-bubble[data-expanded='true'] .bubble-body {
-  width: 52px;
-  height: 52px;
+  width: 66px;
+  height: 66px;
 }
 .bubble-icon {
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1;
 }
 .bubble-text {
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--text-muted);
