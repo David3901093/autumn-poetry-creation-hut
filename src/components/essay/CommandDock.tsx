@@ -1,5 +1,3 @@
-import { useRef, useEffect } from 'react'
-
 export type DockVariant = 'note' | 'curtain' | 'brush' | 'panel'
 
 interface Props {
@@ -19,15 +17,15 @@ interface Props {
 /**
  * 右侧命令坞 -- 固定在右侧的竖向面板，不浮动、不飘。
  *
- * 收起态：右侧一条窄竖条（48px），显示竖排标题 + 展开箭头。
- *   诗歌 variant='brush' 时收起态隐藏竖条，由外部 PoetryBrush 组件充当入口。
+ * 收起态：宽度 0（由各文体的信物组件充当展开入口）：
+ *   散文=书签、剧本=戏折子、诗歌=毛笔、自定义=灵感气泡
  * 展开态：360px 宽侧栏，消息列表纵向可滚动看完整历史 + 输入框。
  *
  * variant 决定外壳视觉风格（全部用 CSS 变量，适配 5 个主题）：
- *   note    - 散文：便签贴书页（不对称圆角、折角、轻微旋转）
- *   curtain - 剧本：幕布侧条（竖条纹高光、褶皱、暗色下摆）
- *   brush   - 诗歌：毛笔风（淡墨晕染、笔架装饰）
- *   panel   - 自定义：简洁面板（默认）
+ *   note    - 散文：便签贴书页 + 翻页展开动画
+ *   curtain - 剧本：幕布侧条 + 戏折子展开动画
+ *   brush   - 诗歌：毛笔风 + 蘸墨展开动画
+ *   panel   - 自定义：灵感气泡 + 气泡膨胀展开动画
  */
 export default function CommandDock({
   variant = 'panel',
@@ -37,48 +35,17 @@ export default function CommandDock({
   hint,
   children,
 }: Props) {
-  const railRef = useRef<HTMLButtonElement>(null)
-
-  // 诗歌 variant=brush 时，收起态竖条由 PoetryBrush 替代，不渲染 rail
-  const showRail = !(variant === 'brush' && !expanded)
-
-  // 收起态按 Enter/Space 也能展开（无障碍）
-  useEffect(() => {
-    const el = railRef.current
-    if (!el) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle() }
-    }
-    el.addEventListener('keydown', onKey)
-    return () => el.removeEventListener('keydown', onKey)
-  }, [onToggle])
-
   return (
     <div
       className={`command-dock command-dock--${variant} ${expanded ? 'expanded' : 'collapsed'}`}
+      data-title={title}
+      data-hint={hint}
     >
       {/* 展开：完整侧栏 */}
       {expanded && (
         <div className="command-dock-body">
           {children}
         </div>
-      )}
-
-      {/* 收起态：窄竖条入口（brush 变体除外，由 PoetryBrush 替代） */}
-      {!expanded && showRail && (
-        <button
-          ref={railRef}
-          className="command-dock-rail"
-          onClick={onToggle}
-          title="展开命令区"
-        >
-          {hint && <span className="dock-rail-badge">{hint}</span>}
-          <span className="dock-rail-icon">
-            {variant === 'note' ? '📝' : variant === 'curtain' ? '🎭' : '⚙'}
-          </span>
-          <span className="dock-rail-text">{title}</span>
-          <span className="dock-rail-arrow">▸</span>
-        </button>
       )}
 
       {/* 展开态：收起按钮（左边缘中部） */}

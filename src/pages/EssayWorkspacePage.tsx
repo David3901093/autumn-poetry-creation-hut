@@ -6,6 +6,9 @@ import CommandPanel from '../components/essay/CommandPanel'
 import BodyPanel from '../components/essay/BodyPanel'
 import CommandDock from '../components/essay/CommandDock'
 import PoetryBrush from '../components/poetry/PoetryBrush'
+import EssayBookmark from '../components/essay/EssayBookmark'
+import ScriptScroll from '../components/script/ScriptScroll'
+import InspirationBubble from '../components/custom/InspirationBubble'
 import { useEssayWorkStore, type SaveStatus } from '../stores/essay-work'
 import { useCategoryStore } from '../stores/category'
 import { exportMarkdown, exportWechat, exportDoc, exportPdf } from '../lib/essay/essay-export'
@@ -155,6 +158,11 @@ export default function EssayWorkspacePage() {
             {/* 书页 */}
             <div className="book-page flex-1">
               <BodyPanel workId={current.id!} category={current.category} />
+              {/* 散文专属：书签悬停在书页右上角，点击展开命令区 */}
+              <EssayBookmark
+                expanded={dockExpanded}
+                onToggle={() => setDockExpanded(v => !v)}
+              />
             </div>
           </div>
         )}
@@ -172,6 +180,11 @@ export default function EssayWorkspacePage() {
             </CollapsibleSidebar>
             <div className="stage-center flex-1">
               <BodyPanel workId={current.id!} category={current.category} />
+              {/* 剧本专属：戏折子悬停在舞台右上角，点击展开命令区 */}
+              <ScriptScroll
+                expanded={dockExpanded}
+                onToggle={() => setDockExpanded(v => !v)}
+              />
             </div>
           </div>
         )}
@@ -188,11 +201,6 @@ export default function EssayWorkspacePage() {
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
             <div className="scroll-paper flex-1">
-              {/* 卷轴装饰：四角朱砂印章 + 卷曲感 */}
-              <span className="scroll-paper-stamp-tl">诗</span>
-              <span className="scroll-paper-stamp-tr">印</span>
-              <span className="scroll-paper-stamp-bl">卷</span>
-              <span className="scroll-paper-stamp-br">章</span>
               <span className="scroll-paper-curl-top" />
               <span className="scroll-paper-curl-bottom" />
               <BodyPanel workId={current.id!} category={current.category} />
@@ -219,6 +227,11 @@ export default function EssayWorkspacePage() {
             </CollapsibleSidebar>
             <div className="flex-1 relative min-w-0 flex flex-col">
               <BodyPanel workId={current.id!} category={current.category} />
+              {/* 自定义专属：灵感气泡悬停在右上角，点击展开命令区 */}
+              <InspirationBubble
+                expanded={dockExpanded}
+                onToggle={() => setDockExpanded(v => !v)}
+              />
             </div>
           </div>
         )}

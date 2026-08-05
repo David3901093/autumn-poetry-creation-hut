@@ -1415,7 +1415,10 @@ body {
   box-shadow: -2px 0 12px color-mix(in srgb, var(--bg-base) 25%, transparent);
 }
 .command-dock.collapsed {
-  width: 48px;
+  width: 0;
+  border-left: none;
+  box-shadow: none;
+  overflow: visible;
 }
 .command-dock.expanded {
   width: 360px;
@@ -1766,6 +1769,280 @@ body {
 @keyframes ink-drip {
   0%, 100% { opacity: 0.4; transform: translateX(-50%) scale(1); }
   50%      { opacity: 0.8; transform: translateX(-50%) scale(1.2); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EssayBookmark -- 散文书签（悬停在书页右上角）
+   收起态：斜插飘动；展开态：竖直 + 翻页动画。
+   全部用 CSS 变量，适配 5 主题。
+   ═══════════════════════════════════════════════════════════ */
+.essay-bookmark {
+  position: absolute;
+  top: 16px;
+  right: 70px;
+  z-index: 20;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.4s ease;
+}
+.essay-bookmark[data-expanded='false'] {
+  transform: rotate(-12deg);
+  animation: bookmark-sway 3.5s ease-in-out infinite;
+}
+.essay-bookmark[data-expanded='true'] {
+  transform: rotate(0deg);
+  animation: bookmark-flip 0.6s ease-out;
+}
+.essay-bookmark:hover[data-expanded='false'] {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+/* 书签主体：长条形，底部 V 型缺口 */
+.bookmark-body {
+  width: 28px;
+  height: 90px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 75%, var(--bg-elevated)) 0%,
+    var(--accent) 40%,
+    color-mix(in srgb, var(--accent) 85%, var(--bg-base)) 100%);
+  /* 底部 V 型缺口 */
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 80%, 0% 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14px;
+  box-shadow:
+    2px 2px 8px color-mix(in srgb, var(--bg-base) 40%, transparent),
+    inset 1px 0 0 color-mix(in srgb, var(--bg-elevated) 40%, transparent);
+  border-radius: 3px 3px 0 0;
+}
+/* 书签上的竖排文字 */
+.bookmark-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+  color: var(--bg-elevated);
+  opacity: 0.9;
+}
+/* 书签投影 */
+.bookmark-shadow {
+  width: 24px;
+  height: 6px;
+  margin-top: 2px;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--bg-base) 35%, transparent) 0%, transparent 70%);
+  filter: blur(3px);
+}
+
+@keyframes bookmark-sway {
+  0%, 100% { transform: rotate(-12deg) translateY(0); }
+  50%      { transform: rotate(-10deg) translateY(-4px); }
+}
+@keyframes bookmark-flip {
+  0%   { transform: rotateY(-80deg) rotate(0deg); opacity: 0.3; }
+  50%  { transform: rotateY(-40deg) rotate(0deg); opacity: 0.7; }
+  100% { transform: rotateY(0deg) rotate(0deg); opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ScriptScroll -- 剧本戏折子（悬停在舞台右上角）
+   收起态：卷起窄条飘动；展开态：展开卷轴效果。
+   全部用 CSS 变量，适配 5 主题。
+   ═══════════════════════════════════════════════════════════ */
+.script-scroll {
+  position: absolute;
+  top: 16px;
+  right: 70px;
+  z-index: 20;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.4s ease;
+}
+.script-scroll[data-expanded='false'] {
+  animation: scroll-sway 3s ease-in-out infinite;
+}
+.script-scroll[data-expanded='true'] {
+  animation: scroll-unfurl 0.6s ease-out;
+}
+.script-scroll:hover[data-expanded='false'] {
+  transform: scale(1.08);
+}
+
+/* 戏折子卷轴（竹简横条） */
+.script-scroll-rod {
+  width: 36px;
+  height: 8px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--text-secondary) 50%, var(--bg-elevated)),
+    color-mix(in srgb, var(--text-secondary) 70%, var(--bg-base)),
+    color-mix(in srgb, var(--text-secondary) 50%, var(--bg-elevated)));
+  border-radius: 4px;
+  box-shadow:
+    0 1px 3px color-mix(in srgb, var(--bg-base) 40%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 30%, transparent);
+  flex-shrink: 0;
+}
+
+/* 戏折子纸面 */
+.script-scroll-paper {
+  width: 30px;
+  height: 80px;
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-base) 20%, transparent) 0%,
+      transparent 10%, transparent 90%,
+      color-mix(in srgb, var(--bg-base) 20%, transparent) 100%),
+    var(--bg-surface);
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  transition: height 0.4s ease;
+}
+.script-scroll[data-expanded='false'] .script-scroll-paper {
+  height: 50px;
+}
+.script-scroll[data-expanded='true'] .script-scroll-paper {
+  height: 80px;
+}
+.script-scroll-text {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.script-scroll-text-sub {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+/* 投影 */
+.script-scroll-shadow {
+  width: 30px;
+  height: 6px;
+  margin-top: 2px;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--bg-base) 35%, transparent) 0%, transparent 70%);
+  filter: blur(3px);
+}
+
+@keyframes scroll-sway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-4px) rotate(1deg); }
+}
+@keyframes scroll-unfurl {
+  0%   { transform: scaleY(0.5); opacity: 0.5; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   InspirationBubble -- 自定义灵感气泡（悬停在编辑区右上角）
+   收起态：小圆球呼吸光晕；展开态：气泡膨胀 + 尾巴。
+   全部用 CSS 变量，适配 5 主题。
+   ═══════════════════════════════════════════════════════════ */
+.inspiration-bubble {
+  position: absolute;
+  top: 20px;
+  right: 70px;
+  z-index: 20;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s ease;
+}
+.inspiration-bubble[data-expanded='false'] {
+  animation: bubble-float 3s ease-in-out infinite;
+}
+.inspiration-bubble[data-expanded='true'] {
+  animation: bubble-pop 0.4s ease-out;
+}
+.inspiration-bubble:hover {
+  transform: scale(1.1);
+}
+
+/* 气泡光晕（呼吸效果） */
+.bubble-glow {
+  position: absolute;
+  top: -8px; left: -8px; right: -8px; bottom: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 25%, transparent) 0%, transparent 70%);
+  animation: bubble-glow-pulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 气泡主体 */
+.bubble-body {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent) 15%, var(--bg-surface)) 0%,
+    var(--bg-surface) 50%,
+    color-mix(in srgb, var(--accent) 8%, var(--bg-elevated)) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--bg-base) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 50%, transparent);
+  backdrop-filter: blur(4px);
+  transition: all 0.3s ease;
+}
+.inspiration-bubble[data-expanded='true'] .bubble-body {
+  width: 52px;
+  height: 52px;
+}
+.bubble-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+.bubble-text {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+/* 气泡尾巴（展开时指向命令区） */
+.bubble-tail {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  background: var(--bg-surface);
+  border-right: 1.5px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  transform: translateY(-50%) rotate(-45deg);
+  border-radius: 0 0 4px 0;
+}
+
+@keyframes bubble-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes bubble-pop {
+  0%   { transform: scale(0.7); opacity: 0.5; }
+  60%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes bubble-glow-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%      { opacity: 0.8; transform: scale(1.15); }
 }
 
 /* ═══════════════════════════════════════════════════════════
