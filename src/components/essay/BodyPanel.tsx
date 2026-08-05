@@ -4,6 +4,8 @@ import { useEssayWorkStore } from '../../stores/essay-work'
 interface Props {
   workId: number
   category?: string
+  /** 工具栏右侧插槽（放文体信物） */
+  toolbarSlot?: React.ReactNode
 }
 
 /**
@@ -17,7 +19,7 @@ interface Props {
  * - 编辑模式：textarea 直接是 markdown
  * - 可视化模式：contentEditable 里是 HTML，保存时转 markdown；加载时 markdown 转 HTML
  */
-export default function BodyPanel({ workId, category }: Props) {
+export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
   const work = useEssayWorkStore((s) => s.current)
 
   // 根据文体决定背景 class
@@ -243,9 +245,12 @@ export default function BodyPanel({ workId, category }: Props) {
 
   return (
     <div className={`flex-1 flex flex-col min-w-0 min-h-0 ${bgClass}`}>
-      {/* 顶部 tab */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-        <div className="flex items-center gap-3">
+      {/* 顶部 tab：三段式，中间居中，右侧放信物 */}
+      <div className="flex items-center px-4 py-2 border-b border-border relative">
+        {/* 左：占位（和右侧等宽，让中间居中） */}
+        <div className="flex items-center" style={{ width: 40, flexShrink: 0 }} />
+        {/* 中：居中内容 */}
+        <div className="flex items-center gap-3 mx-auto">
           <span className="text-[10px] text-text-muted font-medium tracking-wider">{genreLabel}</span>
           <div className="flex gap-1">
             <ModeBtn active={mode === 'edit'} onClick={() => {
@@ -266,8 +271,6 @@ export default function BodyPanel({ workId, category }: Props) {
               setMode('visual')
             }}>可视化</ModeBtn>
           </div>
-        </div>
-        <div className="flex items-center gap-3">
           <span className="text-xs text-text-muted">{wordCount} 字</span>
           <span className="text-[10px] text-text-muted">Ctrl+/ 切换</span>
           <button
@@ -277,6 +280,10 @@ export default function BodyPanel({ workId, category }: Props) {
           >
             专注
           </button>
+        </div>
+        {/* 右：信物插槽 */}
+        <div className="flex items-center justify-end" style={{ width: 40, flexShrink: 0, position: 'relative' }}>
+          {toolbarSlot}
         </div>
       </div>
 

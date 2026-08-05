@@ -146,7 +146,6 @@ export default function EssayWorkspacePage() {
         {current.category === 'essay' && (
           /* 散文：书籍单页布局 */
           <div className="layout-book flex-1">
-            {/* 左侧可折叠书脊 */}
             <CollapsibleSidebar
               collapsed={sidebarCollapsed}
               onToggle={() => setSidebarCollapsed(v => !v)}
@@ -155,13 +154,11 @@ export default function EssayWorkspacePage() {
             >
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
-            {/* 书页 */}
             <div className="book-page flex-1">
-              <BodyPanel workId={current.id!} category={current.category} />
-              {/* 散文专属：书签悬停在书页右上角，点击展开命令区 */}
-              <EssayBookmark
-                expanded={dockExpanded}
-                onToggle={() => setDockExpanded(v => !v)}
+              <BodyPanel workId={current.id!} category={current.category}
+                toolbarSlot={
+                  <EssayBookmark expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
+                }
               />
             </div>
           </div>
@@ -179,11 +176,10 @@ export default function EssayWorkspacePage() {
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
             <div className="stage-center flex-1">
-              <BodyPanel workId={current.id!} category={current.category} />
-              {/* 剧本专属：戏折子悬停在舞台右上角，点击展开命令区 */}
-              <ScriptScroll
-                expanded={dockExpanded}
-                onToggle={() => setDockExpanded(v => !v)}
+              <BodyPanel workId={current.id!} category={current.category}
+                toolbarSlot={
+                  <ScriptScroll expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
+                }
               />
             </div>
           </div>
@@ -203,11 +199,10 @@ export default function EssayWorkspacePage() {
             <div className="scroll-paper flex-1">
               <span className="scroll-paper-curl-top" />
               <span className="scroll-paper-curl-bottom" />
-              <BodyPanel workId={current.id!} category={current.category} />
-              {/* 诗歌专属：毛笔悬停在宣纸上方，点击展开命令区 */}
-              <PoetryBrush
-                expanded={dockExpanded}
-                onToggle={() => setDockExpanded(v => !v)}
+              <BodyPanel workId={current.id!} category={current.category}
+                toolbarSlot={
+                  <PoetryBrush expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
+                }
               />
             </div>
           </div>
@@ -226,11 +221,10 @@ export default function EssayWorkspacePage() {
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
             <div className="flex-1 relative min-w-0 flex flex-col">
-              <BodyPanel workId={current.id!} category={current.category} />
-              {/* 自定义专属：灵感气泡悬停在右上角，点击展开命令区 */}
-              <InspirationBubble
-                expanded={dockExpanded}
-                onToggle={() => setDockExpanded(v => !v)}
+              <BodyPanel workId={current.id!} category={current.category}
+                toolbarSlot={
+                  <InspirationBubble expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
+                }
               />
             </div>
           </div>
