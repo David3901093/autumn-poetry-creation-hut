@@ -1517,6 +1517,258 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   CommandDock 文体变体（全部用 CSS 变量，适配 5 主题）
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 散文：便签贴书页 ────────────────────────────────── */
+.command-dock--note {
+  border-radius: 6px 14px 6px 14px;
+  transform: rotate(-0.4deg);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface));
+  box-shadow:
+    2px 4px 16px color-mix(in srgb, var(--bg-base) 40%, transparent),
+    -1px -2px 6px color-mix(in srgb, var(--bg-elevated) 25%, transparent);
+}
+/* 便签左上角折角 */
+.command-dock--note::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  background: linear-gradient(135deg, var(--bg-surface) 50%, var(--bg-base) 50%);
+  border-radius: 0 0 6px 0;
+  z-index: 2;
+}
+.command-dock--note .command-dock-rail {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 14px;
+}
+
+/* ── 剧本：幕布侧条 ──────────────────────────────────── */
+.command-dock--curtain {
+  background:
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-elevated) 28%, transparent) 0px,
+      color-mix(in srgb, var(--bg-elevated) 14%, transparent) 6px,
+      color-mix(in srgb, var(--bg-elevated) 24%, transparent) 12px,
+      transparent 12px, transparent 24px),
+    var(--bg-surface);
+  box-shadow:
+    inset 8px 0 14px -8px color-mix(in srgb, var(--bg-base) 50%, transparent),
+    -2px 0 12px color-mix(in srgb, var(--bg-base) 25%, transparent);
+}
+/* 幕布下摆褶皱 */
+.command-dock--curtain::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg-base) 50%, transparent));
+  pointer-events: none;
+  z-index: 1;
+}
+.command-dock--curtain .command-dock-rail {
+  background: repeating-linear-gradient(90deg,
+    color-mix(in srgb, var(--bg-elevated) 30%, transparent) 0px,
+    color-mix(in srgb, var(--bg-elevated) 15%, transparent) 6px,
+    transparent 6px, transparent 18px),
+    var(--bg-surface);
+}
+
+/* ── 诗歌：毛笔风（淡墨晕染 + 笔架） ──────────────────── */
+.command-dock--brush {
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--text-primary) 3%, transparent) 0%, transparent 60%),
+    var(--bg-surface);
+}
+/* 展开态顶部笔架装饰（两个小托架） */
+.command-dock--brush.expanded::before {
+  content: '';
+  position: absolute;
+  top: 8px; left: 30%;
+  width: 40%; height: 6px;
+  background: linear-gradient(90deg,
+    transparent,
+    color-mix(in srgb, var(--text-secondary) 40%, transparent) 30%,
+    color-mix(in srgb, var(--text-secondary) 50%, transparent) 70%,
+    transparent);
+  border-radius: 3px;
+  z-index: 1;
+}
+/* 诗歌收起态：隐藏普通竖条（由 PoetryBrush 替代），但保留占位宽度 */
+.command-dock--brush.collapsed {
+  background: transparent;
+  box-shadow: none;
+  border-left-color: transparent;
+}
+
+/* ── 自定义：简洁面板（保持默认） ──────────────────────── */
+/* .command-dock--panel 无额外样式，继承基础 .command-dock */
+
+/* ═══════════════════════════════════════════════════════════
+   PoetryBrush -- CSS 伪3D 毛笔（悬停在宣纸上方）
+   纯 CSS 造型，所有颜色用 var() 适配主题。
+   ═══════════════════════════════════════════════════════════ */
+.poetry-brush {
+  position: absolute;
+  top: 24px;
+  right: 70px;
+  width: 28px;
+  height: 140px;
+  z-index: 20;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 伪3D 倾斜：收起态斜挂，展开态竖直 */
+  --tilt: 0deg;
+  --tilt-y: 0deg;
+  transform: rotate(var(--tilt)) rotateY(var(--tilt-y));
+  transition: transform 0.4s ease;
+  /* 收起态默认斜挂 */
+}
+.poetry-brush[data-expanded='false'] {
+  transform: rotate(-22deg) rotateY(var(--tilt-y));
+  animation: brush-float 3s ease-in-out infinite;
+}
+.poetry-brush[data-expanded='true'] {
+  transform: rotate(var(--tilt)) rotateY(var(--tilt-y));
+  animation: brush-dip 2.5s ease-in-out infinite;
+}
+.poetry-brush:hover {
+  --tilt: -18deg;
+}
+.poetry-brush[data-expanded='true']:hover {
+  --tilt: 2deg;
+}
+
+/* 笔挂（金属圆环） */
+.brush-cap {
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--bg-base) 40%, transparent),
+    0 0 4px color-mix(in srgb, var(--accent) 40%, transparent);
+  background: transparent;
+}
+
+/* 笔杆（竹木质感圆柱） */
+.brush-handle {
+  width: 10px;
+  flex: 1;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--text-secondary) 55%, var(--bg-base)) 0%,
+    color-mix(in srgb, var(--text-secondary) 35%, var(--bg-elevated)) 40%,
+    color-mix(in srgb, var(--bg-elevated) 50%, transparent) 50%,
+    color-mix(in srgb, var(--text-secondary) 35%, var(--bg-elevated)) 60%,
+    color-mix(in srgb, var(--text-secondary) 55%, var(--bg-base)) 100%);
+  border-radius: 2px;
+  position: relative;
+  box-shadow: 1px 0 3px color-mix(in srgb, var(--bg-base) 30%, transparent);
+}
+/* 竹节纹路 */
+.brush-handle-joint {
+  position: absolute;
+  left: -1px; right: -1px;
+  height: 2px;
+  background: color-mix(in srgb, var(--text-secondary) 50%, transparent);
+  border-radius: 1px;
+  opacity: 0.5;
+}
+
+/* 笔颈（从笔杆到笔毫的收窄过渡） */
+.brush-neck {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--text-secondary) 50%, var(--bg-base)),
+    var(--text-primary));
+  clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+}
+
+/* 笔毫（墨色圆锥，书写部分） */
+.brush-tip {
+  width: 12px;
+  height: 32px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg,
+    var(--text-primary) 0%,
+    var(--text-primary) 40%,
+    color-mix(in srgb, var(--text-primary) 70%, var(--bg-surface)) 80%,
+    color-mix(in srgb, var(--text-primary) 40%, var(--bg-surface)) 100%);
+  clip-path: polygon(35% 0%, 65% 0%, 80% 30%, 50% 100%, 20% 30%);
+  position: relative;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--bg-base) 40%, transparent));
+}
+
+/* 墨珠（笔尖一滴墨，展开时显示） */
+.brush-ink-drop {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 7px;
+  background: var(--text-primary);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  opacity: 0.7;
+  animation: ink-drip 2s ease-in-out infinite;
+}
+
+/* 投影（毛笔在宣纸上的影子） */
+.brush-shadow {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 8px;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--bg-base) 40%, transparent) 0%, transparent 70%);
+  filter: blur(4px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 收起态提示文字 */
+.brush-label {
+  position: absolute;
+  top: 100%;
+  margin-top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  writing-mode: horizontal-tb;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.poetry-brush:hover .brush-label {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* 动画 */
+@keyframes brush-float {
+  0%, 100% { transform: rotate(-22deg) rotateY(var(--tilt-y)) translateY(0); }
+  50%      { transform: rotate(-22deg) rotateY(var(--tilt-y)) translateY(-5px); }
+}
+@keyframes brush-dip {
+  0%, 70%, 100% { transform: rotate(var(--tilt)) rotateY(var(--tilt-y)) translateY(0); }
+  35%           { transform: rotate(var(--tilt)) rotateY(var(--tilt-y)) translateY(6px); }
+}
+@keyframes ink-drip {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) scale(1); }
+  50%      { opacity: 0.8; transform: translateX(-50%) scale(1.2); }
+}
+
+/* ═══════════════════════════════════════════════════════════
    诗歌 · 卷轴感加强
    ═══════════════════════════════════════════════════════════ */
 

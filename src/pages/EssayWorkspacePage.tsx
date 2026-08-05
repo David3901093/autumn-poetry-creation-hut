@@ -5,6 +5,7 @@ import EssaySidebar from '../components/essay/EssaySidebar'
 import CommandPanel from '../components/essay/CommandPanel'
 import BodyPanel from '../components/essay/BodyPanel'
 import CommandDock from '../components/essay/CommandDock'
+import PoetryBrush from '../components/poetry/PoetryBrush'
 import { useEssayWorkStore, type SaveStatus } from '../stores/essay-work'
 import { useCategoryStore } from '../stores/category'
 import { exportMarkdown, exportWechat, exportDoc, exportPdf } from '../lib/essay/essay-export'
@@ -23,6 +24,7 @@ export default function EssayWorkspacePage() {
   const [exportMsg, setExportMsg] = useState<string | null>(null)
   // 左侧设定栏折叠状态
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [dockExpanded, setDockExpanded] = useState(false)
 
   const handleExport = async (fmt: 'md' | 'wechat' | 'doc' | 'pdf') => {
     if (!current) return
@@ -194,6 +196,11 @@ export default function EssayWorkspacePage() {
               <span className="scroll-paper-curl-top" />
               <span className="scroll-paper-curl-bottom" />
               <BodyPanel workId={current.id!} category={current.category} />
+              {/* 诗歌专属：毛笔悬停在宣纸上方，点击展开命令区 */}
+              <PoetryBrush
+                expanded={dockExpanded}
+                onToggle={() => setDockExpanded(v => !v)}
+              />
             </div>
           </div>
         )}
@@ -218,6 +225,12 @@ export default function EssayWorkspacePage() {
 
         {/* 右侧命令坞：固定竖向面板，不浮动。收起 48px 窄条，展开 360px 侧栏 */}
         <CommandDock
+          variant={current.category === 'essay' ? 'note'
+            : current.category === 'script' ? 'curtain'
+            : current.category === 'poetry' ? 'brush'
+            : 'panel'}
+          expanded={dockExpanded}
+          onToggle={() => setDockExpanded(v => !v)}
           title={current.category === 'essay' ? '写作Agent'
             : current.category === 'script' ? '剧本Agent'
             : current.category === 'poetry' ? '灵感Agent'

@@ -1,103 +1,137 @@
-# 方案：命令面板全部浮动化 + 侧边栏折叠 + 卷轴感加强
+# 方案：四文体命令区差异化 + 诗歌 CSS 毛笔悬停（纯 CSS，主题自适应）
 
-## 核心思路
+## 一、总体目标
 
-把所有命令面板统一抽象为一个**通用浮层组件 `FloatingCommandPanel`**，它在 layout 容器内用 `position: fixed/absolute` 悬浮，可拖动、可折叠、带拖动条。essay/script/poetry/custom 四个分支都统一用这个浮层，区别只在 CSS 主题装饰（便签风/幕布风/气泡风/普通面板风）。
+四种文体的命令区（CommandDock）做视觉差异化，每种呼应编辑区风格：
+- **散文**：便签贴书页（不对称圆角、折角、轻微旋转）
+- **剧本**：幕布侧条（竖条纹高光、褶皱阴影、暗色下摆）
+- **诗歌**：CSS 毛笔悬停在宣纸上方（伪3D 立体感，展开时笔尖朝下蘸墨）
+- **自定义**：简洁面板（保持现有风格）
 
----
+## 二、主题适配原则（核心约束）
 
-## 改动清单
+项目有 5 个主题（bamboo/ink/ancient/autumn/night），通过 `[data-theme="xxx"]` 设置 CSS 变量。**所有新增 CSS 必须用 `var(--xxx)` 变量，严禁写死颜色值。**
 
-### A. 新建 `src/components/essay/FloatingPanel.tsx`（核心新组件）
+### 毛笔各部位的主题适配映射
+| 毛笔部位 | CSS 变量 | 说明 |
+|---------|---------|------|
+| 笔杆（竹木质感） | `color-mix(in srgb, var(--text-secondary) 60%, var(--bg-base))` | 跟随文字色，深主题自动变深 |
+| 笔杆高光 | `color-mix(in srgb, var(--bg-elevated) 40%, transparent)` | 立体感 |
+| 笔毫（墨色） | `var(--text-primary)` | 墨色随主题文字色变化 |
+| 笔毫尖端淡墨 | `color-mix(in srgb, var(--text-primary) 60%, var(--bg-surface))` | 渐变到淡 |
+| 笔挂（金属环） | `var(--accent)` | 跟随强调色 |
+| 投影 | `color-mix(in srgb, var(--bg-base) 50%, transparent)` | 柔和阴影 |
+| 墨珠 | `var(--text-primary)` | 同笔毫 |
 
-一个可拖动、可折叠的通用浮层，封装在 layout 容器内（相对定位）：
+### 四种命令区外壳的主题适配
+| 文体 | 背景色 | 纹理/装饰 |
+|------|--------|----------|
+| 散文便签 | `color-mix(var(--accent) 8%, var(--bg-surface))` | 折角用 `var(--bg-base)` |
+| 剧本幕布 | `color-mix(var(--bg-elevated) 30%, var(--bg-surface))` 叠加条纹 | 下摆用 `color-mix(var(--bg-base) 60%, transparent)` |
+| 诗歌毛笔风 | `var(--bg-surface)` + 淡墨晕染 | 墨晕用 `color-mix(var(--text-primary) 4%, transparent)` |
+| 自定义 | `var(--bg-surface)`（不变） | - |
 
-**特性：**
-- **拖动**：顶部一条拖动条（drag handle），mousedown 后跟随鼠标移动，`position` 用 `left/top`（脱离 flex 流）
-- **防重叠边界**：拖动限制在 layout 容器范围内（通过 `getBoundingClientRect` 计算边界）
-- **记住位置**：位置用 `useEffect` 存到 Zustand store（`useEssayConfigStore` 或新增 `floatingPanelState`），换页/刷新后恢复（按 workId 存）
-- **折叠/展开**：顶部一个折叠按钮（`▸`/`▾`），折叠时面板缩成顶部一条标题栏，点标题栏展开
-- **拖动条样式**：一条 32px 高的浅背景条，中间有 `⋮⋮` 或 `-` 纹理提示可拖动，hover 时变 accent 色
-- **主题变体**：通过 `variant` prop 控制：
-  - `variant="note"` — 散文：便签风（圆角不对称、折角、轻微阴影）
-  - `variant="curtain"` — 剧本：幕布风（左右光泽条纹）
-  - `variant="bubble"` — 诗歌：气泡风（椭圆圆角、底部尾巴）
-  - `variant="panel"` — 自定义：普通面板风
+## 三、改动清单
 
-**默认位置**（按 variant）：
-- note: 右上 `(right: 20px, top: 10px)`
-- curtain: 右上 `(right: 20px, top: 10px)`
-- bubble: 右下 `(right: 24px, bottom: 32px)`
-- panel: 右上 `(right: 20px, top: 10px)`
+### A. CommandDock 增加 `variant` prop + 状态受控
 
-**Props**: `{ variant, collapsed, collapsedWidth?, onToggle, width?, height?, children }`
+**文件**：`src/components/essay/CommandDock.tsx`
 
-### B. 改造 `EssayWorkspacePage.tsx` — 四个分支统一
+1. 新增 props：`variant: 'note' | 'curtain' | 'brush' | 'panel'`（默认 `'panel'`）
+2. 把 `expanded` 从内部 state 提升为受控 prop（`expanded: boolean` + `onToggle: () => void`），让 EssayWorkspacePage 统一管理，PoetryBrush 能同步
+3. variant 决定外壳 class：`command-dock--note` / `--curtain` / `--brush` / `--panel`
+4. 诗歌 variant=`brush` 时，收起态不渲染普通竖条按钮，改为渲染 `<PoetryBrush>` 组件（毛笔造型本身就是展开入口）
 
-**左侧折叠**：每个 branch 的 EssaySidebar 外层包一个 `CollapsibleSidebar` 组件：
-- 折叠态：宽度缩到 48px，只显示一个竖排的展开按钮 + 图标
-- 展开态：正常宽度（240px/220px/200px/64）
-- 折叠按钮在侧边栏内右上角（`▸` 箭头），点一下切换
-- 用 CSS transition `width: 0.3s ease` 平滑过渡
+### B. 诗歌 CSS 毛笔组件
 
-**命令面板替换**：每个 branch 原来的 CommandPanel 内嵌 → 改成统一的 `<FloatingPanel variant="...">`，初始位置按 variant 设定
+**新建**：`src/components/poetry/PoetryBrush.tsx`
 
-**布局结构调整**：
-- 所有 layout 容器都设为 `position: relative`（已满足）
-- BodyPanel 用 `flex: 1` 占满剩余空间（不再受命令面板占位影响）
-- custom 分支的中间命令面板（原 w-[420px]）也变成浮层，正文占满
+纯 CSS + 少量 JS 的毛笔装饰组件，接收 `expanded` + `onToggle`。
 
-### C. `src/index.css` — 增强
-
-**1. 卷轴感加强**（`.layout-scroll` 系列）：
-- `.scroll-paper::before/::after` 卷轴棒从 6px 加粗到 **14px**，加 `box-shadow` 模拟圆柱立体感（上下两行不同亮度阴影），两端加 `::before` 伪元素的轴头装饰（用 radial-gradient 做圆形轴头）
-- `.scroll-paper` 纸面：加纵向淡墨晕染纹理（多层 radial-gradient 错位），加 **四角朱砂印章**（用 `::after` + 额外装饰元素，红棕色小方块带"印"字）
-- `.scroll-paper` 整体加内嵌阴影模拟"纸张从卷轴上展开"的卷曲——上下各 60px 的渐变暗色，模拟纸面边缘向上/向下卷起
-
-**2. FloatingPanel 主题变体 CSS**（新增 class）：
-- `.fp-variant-note`: 便签风（继承 book-float-panel 现有装饰）
-- `.fp-variant-curtain`: 幕布风（光泽竖条纹）
-- `.fp-variant-bubble`: 气泡风（椭圆圆角 + 尾巴）
-- `.fp-variant-panel`: 普通面板（简洁圆角 + 阴影）
-- `.fp-drag-handle`: 拖动条样式
-- `.fp-collapsed`: 折叠态（只显标题栏）
-
-**3. CollapsibleSidebar CSS**：
-- `.sidebar-collapsible`: 默认展开，`transition: width 0.3s ease, padding 0.3s ease`
-- `.sidebar-collapsible.collapsed`: `width: 48px; padding: 8px`，内容隐藏
-- `.sidebar-toggle-btn`: 折叠按钮（右上角浮动箭头）
-- `.sidebar-expand-hint`: 折叠态的展开入口（居中大箭头图标）
-
-### D. `src/stores/` — 持久化浮动面板位置
-
-在 `essay-config` 或 `essay-work` store 中新增字段（按 workId）：
-```ts
-floatingPanel: {
-  collapsed: boolean
-  left: number | null   // null = 使用 variant 默认位置
-  top: number | null
-}
+**结构**（多层 div + CSS）：
 ```
-位置在 `onMouseUp` 时持久化到 IndexedDB（复用现有 `flushNow` 模式）。
+<div class="poetry-brush" data-expanded={expanded} onClick={onToggle}>
+  <div class="brush-cap" />        ← 笔帽（圆环：border-radius:50% + border:2px solid accent）
+  <div class="brush-handle" />     ← 笔杆（圆柱：linear-gradient 模拟 + var(--text-secondary)）
+  <div class="brush-neck" />       ← 笔颈（clip-path 梯形过渡）
+  <div class="brush-tip" />        ← 笔毫（clip-path 圆锥 + var(--text-primary) 渐变）
+  <div class="brush-shadow" />     ← 投影（blur 椭圆）
+</div>
+```
 
-### E. 不动的部分
-- `BodyPanel`：只保留之前加的 genre label，不动结构
-- `CommandPanel`：内部逻辑不动，作为 FloatingPanel 的 children
-- `EssaySidebar`：内部不动，作为 CollapsibleSidebar 的 children
-- theme 系统：所有新 CSS 用现有 CSS 变量
+**CSS 动画**（全部用 var() 变量）：
+- 收起态：`transform: rotate(-25deg)`，`@keyframes brush-float` 上下浮动（translateY ±4px，3s）
+- 展开态：`transform: rotate(0deg)`，`@keyframes brush-dip` 笔尖向下蘸墨
+- `transition: transform 0.4s ease`
+- 鼠标悬停：JS 监听 mousemove 改 CSS variable `--tilt`，毛笔轻微偏转
 
----
+**挂载位置**：poetry 分支的 `scroll-paper` 内，`position: absolute; top: 20px; right: 60px;`
+- 收起态 `pointer-events: auto`（可点击展开）
+- 不影响编辑区（毛笔只占右上角小区域）
 
-## 实现顺序
+### C. CommandDock CSS 四种外壳样式
 
-1. 新建 `FloatingPanel.tsx`（拖动逻辑 + 4 种 variant CSS）
-2. `src/index.css` 新增 FloatingPanel/CollapsibleSidebar/卷轴加强 CSS
-3. 新建 `CollapsibleSidebar`（内联到 EssayWorkspacePage 或独立文件）
-4. 改造 `EssayWorkspacePage.tsx` 四个分支
-5. store 持久化
-6. `npx tsc --noEmit` 验证
-7. `git commit`
+**文件**：`src/index.css`
 
-**文件影响范围**：
-- 新建：`src/components/essay/FloatingPanel.tsx`
-- 修改：`src/pages/EssayWorkspacePage.tsx`, `src/index.css`, `src/stores/essay-work.ts`（或 essay-config.ts）
+**`.command-dock--note`（散文便签风）**：
+- `border-radius: 6px 14px 6px 14px`（不对称）
+- `transform: rotate(-0.4deg)`（轻微倾斜）
+- 背景 `color-mix(var(--accent) 8%, var(--bg-surface))`
+- `::before` 左上角折角（`var(--bg-base)` 三角）
+- 收起态竖条也带便签质感
+
+**`.command-dock--curtain`（剧本幕布风）**：
+- 背景 `repeating-linear-gradient(90deg, color-mix(var(--bg-elevated) 30%, transparent) 0px, ... 24px)`
+- `::after` 底部 40px 渐变下摆 `color-mix(var(--bg-base) 60%, transparent)`
+- 内阴影 `inset 8px 0 12px` 幕布褶皱
+- 收起态竖条用幕布纹理
+
+**`.command-dock--brush`（诗歌毛笔风）**：
+- 收起态：隐藏普通竖条，显示 PoetryBrush 毛笔
+- 展开态：侧栏顶部笔架装饰（`::before`/`::after` 两个小托架）
+- 背景 `var(--bg-surface)` + `radial-gradient` 淡墨晕染
+- 输入区加"砚台"质感（深色圆角内陷 `color-mix(var(--text-primary) 8%, var(--bg-elevated))`）
+
+**`.command-dock--panel`（自定义）**：保持现有样式
+
+### D. EssayWorkspacePage 调整
+
+**文件**：`src/pages/EssayWorkspacePage.tsx`
+
+1. 新增 `dockExpanded` state（`useState(false)`）
+2. CommandDock 改为受控：
+```tsx
+<CommandDock
+  variant={current.category === 'essay' ? 'note' : ...}
+  expanded={dockExpanded}
+  onToggle={() => setDockExpanded(v => !v)}
+  title={...}
+>
+  <CommandPanel workId={current.id!} />
+</CommandDock>
+```
+3. poetry 分支 scroll-paper 内加毛笔：
+```tsx
+{current.category === 'poetry' && (
+  <PoetryBrush expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
+)}
+```
+
+## 四、实现顺序
+
+1. **CommandDock 改受控** + 加 variant prop
+2. **EssayWorkspacePage** 管理 dockExpanded + 传 variant
+3. **CSS 四种外壳**（note/curtain/brush/panel），全部用 var() 变量
+4. **新建 PoetryBrush 组件** + CSS 毛笔造型 + 动画，全部用 var() 变量
+5. **tsc 验证** + **vite build 验证**
+6. **浏览器验证**：5 个主题下分别看四种文体命令区
+7. **git commit**
+
+## 五、不动部分
+
+- CommandPanel 内部逻辑不动
+- BodyPanel / EssaySidebar 不动
+- 5 个主题的 CSS 变量定义不动
+- 小说和自定义页面布局不动
+- 散文/剧本/诗歌编辑区现有装饰不动
+- 不安装任何新依赖（纯 CSS）
