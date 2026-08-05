@@ -29,7 +29,7 @@ export default function EssayBookmark({ expanded, onToggle }: Props) {
     >
       {/* 书签主体（长条形，底部V型缺口） */}
       <div className="bookmark-body">
-        <span className="bookmark-text">批注</span>
+        <span className="bookmark-text">写作</span>
       </div>
       {/* 书签投影 */}
       <div className="bookmark-shadow" />
