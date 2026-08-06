@@ -97,12 +97,19 @@ export const useEssayWorkStore = create<EssayWorkStore>((set, get) => ({
 
   updateBody: async (id, body) => {
     set({ saveStatus: 'saving' })
-    await db.essayWorks.update(id, { body, updatedAt: Date.now() })
-    set((s) => (s.current?.id === id
-      ? { current: { ...s.current, body, updatedAt: Date.now() }, saveStatus: 'saved', pendingBody: null }
-      : { saveStatus: 'saved', pendingBody: null }))
-    // 1.5 秒后从 saved 回到 idle
-    setTimeout(() => set({ saveStatus: 'idle' }), 1500)
+    try {
+      await db.essayWorks.update(id, { body, updatedAt: Date.now() })
+      set((s) => (s.current?.id === id
+        ? { current: { ...s.current, body, updatedAt: Date.now() }, saveStatus: 'saved', pendingBody: null }
+        : { saveStatus: 'saved', pendingBody: null }))
+      // 1.5 秒后从 saved 回到 idle
+      setTimeout(() => set({ saveStatus: 'idle' }), 1500)
+    } catch (e) {
+      console.error('[essay-work] updateBody failed:', e)
+      // 写失败：回退到 dirty（保留 pendingBody 让用户可重试），不卡在 saving
+      set({ saveStatus: 'dirty' })
+      throw e
+    }
   },
 
   stageBody: (body) => {
@@ -118,17 +125,30 @@ export const useEssayWorkStore = create<EssayWorkStore>((set, get) => ({
     // 把未保存的正文草稿写入 DB
     const bodyToSave = pendingBody ?? current?.body ?? ''
     set({ saveStatus: 'saving' })
-    await db.essayWorks.update(id, { body: bodyToSave, updatedAt: Date.now() })
-    set((s) => (s.current?.id === id
-      ? { current: { ...s.current, body: bodyToSave, updatedAt: Date.now() }, saveStatus: 'saved', pendingBody: null }
-      : { saveStatus: 'saved', pendingBody: null }))
-    setTimeout(() => set({ saveStatus: 'idle' }), 1500)
+    try {
+      await db.essayWorks.update(id, { body: bodyToSave, updatedAt: Date.now() })
+      set((s) => (s.current?.id === id
+        ? { current: { ...s.current, body: bodyToSave, updatedAt: Date.now() }, saveStatus: 'saved', pendingBody: null }
+        : { saveStatus: 'saved', pendingBody: null }))
+      setTimeout(() => set({ saveStatus: 'idle' }), 1500)
+    } catch (e) {
+      console.error('[essay-work] flushNow failed:', e)
+      // 写失败：回退到 dirty（保留 pendingBody），不卡在 saving
+      set({ saveStatus: 'dirty' })
+      throw e
+    }
   },
 
   updateMeta: async (id, data) => {
     const patch = { ...data, updatedAt: Date.now() }
-    await db.essayWorks.update(id, patch)
-    set((s) => (s.current?.id === id ? { current: { ...s.current, ...patch } } : {}))
+    try {
+      await db.essayWorks.update(id, patch)
+      set((s) => (s.current?.id === id ? { current: { ...s.current, ...patch } } : {}))
+    } catch (e) {
+      console.error('[essay-work] updateMeta failed:', e)
+      // 写失败：不更新内存 current（保持旧值），让调用方感知失败
+      throw e
+    }
   },
 
   remove: async (id) => {

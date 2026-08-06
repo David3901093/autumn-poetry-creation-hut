@@ -4,6 +4,9 @@ dist/
 *.local
 *.tsbuildinfo
 
+# ZCode 临时文件（plans 等会话产物）
+.zcode/
+
 # Azgaar Fantasy Map Generator（构建产物，运行 setup 脚本生成）
 public/fmg/
 

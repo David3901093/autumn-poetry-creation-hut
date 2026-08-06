@@ -9,11 +9,15 @@ import { useEssayWorkStore } from '../stores/essay-work'
 import { useEssayConfigStore } from '../stores/essay-config'
 import { useCategoryStore, CATEGORY_OPTIONS } from '../stores/category'
 import { loadStyles } from '../lib/essay/generator'
-import { runAgent } from '../lib/agent/agent-runner'
+import { createAgentRunner, type AgentRunner } from '../lib/agent/agent-runner'
 import { buildInspirationAgentSystemPrompt } from '../lib/agent/agent-prompt'
+import { cleanDisplayText, cleanStreamChunk } from '../lib/agent/clean-text'
+import { formatAIError } from '../lib/ai/format-ai-error'
+import type { QuestionPayload } from '../lib/agent/tools'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
 import { MarkdownLite } from '../components/shared/MarkdownLite'
 import SalonCanvas from '../components/salon/SalonCanvas'
+import ThinkCard from '../components/salon/ThinkCard'
 import type { Category } from '../stores/category'
 
 export default function InspirationPage() {
@@ -46,6 +50,20 @@ export default function InspirationPage() {
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const [scrollY, setScrollY] = useState(0)
+  // 苏格拉底模式:Agent runner 句柄(反问暂停后用它 resume)
+  const runnerRef = useRef<AgentRunner | null>(null)
+  // 当前等待回答的反问(沙龙用自然语言呈现,用户用普通输入框回答)
+  const [pendingQuestion, setPendingQuestion] = useState<QuestionPayload | null>(null)
+  // 思考过程可视化(苏格拉底模式):onStep 传来的步骤,逐条打字机呈现
+  const [thinkSteps, setThinkSteps] = useState<string[]>([])
+  // 思考卡片是否折叠(收到正文后折叠,让位给流式正文)
+  const [thinkCollapsed, setThinkCollapsed] = useState(false)
+  // 本次生成是否走 Agent 模式(渲染判断用;send() 里设定)
+  const [agentRun, setAgentRun] = useState(false)
+  // 进度条百分比(0-100);用于普通模式的"等待首字"阶段
+  const [progress, setProgress] = useState(0)
+  // 假进度定时器(普通模式等待首字时推进)
+  const progressTimerRef = useRef<number | null>(null)
 
   // 视差滚动：监听对话区滚动位置
   useEffect(() => {
@@ -92,6 +110,13 @@ export default function InspirationPage() {
 
   useEffect(() => {
     if (current) setOutlineText(current.outline ?? '')
+    // 切换会话时清理残留的反问暂停态：pendingQuestion/runnerRef 属于旧会话，
+    // 不清理会导致在新会话发消息时误走 resume 分支，串到旧会话的 runner。
+    if (pendingQuestion) {
+      setPendingQuestion(null)
+      runnerRef.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id, current?.outline])
 
   useEffect(() => {
@@ -102,11 +127,65 @@ export default function InspirationPage() {
         el.scrollTop = el.scrollHeight
       })
     }
-  }, [messages.length, streamText, headerCollapsed, outlineCollapsed, inputExpanded])
+  }, [messages.length, streamText, headerCollapsed, outlineCollapsed, inputExpanded, thinkSteps.length, thinkCollapsed])
 
   const ensureSession = async (): Promise<number> => {
     if (current?.id) return current.id
     return await createSession()
+  }
+
+  /**
+   * 生成中守卫：streaming 或大纲生成中时，阻止切换会话/新建/删除/导出等
+   * 会改变 current 或另起请求的操作，避免竞态导致数据串库或生成中断。
+   * 返回 true 表示被拦截（调用方应直接 return）。
+   */
+  const guardBusy = (): boolean => {
+    if (streaming || generatingOutline) {
+      setError('生成进行中，请先等待完成或点「停止」后再操作。')
+      return true
+    }
+    return false
+  }
+
+  /** 启动普通模式"等待首字"假进度定时器 */
+  const startFakeProgress = () => {
+    clearFakeProgress()
+    setProgress(8)
+    progressTimerRef.current = window.setInterval(() => {
+      setProgress((p) => (p >= 98 ? p : p + Math.max(1, (98 - p) * 0.06)))
+    }, 800)
+  }
+  /** 首字到达:把假进度贴到 70%,停掉定时器 */
+  const bumpProgressOnFirstChunk = () => {
+    clearFakeProgress()
+    setProgress(70)
+  }
+  const clearFakeProgress = () => {
+    if (progressTimerRef.current !== null) {
+      window.clearInterval(progressTimerRef.current)
+      progressTimerRef.current = null
+    }
+  }
+  /** 进入生成:重置可视化状态 + (普通模式)启动假进度 */
+  const beginGeneration = (isAgent: boolean) => {
+    setStreaming(true)
+    setStreamText('')
+    setError(null)
+    setThinkSteps([])
+    setThinkCollapsed(false)
+    setAgentRun(isAgent)
+    setProgress(0)
+    if (!isAgent) startFakeProgress()
+  }
+  /** 结束生成:清理可视化状态 */
+  const endGeneration = () => {
+    setStreaming(false)
+    setStreamText('')
+    setThinkSteps([])
+    setThinkCollapsed(false)
+    setAgentRun(false)
+    setProgress(0)
+    clearFakeProgress()
   }
 
   /** 编辑用户消息：更新内容 + 删掉它之后的所有消息 + 重新调 AI */
@@ -116,11 +195,9 @@ export default function InspirationPage() {
     // 重新调 AI（用编辑后的历史 + 这条用户消息）
     const aiConfig = useAIConfigStore.getState().config
     if (!aiConfig.apiKey) return
-    setStreaming(true)
-    setStreamText('')
-    setError(null)
     const controller = new AbortController()
     abortRef.current = controller
+    beginGeneration(false)
     try {
       const history = useInspirationStore.getState().messages
       // history 最后一条就是刚编辑的用户消息，把它作为 userInput
@@ -129,19 +206,19 @@ export default function InspirationPage() {
       const msgs = buildInspirationMessages(priorHistory, lastUser.content)
       let acc = ''
       for await (const chunk of streamChat(msgs, aiConfig, controller.signal, undefined, { category: 'inspiration.salon', projectId: null }, { contentOnly: true })) {
+        if (!acc) bumpProgressOnFirstChunk()
         acc += chunk
-        setStreamText(acc)
+        setStreamText(cleanStreamChunk(acc))
       }
       if (acc.trim()) {
-        await addMessage(current.id, 'assistant', acc)
+        await addMessage(current.id, 'assistant', cleanDisplayText(acc))
       }
     } catch (e) {
       if (!(e instanceof Error && e.name === 'AbortError')) {
-        setError((e as Error).message || '生成失败')
+        setError(formatAIError(e))
       }
     } finally {
-      setStreaming(false)
-      setStreamText('')
+      endGeneration()
       abortRef.current = null
     }
   }
@@ -163,66 +240,156 @@ export default function InspirationPage() {
     }
 
     const sessionId = await ensureSession()
-    await addMessage(sessionId, 'user', text)
+    // 用户消息存库：失败（如 IndexedDB 空间满）则中止，不继续调 AI
+    try {
+      await addMessage(sessionId, 'user', text)
+    } catch {
+      setError('保存消息失败，可能是浏览器存储空间已满。请导出并删除旧会话释放空间后重试。')
+      return
+    }
 
-    setStreaming(true)
-    setStreamText('')
+    // 如果正在等待反问回答,把回答喂回 runner resume(沙龙反问以自然语言呈现,用户用普通输入框回答)
+    if (pendingQuestion && runnerRef.current) {
+      const answer = text
+      setPendingQuestion(null)
+      const runner = runnerRef.current
+      const controller = new AbortController()
+      abortRef.current = controller
+      beginGeneration(true)
+      let paused = false
+      try {
+        let acc = ''
+        for await (const item of runner.resume(answer)) {
+          if (item.type === 'question') {
+            const formatted = formatQuestionAsText(item.payload)
+            setStreamText(formatted)
+            acc = formatted
+            setPendingQuestion(item.payload)
+            paused = true
+            break
+          } else {
+            acc += item.text
+            setStreamText(cleanStreamChunk(acc))
+          }
+        }
+        if (paused) {
+          // 反问暂停:恢复输入框让用户答题,保留 runnerRef 供下次 resume
+          if (acc.trim()) await addMessage(sessionId, 'assistant', acc)
+          endGeneration()
+          abortRef.current = null
+          return
+        }
+        if (acc.trim()) await addMessage(sessionId, 'assistant', cleanDisplayText(acc))
+      } catch (e) {
+        if (!(e instanceof Error && e.name === 'AbortError')) {
+          setError((e as Error).message || '生成失败')
+        }
+      } finally {
+        // paused=true 时上面已 return,这里只兜底清非暂停场景
+        if (!paused) {
+          endGeneration()
+          runnerRef.current = null
+        }
+        abortRef.current = null
+      }
+      return
+    }
+
     const controller = new AbortController()
     abortRef.current = controller
+
+    // 反问暂停标志(本地,避免 React state 时序问题)
+    let paused = false
 
     try {
       const history = useInspirationStore.getState().messages
       const agentMode = useAppSettingsStore.getState().agentModeEnabled
 
+      // 进入生成:重置可视化
+      beginGeneration(agentMode)
+
       let acc = ''
 
       if (agentMode) {
-        // === Agent 模式 ===
+        // === Agent 模式(苏格拉底) ===
         const systemPrompt = buildInspirationAgentSystemPrompt()
         const chatHistory = history.slice(-1).map((m) => ({
           role: m.role,
           content: m.content,
         }))
-        const gen = runAgent({
+        const runner = createAgentRunner({
           systemPrompt,
           history: chatHistory,
           userInput: text,
           signal: controller.signal,
           meta: { category: 'inspiration.agent', projectId: null },
           onStep: (step) => {
-            setStreamText((prev) => prev + (prev ? '\n\n' : '') + step.display)
+            // 思考步骤:追加到 thinkSteps,ThinkCard 打字机呈现
+            setThinkSteps((prev) => [...prev, step.display])
+            setProgress((p) => Math.min(80, Math.max(p, 20) + 15))
           },
         })
-        for await (const chunk of gen) {
-          acc += chunk
-          setStreamText(acc)
+        runnerRef.current = runner
+        for await (const item of runner) {
+          if (item.type === 'question') {
+            // 沙龙反问:格式化成自然语言 markdown,当作大师回复
+            const formatted = formatQuestionAsText(item.payload)
+            setStreamText(formatted)
+            acc = formatted
+            setPendingQuestion(item.payload)
+            paused = true
+            break
+          } else {
+            // 收到首个正文片段:折叠思考卡片,推进进度
+            if (!acc) {
+              setThinkCollapsed(true)
+              setProgress(80)
+            }
+            acc += item.text
+            setStreamText(cleanStreamChunk(acc))
+          }
+        }
+        if (paused) {
+          // 反问暂停:存为 assistant 消息,保留 runnerRef 等用户回答后 resume
+          if (acc.trim()) {
+            await addMessage(sessionId, 'assistant', acc)
+          }
         }
       } else {
         // === 普通模式 ===
         const msgs = buildInspirationMessages(history, text)
         for await (const chunk of streamChat(msgs, aiConfig, controller.signal, undefined, { category: 'inspiration.salon', projectId: null }, { contentOnly: true })) {
+          if (!acc) bumpProgressOnFirstChunk()
           acc += chunk
-          setStreamText(acc)
+          setStreamText(cleanStreamChunk(acc))
         }
       }
 
-      if (acc.trim()) {
-        await addMessage(sessionId, 'assistant', acc)
+      if (!paused && acc.trim()) {
+        await addMessage(sessionId, 'assistant', cleanDisplayText(acc))
       }
     } catch (e) {
       if (!(e instanceof Error && e.name === 'AbortError')) {
-        setError((e as Error).message || '生成失败')
+        setError(formatAIError(e))
       }
     } finally {
-      setStreaming(false)
-      setStreamText('')
+      // 反问暂停时保留 runnerRef(供下次 send resume);其它情况全清
+      if (paused) {
+        endGeneration()
+      } else {
+        endGeneration()
+        runnerRef.current = null
+      }
       abortRef.current = null
     }
   }
 
-  const stop = () => abortRef.current?.abort()
-
   /** 点"生成大纲" → 先弹文体选择 */
+  const stop = () => {
+    abortRef.current?.abort()
+    endGeneration()
+  }
+
   const onGenerateOutlineClick = () => {
     if (messages.length < 2 || generatingOutline || streaming) return
     setPickedCategory('essay')
@@ -268,7 +435,7 @@ export default function InspirationPage() {
       }
     } catch (e) {
       if (!(e instanceof Error && e.name === 'AbortError')) {
-        setError((e as Error).message || '大纲生成失败')
+        setError('大纲生成失败：' + formatAIError(e))
       }
     } finally {
       setGeneratingOutline(false)
@@ -323,6 +490,7 @@ export default function InspirationPage() {
   /** 导出整个会话（对话+大纲）为 MD，导出后询问是否删除会话释放空间 */
   const handleExportSession = () => {
     if (messages.length === 0 || !current) return
+    if (guardBusy()) return
     // 组装完整会话 MD
     const lines: string[] = []
     lines.push(`# ${current.title}`)
@@ -456,14 +624,14 @@ export default function InspirationPage() {
                     切换会话…
                   </button>
                   <button
-                    onClick={() => { createSession(); setOutlineText(''); setShowActions(false) }}
+                    onClick={() => { if (guardBusy()) return; createSession(); setOutlineText(''); setShowActions(false) }}
                     className="block w-full text-left px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
                   >
                     新建会话
                   </button>
                   {current && (
                     <button
-                      onClick={() => { if (confirm('删除此会话？')) { removeSession(current.id!); setOutlineText('') } setShowActions(false) }}
+                      onClick={() => { if (guardBusy()) return; if (confirm('删除此会话？')) { removeSession(current.id!); setOutlineText('') } setShowActions(false) }}
                       className="block w-full text-left px-3 py-1.5 text-xs text-error hover:bg-bg-hover"
                     >
                       删除当前会话
@@ -519,7 +687,7 @@ export default function InspirationPage() {
             ) : sessions.map((s) => (
               <button
                 key={s.id}
-                onClick={() => { loadSession(s.id!); setShowSessions(false); setOutlineText(s.outline ?? '') }}
+                onClick={() => { if (guardBusy()) return; loadSession(s.id!); setShowSessions(false); setOutlineText(s.outline ?? '') }}
                 className={[
                   'block w-full text-left px-4 py-2 text-xs hover:bg-bg-hover transition-colors',
                   current?.id === s.id ? 'text-accent font-medium' : 'text-text-secondary',
@@ -584,6 +752,38 @@ export default function InspirationPage() {
             />
           ))}
 
+          {/* 思考过程卡片(苏格拉底模式):打字机呈现 onStep 步骤,收到正文后折叠 */}
+          {streaming && agentRun && thinkSteps.length > 0 && (
+            <ThinkCard
+              steps={thinkSteps}
+              collapsed={thinkCollapsed}
+              onToggle={() => setThinkCollapsed((v) => !v)}
+            />
+          )}
+
+          {/* 普通模式等待首字:进度卡片 */}
+          {streaming && !agentRun && !streamText && (
+            <div className="p-4 rounded-xl salon-msg border border-white/10">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="thinking-dot" />
+                <span className="text-[11px] font-medium" style={{ color: 'var(--accent)' }}>大师正在思考…</span>
+              </div>
+              <div className="w-full h-1.5 bg-bg-hover/50 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-accent rounded-full transition-all duration-700 ease-out"
+                  style={{ width: `${Math.min(100, progress)}%` }}
+                />
+              </div>
+              <div className="flex justify-between mt-1.5">
+                <span className="text-[10px] text-text-muted">
+                  {progress < 30 ? '正在品味你的话…' : progress < 60 ? '回忆相关典故…' : '组织回复中…'}
+                </span>
+                <span className="text-[10px] text-text-muted">{Math.round(progress)}%</span>
+              </div>
+            </div>
+          )}
+
+          {/* 流式正文 */}
           {streaming && streamText && (
             <div className="p-4 rounded-xl salon-msg border border-white/10">
               <div className="text-[10px] font-medium mb-1.5" style={{ color: 'var(--accent)' }}>大师</div>
@@ -601,7 +801,8 @@ export default function InspirationPage() {
         </div>
       </div>
 
-      {/* ── 输入区（streaming 时收成最小，只留停止按钮） ── */}
+      {/* ── 输入区（streaming 时收成最小，只留停止按钮） ──
+          反问暂停时 streaming=false，输入框正常显示供用户答题。 */}
       <div className="flex-shrink-0 salon-input">
         <div className="max-w-3xl mx-auto px-4 py-2">
           {streaming ? (
@@ -683,6 +884,20 @@ export default function InspirationPage() {
       )}
     </div>
   )
+}
+
+/**
+ * 把结构化反问 payload 格式化成自然语言 markdown(沙龙用纯文本反问,不做选项按钮)。
+ */
+function formatQuestionAsText(payload: QuestionPayload): string {
+  const lines: string[] = [payload.prompt]
+  if (payload.options.length > 0) {
+    lines.push('')
+    payload.options.forEach((opt, i) => {
+      lines.push(`${i + 1}. **${opt.label}**${opt.note ? ` - ${opt.note}` : ''}`)
+    })
+  }
+  return lines.join('\n')
 }
 
 /** 单条消息气泡（含复制 + 编辑按钮） */

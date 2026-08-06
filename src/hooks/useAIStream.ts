@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { streamChat, type StreamResult, type AICallMeta } from '../lib/ai/client'
+import { formatAIError } from '../lib/ai/format-ai-error'
 import { useAIConfigStore } from '../stores/ai-config'
 import {
   type AIGenerationSession,
@@ -151,7 +152,7 @@ export function useAIStream(sessionKey?: string): UseAIStreamReturn {
       if ((err as Error).name === 'AbortError') {
         // 用户主动停止，不算错误
       } else {
-        const errMsg = err instanceof Error ? err.message : '未知错误'
+        const errMsg = formatAIError(err)
         if (sessionKey) patchShared({ error: errMsg })
         else setError(errMsg)
       }

@@ -116,7 +116,7 @@ export async function* streamChat(
   const startTime = Date.now()
 
   try {
-    // 自动重试：遇到 429（频率限制）或 503（服务不可用）时，最多重试 2 次
+    // 自动重试：遇到 429（频率限制）/ 500 / 502 / 503（服务不可用）时，最多重试 2 次
     let response: Response | null = null
     const MAX_RETRIES = 2
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -129,8 +129,9 @@ export async function* streamChat(
 
       if (response.ok) break
 
-      // 429/503 可重试
-      if ((response!.status === 429 || response!.status === 503) && attempt < MAX_RETRIES) {
+      // 429/500/502/503 可重试（服务端临时抖动或限流，重试通常能恢复）
+      const RETRYABLE = new Set([429, 500, 502, 503])
+      if (RETRYABLE.has(response!.status) && attempt < MAX_RETRIES) {
         const wait = (attempt + 1) * 2000 // 2s, 4s
         console.warn(`[AI] HTTP ${response!.status}，${wait / 1000}s 后重试（${attempt + 1}/${MAX_RETRIES}）`)
         await new Promise(r => setTimeout(r, wait))
@@ -147,7 +148,15 @@ export async function* streamChat(
       throw new AIError(response!.status, errorText)
     }
 
-    const reader = response!.body!.getReader()
+    // response.body 为 null 的兜底：某些代理/网关在异常时返回 200 但无 body，
+    // 直接 getReader() 会崩。抛可读错误让上层 formatAIError 转成中文提示。
+    if (!response!.body) {
+      const duration = Date.now() - startTime
+      updateLog(log.id, { status: 'error', statusCode: response!.status, duration, errorMessage: 'response body is null' })
+      throw new AIError(response!.status, 'AI 服务返回了空的响应体（可能是网关/代理截断），请重试。')
+    }
+
+    const reader = response!.body.getReader()
     const decoder = new TextDecoder()
     let buffer = ''
     let usage: TokenUsage | undefined

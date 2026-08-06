@@ -6,6 +6,8 @@ import { useInspirationStore } from '../../stores/inspiration'
 import { useEssayWorkStore } from '../../stores/essay-work'
 import { useCategoryStore } from '../../stores/category'
 import { buildInspirationAgentSystemPrompt } from '../../lib/agent/agent-prompt'
+import { cleanStreamChunk, cleanDisplayText } from '../../lib/agent/clean-text'
+import { formatAIError } from '../../lib/ai/format-ai-error'
 import { MarkdownLite } from '../shared/MarkdownLite'
 
 /**
@@ -43,8 +45,14 @@ export default function AgentAssistant() {
   const getContext = (): string => {
     const path = location.pathname
     if (path.startsWith('/essay/')) {
-      const bodyLen = essayCurrent?.body?.trim().length ?? 0
-      return `用户正在散文工作区，作品《${essayCurrent?.title ?? '未命名'}》${essayCurrent?.styleId ? `，形态：${essayCurrent.styleId}` : ''}，正文已写 ${bodyLen} 字。`
+      const body = essayCurrent?.body ?? ''
+      const bodyLen = body.trim().length
+      // 软上限 4000 字：超出截断尾部，避免撑爆上下文窗口
+      const BODY_LIMIT = 4000
+      const bodyExcerpt = bodyLen > BODY_LIMIT
+        ? body.slice(0, BODY_LIMIT) + '\n\n（前文省略，共 ' + bodyLen + ' 字）'
+        : body
+      return `用户正在散文工作区，作品《${essayCurrent?.title ?? '未命名'}》${essayCurrent?.styleId ? `，形态：${essayCurrent.styleId}` : ''}，正文已写 ${bodyLen} 字。${bodyExcerpt ? `\n\n当前正文：\n${bodyExcerpt}` : ''}`
     }
     if (path.startsWith('/inspiration')) {
       return `用户正在灵感沙龙，当前会话《${inspirationCurrent?.title ?? '新会话'}》，已对话 ${inspirationMessages.length} 轮。`
@@ -113,14 +121,15 @@ export default function AgentAssistant() {
       let acc = ''
       for await (const chunk of streamChat(msgs, aiConfig, controller.signal, undefined, { category: 'agent.assistant', projectId: null }, { contentOnly: true })) {
         acc += chunk
-        setStreamText(acc)
+        setStreamText(cleanStreamChunk(acc))
       }
-      if (acc.trim()) {
-        setMessages((m) => [...m, { role: 'assistant', content: acc }])
+      const cleaned = cleanDisplayText(acc)
+      if (cleaned.trim()) {
+        setMessages((m) => [...m, { role: 'assistant', content: cleaned }])
       }
     } catch (e) {
       if (!(e instanceof Error && e.name === 'AbortError')) {
-        setMessages((m) => [...m, { role: 'assistant', content: '出错了：' + (e as Error).message }])
+        setMessages((m) => [...m, { role: 'assistant', content: '出错了：' + formatAIError(e) }])
       }
     } finally {
       setStreaming(false)

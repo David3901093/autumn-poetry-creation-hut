@@ -53,7 +53,7 @@ export interface EssayConfig {
 }
 
 /** 命令区消息类型 */
-export type EssayMessageType = 'user' | 'draft' | 'revision' | 'idea'
+export type EssayMessageType = 'user' | 'draft' | 'revision' | 'idea' | 'question'
 
 /**
  * 命令区一条消息。
@@ -61,6 +61,7 @@ export type EssayMessageType = 'user' | 'draft' | 'revision' | 'idea'
  * - draft：AI 写的草稿段（带 [插入] 按钮，正文候选）
  * - revision：AI 的改稿段（带 [插入]，替换某段）
  * - idea：AI 的思辨/方向（不进正文，纯讨论）
+ * - question：AI 的苏格拉底式反问（带选项，等用户回答；回答后标记 answered）
  */
 export interface EssayMessage {
   id?: number
@@ -73,6 +74,10 @@ export interface EssayMessage {
   inserted?: boolean
   /** revision 时，标记替换的目标段索引（正文段落数组下标） */
   replaceTarget?: number
+  /** question 时，结构化反问 payload（选项等），供 UI 渲染 */
+  questionData?: import('../agent/tools').QuestionPayload
+  /** question 时，标记用户是否已回答 */
+  answered?: boolean
   createdAt: number
 }
 

@@ -10,9 +10,10 @@ import { CInput } from '../shared/CompositionInput'
 import { useAutoSave } from '../../hooks/useAutoSave'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { buildChapterContentPrompt, buildContinuePrompt, buildPolishPrompt, buildExpandPrompt, buildDeAIPrompt } from '../../lib/ai/adapters/chapter-adapter'
-import { buildReviewRevisePrompt, type ReviewResult } from '../../lib/ai/adapters/review-adapter'
+import { buildReviewRevisePrompt, type ReviewResult, type ReviewIssue } from '../../lib/ai/adapters/review-adapter'
 import { buildStateExtractPrompt, parseStateDiffs } from '../../lib/ai/adapters/state-extract-adapter'
 import { buildSummaryPrompt } from '../../lib/ai/adapters/summary-adapter'
+import { buildConsistencyCheckPrompt, parseConsistencyCheckResult, hasCriticalIssue, type ConsistencyCheckResult } from '../../lib/agent/consistency-check'
 import { buildGenreConstraintContext } from '../../lib/ai/genre-metadata'
 import { buildStylePromptInjection } from '../../lib/ai/writing-styles'
 import { assembleContext } from '../../lib/registry/assemble-context'
@@ -89,7 +90,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const editorRef = useRef<RichEditorHandle>(null)
   const reviseReportRef = useRef<ReviewResult | null>(null)  // G8：记住上次"按报告修改"的报告，供重试
   // Phase A1: 自动流程标记
-  const [autoProcessing, setAutoProcessing] = useState<'idle' | 'extracting' | 'summarizing'>('idle')
+  const [autoProcessing, setAutoProcessing] = useState<'idle' | 'extracting' | 'summarizing' | 'checking'>('idle')
+  // 风险触发:矛盾检测发现的 critical 问题(非阻塞横幅,用户可关闭)
+  const [consistencyIssues, setConsistencyIssues] = useState<ReviewIssue[] | null>(null)
   const [showOutlinePreview, setShowOutlinePreview] = useState(false)
   const [showReviewPanel, setShowReviewPanel] = useState(false)
   const [showNotePanel, setShowNotePanel] = useState(false)
@@ -446,6 +449,27 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
     // 2. 同时自动生成摘要（不等状态审核完成）
     await handleAutoSummary(text)
+
+    // 3. 风险触发:轻量一致性矛盾检测(只查 warning/critical,非阻塞)
+    // 复用 buildFullWorldCtx 拿项目 context,用 stateAI 调用;失败静默不阻断
+    setAutoProcessing('checking')
+    try {
+      const { text: projectCtx } = await buildFullWorldCtx('review')
+      const chapterTitle = outlineNode?.title || currentChapter?.title || '未知章节'
+      const checkMsgs = buildConsistencyCheckPrompt(text, chapterTitle, projectCtx)
+      const raw = await stateAI.start(checkMsgs, undefined, { category: 'consistency.check', projectId: project.id! })
+      const result: ConsistencyCheckResult = parseConsistencyCheckResult(raw)
+      if (hasCriticalIssue(result)) {
+        setConsistencyIssues(result.issues)
+        console.log('[AutoPost] 矛盾检测发现 critical 问题:', result.issues.length, '条')
+      } else {
+        console.log('[AutoPost] 矛盾检测通过(无 critical)')
+      }
+    } catch (err) {
+      console.error('[AutoPost] 矛盾检测失败(静默):', err)
+    } finally {
+      setAutoProcessing('idle')
+    }
   }
 
   const handleAcceptAI = async (text: string) => {
@@ -781,7 +805,40 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             <ClipboardList className="w-3.5 h-3.5 animate-pulse" />
             {autoProcessing === 'extracting' && '正在自动提取状态变更...'}
             {autoProcessing === 'summarizing' && '正在自动生成章节摘要...'}
+            {autoProcessing === 'checking' && '正在检查与已有设定的连贯性...'}
           </div>
+        </div>
+      )}
+
+      {/* 风险触发:矛盾检测发现的 critical 问题(非阻塞,可关闭) */}
+      {consistencyIssues && consistencyIssues.length > 0 && (
+        <div className="mb-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm text-amber-500 font-medium">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              检测到 {consistencyIssues.length} 处与已有设定的潜在矛盾
+            </div>
+            <button
+              onClick={() => setConsistencyIssues(null)}
+              className="text-text-muted hover:text-text-primary text-xs shrink-0"
+              title="关闭提醒（不自动修改，由你决定是否处理）"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="mt-2 space-y-1.5">
+            {consistencyIssues.map((issue, i) => (
+              <div key={i} className="text-xs text-text-secondary">
+                <span className={issue.severity === 'critical' ? 'text-amber-500 font-medium' : 'text-text-muted'}>
+                  [{issue.severity === 'critical' ? '严重' : '注意'}]
+                </span>
+                {' '}{issue.description}
+                {issue.quote && <span className="text-text-muted"> （原文：「{issue.quote}」）</span>}
+                {issue.suggestion && <div className="text-text-muted ml-1">→ {issue.suggestion}</div>}
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 text-[10px] text-text-muted">这是提醒，不会自动修改正文。你可以忽略或手动处理。</div>
         </div>
       )}
 

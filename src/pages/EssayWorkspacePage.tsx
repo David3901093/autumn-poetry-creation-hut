@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal, Pencil, Check, X } from 'lucide-react'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
 import EssaySidebar from '../components/essay/EssaySidebar'
 import CommandPanel from '../components/essay/CommandPanel'
@@ -17,7 +17,7 @@ import { exportMarkdown, exportWechat, exportDoc, exportPdf } from '../lib/essay
 export default function EssayWorkspacePage() {
   const { workId } = useParams<{ workId: string }>()
   const navigate = useNavigate()
-  const { current, loadCurrent, remove } = useEssayWorkStore()
+  const { current, loadCurrent, remove, updateMeta } = useEssayWorkStore()
   const saveStatus = useEssayWorkStore((s) => s.saveStatus)
   const flushNow = useEssayWorkStore((s) => s.flushNow)
   const listSnapshots = useEssayWorkStore((s) => s.listSnapshots)
@@ -29,6 +29,37 @@ export default function EssayWorkspacePage() {
   // 左侧设定栏折叠状态
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [dockExpanded, setDockExpanded] = useState(false)
+  // 标题行内编辑
+  const [editingTitle, setEditingTitle] = useState(false)
+  const [titleDraft, setTitleDraft] = useState('')
+  const titleInputRef = useRef<HTMLInputElement | null>(null)
+
+  const startEditTitle = () => {
+    if (!current) return
+    setTitleDraft(current.title)
+    setEditingTitle(true)
+  }
+  const commitTitle = async () => {
+    if (!current?.id) { setEditingTitle(false); return }
+    const t = titleDraft.trim()
+    if (t && t !== current.title) {
+      try {
+        await updateMeta(current.id, { title: t })
+      } catch {
+        alert('保存标题失败，可能是存储空间不足，请重试。')
+      }
+    }
+    setEditingTitle(false)
+  }
+  const cancelEditTitle = () => setEditingTitle(false)
+
+  // 进入编辑态时自动聚焦
+  useEffect(() => {
+    if (editingTitle && titleInputRef.current) {
+      titleInputRef.current.focus()
+      titleInputRef.current.select()
+    }
+  }, [editingTitle])
 
   const handleExport = async (fmt: 'md' | 'wechat' | 'doc' | 'pdf') => {
     if (!current) return
@@ -87,9 +118,40 @@ export default function EssayWorkspacePage() {
       {/* 作品标题栏（固定，不滚动） */}
       <div className="flex-shrink-0 border-b border-border px-6 py-2 flex items-center justify-between bg-bg-base z-20">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-base font-medium text-text-primary" style={{ fontFamily: 'var(--font-serif)' }}>
-            {current.title}
-          </h1>
+          {editingTitle ? (
+            <div className="flex items-center gap-1">
+              <input
+                ref={titleInputRef}
+                value={titleDraft}
+                onChange={(e) => setTitleDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') { e.preventDefault(); commitTitle() }
+                  else if (e.key === 'Escape') { e.preventDefault(); cancelEditTitle() }
+                }}
+                className="text-base font-medium text-text-primary bg-bg-elevated border border-accent rounded px-1.5 py-0.5 outline-none"
+                style={{ fontFamily: 'var(--font-serif)', minWidth: 120 }}
+              />
+              <button onClick={commitTitle} title="确认" className="text-accent hover:bg-bg-hover rounded p-1">
+                <Check className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={cancelEditTitle} title="取消" className="text-text-muted hover:bg-bg-hover rounded p-1">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1 group">
+              <h1 className="text-base font-medium text-text-primary" style={{ fontFamily: 'var(--font-serif)' }}>
+                {current.title}
+              </h1>
+              <button
+                onClick={startEditTitle}
+                title="编辑标题"
+                className="text-text-muted hover:text-accent opacity-0 group-hover:opacity-100 transition-opacity p-0.5"
+              >
+                <Pencil className="w-3 h-3" />
+              </button>
+            </div>
+          )}
           <span className="text-[10px] text-text-muted uppercase tracking-wider">{current.category}</span>
         </div>
         <div className="flex items-center gap-3">

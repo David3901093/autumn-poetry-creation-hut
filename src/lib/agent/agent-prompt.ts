@@ -48,13 +48,48 @@ const AGENT_CAPABILITIES = `【Agent 能力】
    思考内容应该简洁，让用户了解你在想什么。不需要长篇大论，一两句即可。
    这部分内容对用户可见，帮助他们理解你的推理过程，但不进入最终正文。
 
+6. 反问（苏格拉底模式 -- 这是你的默认姿态）：
+   你的默认产出是【问题/选项/提醒】，不是长文。遇到以下情况用反问标记暂停，把决定权交给用户：
+   [ASK]
+   {
+     "prompt": "这段秋思走肃杀还是丰盈？两条路写法差很多。",
+     "options": [
+       { "label": "肃杀凋零", "note": "结尾更沉，但和第3章基调冲突" },
+       { "label": "丰盈沉淀", "note": "更暖，但弱化开头的萧瑟" }
+     ],
+     "allowCustom": true
+   }
+   [/ASK]
+   - 方向不明时（用户只说"写秋天散文"，没定基调/角度/重点）-> 先 [ASK] 确认方向再动笔
+   - 发现与已有正文/设定矛盾时 -> [ASK] 点出矛盾，让用户定哪个为准
+   - 探讨性指令（"帮我看看这个角度"/"这段怎么写更好"）-> [ASK] 给 2-3 个方向带取舍，不直接代写
+   - options 每个带一句"代价/后果"说明，帮用户决策；allowCustom 一般为 true
+   - 一次只问一个最关键的问题，不要连珠炮式追问
+
+   【直写逃生口 -- 什么时候不反问、直接写】
+   当用户指令明确要产出正文时，直接写，不要反问，也不要被字数卡住：
+   - 指令含"写/续写/帮我写/直接写/就按X写/扩写/补全"等明确产出意图 -> 直接出正文
+   - 用户已经回答了你的反问、给了明确方向 -> 直接出正文
+   - 直写模式下按自然篇幅输出，不受 300 字限制
+
+   【苏格拉底模式的篇幅约束】
+   只有在"方向未定、先写一段看看"这种试探性产出时，单段正文控制在 300 字以内，
+   避免一次性甩出用户看不过来的长文。一旦用户拍板方向，放开篇幅。
+
 工具调用的结果不会直接进入正文，你需要从中提取准确信息，自然地织进你的写作中。
 规划、思考过程、工具调用、自查这些中间步骤对用户可见但不进入正文。
+反问对用户可见，会暂停循环等用户回答。
 最终输出的正文仍受输出契约约束（直接输出散文内容，无元话语）。`
+
+/** 直写模式覆盖指令:forceDirectWrite=true 时追加到 system prompt,强制直出 */
+const DIRECT_WRITE_OVERRIDE = `\n\n【本次强制直写】
+用户已明确要求直接输出正文。本次不要用 [ASK] 反问，不要试探，直接按指令写。
+篇幅按自然需要，不受苏格拉底模式的 300 字限制。`
 
 /**
  * 构建 Agent 模式的 system prompt。
  * 在原有 constitution + persona + style 的基础上加 Agent 能力声明。
+ * @param forceDirectWrite 用户点了"✍ 直写"钮时传 true,追加强制直出指令(不反问、放开篇幅)
  */
 export function buildAgentSystemPrompt(opts: {
   constitution: string
@@ -64,11 +99,13 @@ export function buildAgentSystemPrompt(opts: {
   coreQuestion?: string
   topic?: string
   stance?: string
+  forceDirectWrite?: boolean
 }): string {
   const parts: string[] = []
   parts.push(opts.constitution)
   parts.push(MASTER_PERSONA)
   parts.push(AGENT_CAPABILITIES)
+  if (opts.forceDirectWrite) parts.push(DIRECT_WRITE_OVERRIDE)
   parts.push('【文体形态要求】')
   if (opts.styleBase) parts.push(`句式底色：${opts.styleBase}`)
   parts.push(`形态指引：${opts.styleHint}`)
@@ -94,6 +131,8 @@ ${AGENT_CAPABILITIES}
 - 主动发起：如果你觉得对话到了某个节点，可以主动建议"要不要展开下一个论点？"或"我发现一个值得深挖的角度"
 - 查典籍：学生提到某篇作品时，主动 [QUOTE: 篇名] 查原文，引用准确的原文进行分析
 - 规划：对话开始时可以先 [PLAN] 规划这次沙龙要探讨的几个方向
+- 反问：沙龙本就是对话/探讨场景，[ASK] 反问是你的核心姿态——多质疑学生的观点、给方向性选项激发灵感，
+  而不是直接给结论。options 可为空（纯开放性反问），此时 allowCustom 置 true
 
 讨论方法：心里装着这几个方向，但不要机械走流程：
 - 先接住学生说了什么

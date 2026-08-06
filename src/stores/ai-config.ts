@@ -3,6 +3,7 @@ import type { AIConfig, AIProvider, AIConfigPreset } from '../lib/types'
 import { PROVIDER_PRESETS } from '../lib/types'
 import { createLog, updateLog } from '../lib/ai/logger'
 import { nanoid } from '../lib/utils/id'
+import { getChineseExplanation } from '../lib/ai/format-ai-error'
 
 // localStorage key 已从 storyforge-* 迁移到 autumn-*。
 // 读取时做双向兼容（先读新 key，回退旧 key），写入时只写新 key，
@@ -59,55 +60,6 @@ function loadPresets(): AIConfigPreset[] {
 
 function savePresets(presets: AIConfigPreset[]) {
   localStorage.setItem(PRESETS_KEY, JSON.stringify(presets))
-}
-
-/** 根据 HTTP 状态码和英文错误信息，返回中文解释 */
-function getChineseExplanation(status: number, msg: string): string {
-  const lower = msg.toLowerCase()
-
-  // 按 HTTP 状态码
-  if (status === 401) return 'API Key 无效或已过期'
-  if (status === 402) return '账户余额不足，请充值后使用'
-  if (status === 403) return 'API Key 权限不足，无权访问该模型'
-  if (status === 404) return 'API 地址或模型名称错误，请检查 Base URL 和模型名'
-  if (status === 429) return '请求频率超限，请稍后再试'
-  if (status === 500) return '服务器内部错误，请稍后重试'
-  if (status === 502) return '网关错误，服务暂时不可用'
-  if (status === 503) return '服务暂时不可用，可能正在维护'
-
-  // 按错误信息关键词匹配
-  if (lower.includes('insufficient balance') || lower.includes('insufficient_balance'))
-    return '账户余额不足，请充值'
-  if (lower.includes('invalid api key') || lower.includes('invalid_api_key'))
-    return 'API Key 无效，请检查是否填写正确'
-  if (lower.includes('authentication') || lower.includes('unauthorized'))
-    return '认证失败，API Key 无效或已过期'
-  if (lower.includes('rate limit') || lower.includes('rate_limit'))
-    return '请求频率超限，请稍后再试'
-  if (lower.includes('model not found') || lower.includes('model_not_found'))
-    return '模型不存在，请检查模型名称是否正确'
-  if (lower.includes('context length') || lower.includes('context_length'))
-    return '输入内容超过模型最大上下文长度'
-  if (lower.includes('quota exceeded') || lower.includes('quota_exceeded'))
-    return '配额已用完'
-  if (lower.includes('server error') || lower.includes('internal error'))
-    return '服务器内部错误'
-  if (lower.includes('timeout'))
-    return '请求超时'
-  if (lower.includes('bad request'))
-    return '请求格式错误，请检查参数'
-  if (lower.includes('not found'))
-    return '接口不存在，请检查 Base URL'
-  if (lower.includes('permission denied'))
-    return '权限不足'
-  if (lower.includes('billing') || lower.includes('payment'))
-    return '账单/付款问题，请检查账户'
-  if (lower.includes('overloaded') || lower.includes('capacity'))
-    return '服务过载，请稍后重试'
-  if (lower.includes('thinking') && lower.includes('budget'))
-    return '思考模式参数冲突，请不要手动传 thinking 相关参数'
-
-  return ''
 }
 
 /** 从 localStorage 加载配置 */

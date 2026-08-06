@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { EssayMessage, EssayMessageType } from '../lib/types/essay'
+import type { QuestionPayload } from '../lib/agent/tools'
 
 /** 最近展示多少条（更早的折叠） */
 export const VISIBLE_RECENT = 10
@@ -10,6 +11,8 @@ interface AddMsgInput {
   type: EssayMessageType
   content: string
   replaceTarget?: number
+  /** question 类型:结构化反问 payload */
+  questionData?: QuestionPayload
 }
 
 interface EssayMessageStore {
@@ -21,6 +24,8 @@ interface EssayMessageStore {
   load: (workId: number) => Promise<void>
   add: (input: AddMsgInput) => Promise<number>
   markInserted: (id: number) => Promise<void>
+  /** 标记 question 消息已回答 */
+  markAnswered: (id: number) => Promise<void>
   setHistoryExpanded: (v: boolean) => void
   clear: (workId: number) => Promise<void>
 }
@@ -49,6 +54,7 @@ export const useEssayMessageStore = create<EssayMessageStore>((set, get) => ({
       type: input.type,
       content: input.content,
       replaceTarget: input.replaceTarget,
+      questionData: input.questionData,
       createdAt: Date.now(),
     }
     const id = (await db.essayMessages.add(msg)) as number
@@ -60,6 +66,13 @@ export const useEssayMessageStore = create<EssayMessageStore>((set, get) => ({
     await db.essayMessages.update(id, { inserted: true })
     set((s) => ({
       messages: s.messages.map((m) => (m.id === id ? { ...m, inserted: true } : m)),
+    }))
+  },
+
+  markAnswered: async (id) => {
+    await db.essayMessages.update(id, { answered: true })
+    set((s) => ({
+      messages: s.messages.map((m) => (m.id === id ? { ...m, answered: true } : m)),
     }))
   },
 

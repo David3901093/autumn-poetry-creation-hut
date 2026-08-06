@@ -97,7 +97,7 @@ export default function AIStreamOutput({
           <div className="text-error text-sm">
             <p className="font-medium mb-1">⚠️ 生成失败</p>
             <p className="text-text-muted">{error}</p>
-            {error.includes('Failed to fetch') && (
+            {error.includes('网络连接失败') && (
               <p className="mt-2 text-xs text-warning bg-warning/5 p-2 rounded">
                 💡 可能的解决方法：<br />
                 1. 检查网络连接是否正常<br />
