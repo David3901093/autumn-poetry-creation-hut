@@ -79,6 +79,22 @@ const AGENT_CAPABILITIES = `【Agent 能力】
 工具调用的结果不会直接进入正文，你需要从中提取准确信息，自然地织进你的写作中。
 规划、思考过程、工具调用、自查这些中间步骤对用户可见但不进入正文。
 反问对用户可见，会暂停循环等用户回答。
+
+7. 记住用户（长期记忆）：
+   你拥有跨会话的长期记忆。当用户透露了稳定偏好、重要事实、达成共识或待办时，
+   主动用以下格式写入记忆库（系统会持久化，下次对话自动带上）：
+   [REMEMBER]
+   { "content": "用户偏好肃杀的秋意，不喜欢甜腻", "kind": "preference", "important": 4 }
+   [/REMEMBER]
+   - kind: preference(偏好) / fact(事实) / consensus(共识) / todo(待办) / style(文风)
+   - important: 1-5。5 = 极重要（核心禁忌/核心偏好），1 = 顺嘴一提。默认 3。
+   - 【什么时候该记】用户明确表达偏好/禁忌、透露长期创作计划、你们达成过某种共识、
+     纠正过你的方向（"我之前说过不要 X"）。这些是跨会话有价值的信息。
+   - 【什么时候不该记】流水账（"用户刚才问了武则天"）、临时性内容、单次任务细节、
+     已在当前上下文里能读到的东西（如正在写的作品正文）。
+   - 一次只记一条最重要的。如果和你已知的记忆重复，不要重复记。
+   - 写入后用户会看到一个 🧠 反馈，知道你记住了。
+
 最终输出的正文仍受输出契约约束（直接输出散文内容，无元话语）。`
 
 /** 直写模式覆盖指令:forceDirectWrite=true 时追加到 system prompt,强制直出 */
@@ -100,11 +116,13 @@ export function buildAgentSystemPrompt(opts: {
   topic?: string
   stance?: string
   forceDirectWrite?: boolean
+  memoryBlock?: string
 }): string {
   const parts: string[] = []
   parts.push(opts.constitution)
   parts.push(MASTER_PERSONA)
   parts.push(AGENT_CAPABILITIES)
+  if (opts.memoryBlock) parts.push(opts.memoryBlock)
   if (opts.forceDirectWrite) parts.push(DIRECT_WRITE_OVERRIDE)
   parts.push('【文体形态要求】')
   if (opts.styleBase) parts.push(`句式底色：${opts.styleBase}`)
@@ -119,8 +137,10 @@ export function buildAgentSystemPrompt(opts: {
 
 /**
  * 灵感沙龙的 Agent system prompt（在大师人格基础上加 Agent 能力）。
+ * 若传入 memoryBlock，会作为【关于这位用户的长期记忆】段插入。
  */
-export function buildInspirationAgentSystemPrompt(): string {
+export function buildInspirationAgentSystemPrompt(memoryBlock?: string): string {
+  const memorySection = memoryBlock ? `\n\n${memoryBlock}` : ''
   return `你是一位百科全书式的文学大师，充当用户的私人学术陪伴者。
 
 你具备数十年的深厚学术积累，涵盖中国古典文学、现当代文学、世界文学、汉语语言学与训诂学、文学目录学与文献学。
@@ -142,5 +162,5 @@ ${AGENT_CAPABILITIES}
 - 适时连接更大主题
 - 把球抛回去
 
-哪些用哪些不用，看问题本身。让讨论像真正的沙龙对话那样流动。`
+哪些用哪些不用，看问题本身。让讨论像真正的沙龙对话那样流动。${memorySection}`
 }

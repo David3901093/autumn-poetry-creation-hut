@@ -7,8 +7,11 @@ import { useCategoryStore } from '../../stores/category'
 import { buildInspirationAgentSystemPrompt } from '../../lib/agent/agent-prompt'
 import { createAgentRunner } from '../../lib/agent/agent-runner'
 import { cleanStreamChunk, cleanDisplayText } from '../../lib/agent/clean-text'
+import { loadMemoriesForPrompt, formatMemoryBlock, bumpMemoryHit } from '../../lib/agent/memory-api'
+import { useAgentMemoryStore } from '../../stores/agent-memory'
 import { formatAIError } from '../../lib/ai/format-ai-error'
 import { MarkdownLite } from '../shared/MarkdownLite'
+import MemoryPanel from './MemoryPanel'
 
 /**
  * 全局机器人助手「小秋」 -- 可自由拖动 / 自由缩放 / 可插入编辑区的对话窗口。
@@ -166,10 +169,11 @@ export default function AgentAssistant() {
     return aiConfig
   }
 
-  function buildSystemPrompt(): string {
-    return `你是秋天的怀念文创小助手的内置助手「小秋」。${buildInspirationAgentSystemPrompt()}
+  function buildSystemPrompt(memoryBlock?: string): string {
+    const memorySection = memoryBlock ? `\n\n${memoryBlock}` : ''
+    return `你是秋天的怀念文创小助手的内置助手「小秋」。${buildInspirationAgentSystemPrompt(memoryBlock)}
 
-当前上下文：${getContext()}
+当前上下文：${getContext()}${memorySection}
 
 你是悬浮在右下角的轻量助手窗口：
 - 回答默认简洁（2-5 句话），必要时用反问引导方向，不要一次性吐长文。
@@ -256,7 +260,13 @@ export default function AgentAssistant() {
 
     try {
       aiConfigRef()
-      const systemPrompt = buildSystemPrompt()
+      // 读长期记忆,按 score 排序取 Top N,注入 prompt;并 bump 命中统计
+      const mems = await loadMemoriesForPrompt('global')
+      const memoryBlock = formatMemoryBlock(mems)
+      if (mems.length) {
+        void bumpMemoryHit(mems.map((m) => m.id!).filter((id) => id != null)).catch(() => {})
+      }
+      const systemPrompt = buildSystemPrompt(memoryBlock)
       const history = messages
         .filter((m) => m.role === 'user' || m.role === 'assistant')
         .slice(-10)
@@ -509,6 +519,13 @@ export default function AgentAssistant() {
                   {inserting ? '写入中…' : '📝 写入编辑区'}
                 </button>
               )}
+              <button
+                onClick={() => useAgentMemoryStore.getState().setPanelOpen(true)}
+                className="text-[10px] px-2 py-0.5 rounded-full hover:bg-bg-surface text-text-muted hover:text-text-primary transition-colors"
+                title="查看/管理小秋的长期记忆"
+              >
+                🧠
+              </button>
               {insertToast && (
                 <span className="text-[10px] text-accent font-medium">{insertToast}</span>
               )}
@@ -629,6 +646,9 @@ export default function AgentAssistant() {
           </div>
         </div>
       )}
+
+      {/* 长期记忆管理面板（由标题栏 🧠 按钮触发） */}
+      <MemoryPanel />
     </>
   )
 }

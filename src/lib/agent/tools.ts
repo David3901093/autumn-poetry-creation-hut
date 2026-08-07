@@ -9,9 +9,10 @@
  */
 
 import { searchClassics, getClassic, formatClassicsResults } from './classics'
+import { parseRememberPayload, appendMemory } from './memory-api'
 
 /** 工具调用类型 */
-export type ToolCallType = 'plan' | 'search' | 'quote' | 'check' | 'think' | 'ask'
+export type ToolCallType = 'plan' | 'search' | 'quote' | 'check' | 'think' | 'ask' | 'remember'
 
 /** [ASK] 反问的选项条目 */
 export interface QuestionOption {
@@ -121,6 +122,23 @@ export function parseToolCalls(text: string): { calls: ToolCall[]; cleanText: st
     cleanText = cleanText.replace(m[0], '').trim()
   }
 
+  // [REMEMBER]...[/REMEMBER] -- 写入长期记忆（贪心闭合；漏闭合兜底取到下个标记前）
+  const rememberMatch = text.match(/\[REMEMBER\]([\s\S]*?)\[\/REMEMBER\]/i)
+  if (rememberMatch) {
+    calls.push({ type: 'remember', param: rememberMatch[1].trim(), raw: rememberMatch[0] })
+    cleanText = cleanText.replace(rememberMatch[0], '').trim()
+  } else {
+    // 漏闭合兜底:[REMEMBER] 后取到下一个 [ 标记前 或 行尾
+    const openMatch = text.match(/\[REMEMBER\][ \t]*([^\n\[]*)/)
+    if (openMatch) {
+      const inner = openMatch[1].trim()
+      if (inner) {
+        calls.push({ type: 'remember', param: inner, raw: openMatch[0] })
+        cleanText = cleanText.replace(openMatch[0], '').trim()
+      }
+    }
+  }
+
   // [ASK]...[/ASK] -- 反问(只取第一个;一轮一个反问足够)
   // 优先贪心匹配闭合;漏闭合兜底取到行尾/下个标记前
   const askMatch = text.match(/\[ASK\]([\s\S]*?)\[\/ASK\]/i)
@@ -191,6 +209,31 @@ export function executeTool(call: ToolCall): ToolResult {
         display: `✓ 自查完成`,
       }
     }
+    case 'remember': {
+      // 写入长期记忆:解析 JSON/纯文本 -> fire-and-forget 写库(不阻塞主循环)
+      // 失败只影响是否真落库,不影响对话流;成功与否都给用户一个反馈气泡。
+      const payload = parseRememberPayload(call.param)
+      if (payload.content) {
+        void appendMemory({
+          content: payload.content,
+          kind: payload.kind,
+          important: payload.important,
+          scope: payload.scope,
+          source: 'ai',
+        }).catch(() => { /* 记忆写失败不阻断对话 */ })
+        const preview = payload.content.length > 40 ? payload.content.slice(0, 40) + '…' : payload.content
+        return {
+          type: 'remember',
+          result: `已写入长期记忆（${payload.kind}，重要度 ${payload.important}）。下次对话会自动带上。`,
+          display: `🧠 记住：${preview}`,
+        }
+      }
+      return {
+        type: 'remember',
+        result: `记忆内容为空，未写入。`,
+        display: `🧠 记忆内容为空`,
+      }
+    }
     case 'ask': {
       // ask 不在工具层执行——信号在 runner 层 yield 给 UI 等人回答
       return {
@@ -208,5 +251,5 @@ export function executeTool(call: ToolCall): ToolResult {
  * 判断 AI 输出是否包含工具调用。
  */
 export function hasToolCalls(text: string): boolean {
-  return /\[PLAN\]|\[SEARCH:|\[QUOTE:|\[CHECK\]|\[THINK\]|\[ASK\]/i.test(text)
+  return /\[PLAN\]|\[SEARCH:|\[QUOTE:|\[CHECK\]|\[THINK\]|\[ASK\]|\[REMEMBER\]/i.test(text)
 }
