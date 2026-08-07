@@ -108,12 +108,11 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 
 ## 四、AI 调用点（消耗统计 category · 在哪触发)
 
-共 43 个 category。
+共 42 个 category。
 未分类调用: 3 个。动态 category 调用: 1 个。
 
 | category | 触发文件 |
 |---|---|
-| `agent.assistant` | `src/components/agent/AgentAssistant.tsx:123` |
 | `ai.restructure` | `src/lib/ai/restructure.ts:52` |
 | `chapter.content` | `src/components/editor/ChapterEditor.tsx:305` |
 | `chapter.content.batch` | `src/lib/ai/batch-detail-runner.ts:256` |
@@ -169,4 +168,4 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 
 ---
 
-生成时间基准:commit `e754373`
+生成时间基准:commit `467391a`
