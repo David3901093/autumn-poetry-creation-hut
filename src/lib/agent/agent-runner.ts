@@ -36,7 +36,7 @@
 import { streamChat, type AICallMeta } from '../ai/client'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { ChatMessage } from '../types'
-import { parseToolCalls, executeTool, hasToolCalls, parseAskPayload, type ToolResult, type QuestionPayload } from './tools'
+import { parseToolCalls, executeTool, hasToolCalls, parseAskPayload, type ToolResult, type QuestionPayload, type ToolContext } from './tools'
 
 export interface AgentStep {
   /** 工具调用的显示信息（给用户看的） */
@@ -61,6 +61,8 @@ export interface AgentRunOptions {
   maxRounds?: number
   /** 中间步骤回调（通知 UI 显示工具调用过程） */
   onStep?: (step: AgentStep) => void
+  /** 工具执行上下文（当前作品/会话 id、跳转函数）；写类工具靠它定位目标 */
+  context?: ToolContext
 }
 
 /** 最大轮次默认值 */
@@ -123,7 +125,7 @@ export function createAgentRunner(opts: AgentRunOptions): AgentRunner {
       messages.push({ role: 'assistant', content: fullOutput })
       let toolResultsText = ''
       for (const call of calls) {
-        const result: ToolResult = executeTool(call)
+        const result: ToolResult = await executeTool(call, opts.context)
         opts.onStep?.({ display: result.display, result: result.result })
         toolResultsText += `\n\n[工具结果：${call.type} "${call.param}"]\n${result.result}`
       }

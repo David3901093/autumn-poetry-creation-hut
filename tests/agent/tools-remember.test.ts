@@ -62,8 +62,8 @@ describe('[REMEMBER] 工具', () => {
   })
 
   describe('executeTool · remember', () => {
-    it('返回正确的 display 和 result，且 display 含 🧠', () => {
-      const result = executeTool({
+    it('返回正确的 display 和 result，且 display 含 🧠', async () => {
+      const result = await executeTool({
         type: 'remember',
         param: JSON.stringify({ content: '偏好肃杀秋意', kind: 'preference', important: 4 }),
         raw: '[REMEMBER]...[/REMEMBER]',
@@ -75,7 +75,7 @@ describe('[REMEMBER] 工具', () => {
     })
 
     it('触发 appendMemory 落库（fire-and-forget 后等一拍）', async () => {
-      executeTool({
+      await executeTool({
         type: 'remember',
         param: JSON.stringify({ content: '偏好肃杀秋意', important: 4 }),
         raw: '[REMEMBER]...[/REMEMBER]',
@@ -88,7 +88,7 @@ describe('[REMEMBER] 工具', () => {
     })
 
     it('落库的记忆 source 是 ai', async () => {
-      executeTool({
+      await executeTool({
         type: 'remember',
         param: JSON.stringify({ content: '测试来源' }),
         raw: '[REMEMBER]...[/REMEMBER]',
@@ -99,8 +99,8 @@ describe('[REMEMBER] 工具', () => {
       expect(row?.source).toBe('ai')
     })
 
-    it('空内容不落库，display 提示为空', () => {
-      const result = executeTool({
+    it('空内容不落库，display 提示为空', async () => {
+      const result = await executeTool({
         type: 'remember',
         param: '',
         raw: '[REMEMBER][/REMEMBER]',
@@ -109,7 +109,7 @@ describe('[REMEMBER] 工具', () => {
     })
 
     it('纯文本 param 也能落库（容错降级）', async () => {
-      executeTool({
+      await executeTool({
         type: 'remember',
         param: '用户长期想写武则天题材',
         raw: '[REMEMBER]...[/REMEMBER]',

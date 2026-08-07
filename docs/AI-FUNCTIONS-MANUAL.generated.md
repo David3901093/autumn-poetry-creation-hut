@@ -162,10 +162,10 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 
 ### 未分类调用（必须修复）
 
-- `src/lib/agent/agent-runner.ts:101 · streamChat`
-- `src/lib/agent/agent-runner.ts:145 · streamChat`
+- `src/lib/agent/agent-runner.ts:103 · streamChat`
+- `src/lib/agent/agent-runner.ts:147 · streamChat`
 - `src/lib/essay/generator.ts:236 · streamChat`
 
 ---
 
-生成时间基准:commit `4d02f74`
+生成时间基准:commit `74c86e2`

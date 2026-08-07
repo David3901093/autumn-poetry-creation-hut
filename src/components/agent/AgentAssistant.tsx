@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useInspirationStore } from '../../stores/inspiration'
 import { useEssayWorkStore } from '../../stores/essay-work'
@@ -86,6 +86,7 @@ function saveWindowState(s: WindowState): void {
 
 export default function AgentAssistant() {
   const location = useLocation()
+  const navigate = useNavigate()
 
   // ── 面板状态 ──
   const [open, setOpen] = useState(false)
@@ -281,6 +282,11 @@ export default function AgentAssistant() {
         maxRounds: 6,
         onStep: (step) => {
           setMessages((m) => [...m, { role: 'status', content: step.display }])
+        },
+        context: {
+          essayWorkId,
+          inspirationSessionId: useInspirationStore.getState().current?.id ?? null,
+          navigate,
         },
       })
 
