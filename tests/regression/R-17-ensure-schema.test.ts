@@ -32,7 +32,7 @@ describe('R-17: ensureSchema 生产环境不自动删库', () => {
     const schemaTables = db.tables.map(table => table.name).sort()
     const requiredTables = [...REQUIRED_TABLES].sort()
 
-    expect(requiredTables).toHaveLength(48)   // v29 删 itemSystems/factions:45→43;FB-5 加 userStyleProfiles:43→44;v32 删 5 张 master 表:44→39;R-23 加 llmModelCache:39→40;v35 散文模块(+6):40→46;v36 灵感沙龙(+2):46→48
+    expect(requiredTables).toHaveLength(49)   // v29 删 itemSystems/factions:45→43;FB-5 加 userStyleProfiles:43→44;v32 删 5 张 master 表:44→39;R-23 加 llmModelCache:39→40;v35 散文模块(+6):40→46;v36 灵感沙龙(+2):46→48;v38 小秋长期记忆(agentMemories=1):48→49
     expect(requiredTables).toEqual(schemaTables)
   })
 

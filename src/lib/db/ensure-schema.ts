@@ -2,6 +2,7 @@ import Dexie from 'dexie'
 
 export const REQUIRED_TABLES = [
   'aiUsageLog',
+  'agentMemories',
   'appSettings',
   'chapters',
   'characterRelations',

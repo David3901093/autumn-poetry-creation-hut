@@ -239,6 +239,10 @@ export const PROJECT_TABLES: TableSpec[] = [
     note: '灵感沙龙会话；不绑作品' },
   { table: db.inspirationMessages, name: 'inspirationMessages', owner: 'global', exportable: false,
     note: '灵感沙龙对话消息；删会话时由 store 级联' },
+
+  // ───────────────────── 小秋长期记忆（全局）─────────────────────
+  { table: db.agentMemories, name: 'agentMemories', owner: 'global', exportable: false,
+    note: '小秋长期记忆（全局）；跨项目/跨会话记住用户偏好与共识' },
 ]
 
 /** 按表名快速查找 */

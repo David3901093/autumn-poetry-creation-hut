@@ -41,6 +41,7 @@ import type {
   CodexCategory,
   CodexEntry,
   LLMModelCacheEntry,
+  AgentMemory,
 } from '../types'
 import type {
   EssayWork,
@@ -150,6 +151,9 @@ class StoryForgeDB extends Dexie {
 
   // ── 散文版本历史 ──
   essaySnapshots!: Table<EssaySnapshot, number>
+
+  // ── 小秋长期记忆（全局，跨项目/跨会话记住用户偏好与共识）──
+  agentMemories!: Table<AgentMemory, number>
 
   constructor() {
     super('autumn-poetry')
@@ -390,6 +394,11 @@ class StoryForgeDB extends Dexie {
     // v37: 散文版本历史
     this.version(37).stores({
       essaySnapshots: '++id, workId, createdAt',
+    })
+
+    // v38: 小秋长期记忆（全局，跨项目记住用户偏好与共识）
+    this.version(38).stores({
+      agentMemories: '++id, scope, kind, important, createdAt, lastUsedAt',
     })
   }
 }
