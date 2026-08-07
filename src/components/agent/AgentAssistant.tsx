@@ -182,24 +182,24 @@ export default function AgentAssistant() {
   }
 
   // ──────────────────────────────────────────────────────────
-  // 拖拽
+  // 拖拽：mousedown 在标题栏直接挂 window 监听，mouseup 摘掉。
+  // （不用 ref + effect，因为 ref 变化不触发 re-render，监听器永远挂不上。）
   // ──────────────────────────────────────────────────────────
-  const dragRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
-
   const handleTitleMouseDown = useCallback((e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('button')) return
     e.preventDefault()
-    dragRef.current = { x: e.clientX - win.left, y: e.clientY - win.top, w: win.width, h: win.height }
-  }, [win])
+    const startX = e.clientX
+    const startY = e.clientY
+    const startLeft = win.left
+    const startTop = win.top
+    const w = win.width
+    const h = win.height
 
-  useEffect(() => {
-    if (!dragRef.current) return
-    const { x, y, w, h } = dragRef.current
-    const onMove = (e: MouseEvent) => {
+    const onMove = (ev: MouseEvent) => {
       const vw = window.innerWidth
       const vh = window.innerHeight
-      const left = Math.max(0, Math.min(vw - w, e.clientX - x))
-      const top = Math.max(0, Math.min(vh - h, e.clientY - y))
+      const left = Math.max(0, Math.min(vw - w, startLeft + (ev.clientX - startX)))
+      const top = Math.max(0, Math.min(vh - h, startTop + (ev.clientY - startY)))
       setWin((s) => {
         const ns = { ...s, left, top }
         saveWindowState(ns)
@@ -207,36 +207,28 @@ export default function AgentAssistant() {
       })
     }
     const onUp = () => {
-      dragRef.current = null
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onUp)
     }
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onUp)
-    return () => {
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
-    }
-  }, [!!dragRef.current])
+  }, [win])
 
   // ──────────────────────────────────────────────────────────
-  // 缩放（右下角手柄）
+  // 缩放（右下角手柄）：同上，mousedown 直接挂监听。
   // ──────────────────────────────────────────────────────────
-  const resizeRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
-
   const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    resizeRef.current = { x: e.clientX, y: e.clientY, w: win.width, h: win.height }
-  }, [win])
+    const startX = e.clientX
+    const startY = e.clientY
+    const startW = win.width
+    const startH = win.height
 
-  useEffect(() => {
-    if (!resizeRef.current) return
-    const { x, y, w, h } = resizeRef.current
-    const vh = () => window.innerHeight
-    const onMove = (e: MouseEvent) => {
-      const newW = Math.max(MIN_W, Math.min(MAX_W, w + (e.clientX - x)))
-      const newH = Math.max(MIN_H, Math.min(Math.floor(vh() * 0.8), h + (e.clientY - y)))
+    const onMove = (ev: MouseEvent) => {
+      const maxH = Math.floor(window.innerHeight * 0.8)
+      const newW = Math.max(MIN_W, Math.min(MAX_W, startW + (ev.clientX - startX)))
+      const newH = Math.max(MIN_H, Math.min(maxH, startH + (ev.clientY - startY)))
       setWin((s) => {
         const ns = { ...s, width: newW, height: newH }
         saveWindowState(ns)
@@ -244,17 +236,12 @@ export default function AgentAssistant() {
       })
     }
     const onUp = () => {
-      resizeRef.current = null
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onUp)
     }
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onUp)
-    return () => {
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
-    }
-  }, [!!resizeRef.current])
+  }, [win])
 
   // ──────────────────────────────────────────────────────────
   // Agent 驱动
