@@ -447,7 +447,7 @@ export default function CommandPanel({ workId }: Props) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() }
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() }
               }}
               placeholder="输入指令…（如：写一段武则天驯马狮子骢 / 改第2段语气更冷 / 给我下一步思路）"
               rows={3}
@@ -456,7 +456,7 @@ export default function CommandPanel({ workId }: Props) {
             />
             <div className="flex items-center justify-between mt-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-text-muted">Ctrl+Enter 发送</span>
+                <span className="text-[10px] text-text-muted">Enter 发送 · Shift+Enter 换行</span>
                 {/* 直写钮:仅 agent 模式显示。点击后本次强制直出(不反问、放开篇幅) */}
                 {agentMode && !streaming && (
                   <button

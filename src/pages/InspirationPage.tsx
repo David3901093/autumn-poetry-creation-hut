@@ -15,6 +15,8 @@ import { cleanDisplayText, cleanStreamChunk } from '../lib/agent/clean-text'
 import { formatAIError } from '../lib/ai/format-ai-error'
 import type { QuestionPayload } from '../lib/agent/tools'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
+import EntryAnimation from '../components/effects/EntryAnimation'
+import SceneObject from '../components/effects/SceneObject'
 import { MarkdownLite } from '../components/shared/MarkdownLite'
 import SalonCanvas from '../components/salon/SalonCanvas'
 import ThinkCard from '../components/salon/ThinkCard'
@@ -534,11 +536,14 @@ export default function InspirationPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden salon-parallax">
+    <EntryAnimation variant="brush">
+      <div className="h-screen flex flex-col overflow-hidden salon-parallax">
       <GlobalTopBar hidden={headerCollapsed} />
 
       {/* 视差背景层 */}
       <div className="salon-sky" />
+      {/* 主题意向体（全屏背景点缀，每个主题一个意象） */}
+      <SceneObject />
       {/* CSS 星点（背景层，始终显示） */}
       <div className="salon-stars-far" style={{ transform: `translateY(${scrollY * 0.1}px)` }}>
         {Array.from({ length: 30 }).map((_, i) => {
@@ -557,8 +562,10 @@ export default function InspirationPage() {
         {/* Canvas 主题粒子（竹叶/墨点/烛火/枫叶） */}
         <SalonCanvas theme={currentTheme} />
       </div>
-      {/* 月亮（25% 速度）-- 银白月光 */}
-      <div className="salon-moon" style={{ top: '60px', right: '12%', transform: `translateY(${scrollY * 0.25}px)` }} />
+      {/* 月亮（25% 速度）-- 银白月光；外层负责视差，内层负责升起动画，互不覆盖 transform */}
+      <div className="salon-moon" style={{ top: '60px', right: '12%', transform: `translateY(${scrollY * 0.25}px)` }}>
+        <span className="salon-moon-rise" />
+      </div>
       {/* 大师剪影（40% 速度） */}
       <div className="salon-masters" style={{ transform: `translateY(${scrollY * 0.4}px)` }}>
         {masters.map((m, i) => (
@@ -817,7 +824,7 @@ export default function InspirationPage() {
           {/* 展开时显示的工具栏 */}
           {inputExpanded && (
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[10px] text-text-muted">Ctrl+Enter 发送 · 点标题栏"生成大纲"整理对话</span>
+              <span className="text-[10px] text-text-muted">Enter 发送 · Shift+Enter 换行 · 点标题栏"生成大纲"整理对话</span>
               <button
                 onClick={() => setInputExpanded(false)}
                 className="text-[10px] text-text-muted hover:text-text-secondary ml-auto"
@@ -841,7 +848,7 @@ export default function InspirationPage() {
               }}
               onFocus={() => { if (!inputExpanded) setInputExpanded(true) }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() }
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() }
               }}
               placeholder="聊聊你想写的、想不通的…"
               rows={1}
@@ -882,7 +889,8 @@ export default function InspirationPage() {
           onConfirm={() => generateOutline(pickedCategory, pickedStyleId)}
         />
       )}
-    </div>
+      </div>
+    </EntryAnimation>
   )
 }
 

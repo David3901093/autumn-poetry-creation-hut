@@ -46,6 +46,19 @@ export default {
         'theme-sm': 'var(--shadow-sm)',
         'theme-md': 'var(--shadow-md)',
         'theme-lg': 'var(--shadow-lg)',
+        // v0.2 立体地基：浮起阴影（色调随主题）+ 发光
+        'float-sm': 'var(--shadow-float-sm)',
+        'float-md': 'var(--shadow-float-md)',
+        'float-lg': 'var(--shadow-float-lg)',
+        'glow': 'var(--shadow-glow)',
+      },
+
+      // ── v0.2 渐变与花纹（按 theme 自动调）────────────────
+      backgroundImage: {
+        'grad-accent': 'var(--grad-accent)',
+        'grad-surface': 'var(--grad-surface)',
+        'grad-depth': 'var(--grad-depth)',
+        'pattern-bamboo': 'var(--pattern-bamboo)',
       },
     },
   },

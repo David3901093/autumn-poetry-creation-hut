@@ -17,6 +17,7 @@ import { useAutoBackup } from '../hooks/useAutoBackup'
 import { useGistAutoBackup } from '../hooks/useGistAutoBackup'
 import { useFolderAutoBackup } from '../hooks/useFolderAutoBackup'
 import { PanelRight } from 'lucide-react'
+import EntryAnimation from '../components/effects/EntryAnimation'
 import Sidebar, { type SidebarModule } from '../components/layout/Sidebar'
 import PropertiesPanel from '../components/layout/PropertiesPanel'
 import ProjectInfoPanel from '../components/project/ProjectInfoPanel'
@@ -68,7 +69,9 @@ export default function WorkspacePage() {
   const [activeModule, setActiveModule] = useState<SidebarModule>('info')
   const [loading, setLoading] = useState(true)
   const [editorNodeId, setEditorNodeId] = useState<number | null>(null)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  // 侧边栏默认折叠成 56px 窄竖条（与散文/剧本/诗歌/自定义工作区的抽屉式侧栏一致），
+  // 点底部展开箭头才滑出完整导航树。
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [showProperties, setShowProperties] = useState(false)
 
   // 从 Zustand Store 中动态获取当前项目，实现全局响应式更新
@@ -275,7 +278,8 @@ export default function WorkspacePage() {
   }
 
   return (
-    <div className="h-screen bg-bg-base flex overflow-hidden">
+    <EntryAnimation variant="scroll">
+    <div className="h-screen bg-grad-depth flex overflow-hidden">
       {/* 左侧导航 */}
       <Sidebar
         active={activeModule}
@@ -288,7 +292,7 @@ export default function WorkspacePage() {
       />
 
       {/* 主面板 */}
-      <main className="flex-1 overflow-y-auto p-6 relative novel-scroll-bg">
+      <main className="flex-1 min-w-0 overflow-y-auto p-6 relative novel-scroll-bg">
         {/* 属性面板切换按钮 */}
         <button
           onClick={() => setShowProperties(v => !v)}
@@ -311,5 +315,6 @@ export default function WorkspacePage() {
         />
       )}
     </div>
+    </EntryAnimation>
   )
 }

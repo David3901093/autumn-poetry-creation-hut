@@ -28,6 +28,7 @@ interface ChatMsg {
 export default function AgentAssistant() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
+  const [hovered, setHovered] = useState(false)
   const [messages, setMessages] = useState<ChatMsg[]>([])
   const [input, setInput] = useState('')
   const [streaming, setStreaming] = useState(false)
@@ -143,26 +144,45 @@ export default function AgentAssistant() {
 
   return (
     <>
-      {/* 浮动按钮 */}
+      {/* 抽屉式入口 —— 平时只露屏幕右缘一条细缝（不挡任何按钮），
+          鼠标移到右下角时，按钮从屏幕外侧滑进来；点击才展开对话面板。
+          鼠标移开按钮自动缩回屏幕外。 */}
       {!open && (
-        <button
-          onClick={() => {
-            setOpen(true)
-            if (messages.length === 0) {
-              setMessages([{ role: 'assistant', content: getSuggestion() }])
-            }
-          }}
-          className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full shadow-lg transition-colors flex items-center justify-center"
-          style={{ background: 'var(--accent)', color: 'white' }}
-          title="小秋"
+        <div
+          className="fixed bottom-6 right-0 z-40"
+          style={{ width: 52, height: 52 }}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
         >
-          <span className="text-xl">🌿</span>
-        </button>
+          {/* 永久薄边：屏幕右缘一条细缝，提示这里有抽屉；hover 时淡出让位给滑出的按钮 */}
+          <div
+            className="absolute right-0 top-1/2 rounded-l-full transition-opacity duration-200"
+            style={{ width: 5, height: 46, background: 'var(--accent)', opacity: hovered ? 0 : 0.8, transform: 'translateY(-50%)' }}
+          />
+          {/* 滑出按钮：默认藏在屏幕外右侧，hover 角落时滑入 */}
+          <button
+            onClick={() => {
+              setOpen(true)
+              if (messages.length === 0) {
+                setMessages([{ role: 'assistant', content: getSuggestion() }])
+              }
+            }}
+            className="absolute top-1/2 right-1 rounded-full shadow-lg flex items-center justify-center w-10 h-10"
+            style={{
+              background: 'var(--accent)', color: 'white',
+              transform: hovered ? 'translate(0, -50%)' : 'translate(120%, -50%)',
+              transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+            title="小秋"
+          >
+            <span className="text-lg">🌿</span>
+          </button>
+        </div>
       )}
 
-      {/* 对话面板 */}
+      {/* 对话面板 —— 按钮正上方弹出（水平居中、底边对齐），同样水平居中 */}
       {open && (
-        <div className="fixed bottom-6 right-6 z-40 w-80 max-w-[calc(100vw-3rem)] h-96 max-h-[60vh] bg-bg-surface border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed right-4 bottom-6 z-40 w-80 max-w-[calc(100vw-2rem)] h-96 max-h-[60vh] bg-bg-surface border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           {/* 头部 */}
           <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-bg-elevated">
             <span className="text-xs font-medium text-text-primary">

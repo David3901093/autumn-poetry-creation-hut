@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useEssayWorkStore } from '../../stores/essay-work'
 
 interface Props {
@@ -245,12 +246,13 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
 
   return (
     <div className={`flex-1 flex flex-col min-w-0 min-h-0 ${bgClass}`}>
-      {/* 顶部 tab：三段式，中间居中，右侧放信物 */}
+      {/* 顶部 tab：三段式，中间居中，右侧信物用绝对定位锚定右上角
+          （不参与 flex 流，避免低缩放比下被 mx-auto 挤出工具栏右边界而被父级 overflow 裁切） */}
       <div className="flex items-center px-4 py-2 border-b border-border relative">
         {/* 左：占位 */}
         <div style={{ width: 20, flexShrink: 0 }} />
-        {/* 中：居中内容 */}
-        <div className="flex items-center gap-3 mx-auto">
+        {/* 中：居中内容（不撑满，给右侧信物让位） */}
+        <div className="flex items-center gap-3 mx-auto" style={{ flexShrink: 0 }}>
           <span className="text-[10px] text-text-muted font-medium tracking-wider">{genreLabel}</span>
           <div className="flex gap-1">
             <ModeBtn active={mode === 'edit'} onClick={() => {
@@ -279,10 +281,17 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
             专注
           </button>
         </div>
-        {/* 右：信物插槽 */}
-        <div className="flex items-center justify-end" style={{ flexShrink: 0, position: 'relative' }}>
-          {toolbarSlot}
-        </div>
+        {/* 右：信物插槽占位 —— 实际信物通过 portal 渲染到 document.body，
+            避免 .book-page 等祖先的 transform(perspective/rotateY) 把 fixed
+            降级成相对祖先定位 + 祖先 overflow:hidden 双重裁切（任意缩放比下都失效）。
+            这里只留一个不占宽的占位，让中间居中内容不被挤到右边缘。 */}
+        <div style={{ width: 0, flexShrink: 0 }} aria-hidden />
+        {toolbarSlot && createPortal(
+          <div className="fixed top-[92px] right-4 flex items-center justify-end" style={{ zIndex: 35 }}>
+            {toolbarSlot}
+          </div>,
+          document.body
+        )}
       </div>
 
       {/* 工具栏（顶格，在内容区外面） */}

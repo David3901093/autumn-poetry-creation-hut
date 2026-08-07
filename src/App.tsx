@@ -6,10 +6,13 @@ import EssayWorkspacePage from './pages/EssayWorkspacePage'
 import InspirationPage from './pages/InspirationPage'
 import GuwenPage from './pages/GuwenPage'
 import AgentAssistant from './components/agent/AgentAssistant'
+import AmbientCanvas from './components/effects/AmbientCanvas'
 
 export default function App() {
   return (
     <>
+      {/* 全局氛围粒子层：fixed 在内容之下，pointer-events:none 不挡交互 */}
+      <AmbientCanvas />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/settings" element={<SettingsRoutePage />} />

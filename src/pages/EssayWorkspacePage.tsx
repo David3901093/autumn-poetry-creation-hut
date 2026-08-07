@@ -343,7 +343,7 @@ function CollapsibleSidebar({
     <div
       className={`sidebar-collapsible ${collapsed ? 'collapsed' : ''} ${className}`}
       style={{
-        width: collapsed ? 48 : defaultWidth,
+        width: collapsed ? 56 : defaultWidth,
         flexShrink: 0,
         ...inlineStyle,
       }}

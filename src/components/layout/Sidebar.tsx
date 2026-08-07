@@ -1,5 +1,5 @@
 import { useState, type ComponentType, type ReactElement } from 'react'
-import { ArrowLeft, ChevronLeft, ChevronRight, ChevronDown, Settings } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronDown, Settings, SlidersHorizontal } from 'lucide-react'
 import { APP_VERSION } from '../../lib/version'
 import {
   NAV_TREE, getBranchChain,
@@ -54,7 +54,9 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`${collapsed ? 'w-14' : 'w-56'} bg-bg-surface border-r border-border flex flex-col h-full shrink-0 transition-[width] duration-200`}
+      // 复用散文 CollapsibleSidebar 的折叠态视觉（右边缘中部折叠按钮 + 折叠时居中展开图标 + 渐变背景），
+      // 让小说和散文/剧本/诗歌/自定义工作区的侧栏折叠交互完全一致。
+      className={`sidebar-collapsible ${collapsed ? 'collapsed' : ''} ${collapsed ? 'w-14' : 'w-56'} bg-bg-surface border-r border-border flex flex-col h-full shrink-0 transition-[width] duration-200`}
     >
       {/* 顶部：返回 + 项目名 */}
       <div className={`border-b border-border ${collapsed ? 'p-2' : 'p-3'}`}>
@@ -73,7 +75,9 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* 导航 */}
+      {/* 导航：折叠时整体淡出隐藏（由 .sidebar-collapsible.collapsed .sidebar-inner 控制），
+          所以这里包一层 sidebar-inner，与散文侧栏同一套机制。 */}
+      <div className="sidebar-inner flex-1 flex flex-col min-h-0">
       <nav className="flex-1 py-1.5 overflow-y-auto overflow-x-hidden">
         {NAV_TREE.map(section => (
           <div key={section.sectionId} className="mb-1">
@@ -114,7 +118,7 @@ export default function Sidebar({
         ))}
       </nav>
 
-      {/* 底部：设置快捷入口 + 折叠切换 */}
+      {/* 底部：设置快捷入口 + 版本号（折叠态由 sidebar-inner 整体隐藏，这里只在展开时可见） */}
       <div className="border-t border-border p-2 flex items-center justify-between">
         <button
           onClick={() => onSelect('settings')}
@@ -127,19 +131,35 @@ export default function Sidebar({
         >
           <Settings className="w-4 h-4" />
         </button>
-        {!collapsed && (
-          <span className="text-[10px] text-text-muted font-mono" title="当前版本号">
-            {APP_VERSION}
-          </span>
-        )}
+        <span className="text-[10px] text-text-muted font-mono" title="当前版本号">
+          {APP_VERSION}
+        </span>
         <button
           onClick={onToggleCollapse}
-          title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
+          title="折叠侧边栏"
           className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors"
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          <ChevronLeft className="w-4 h-4" />
         </button>
       </div>
+      </div>
+
+      {/* 折叠态：右边缘中部展开按钮（与散文侧栏同一个 .sidebar-collapse-btn） */}
+      <button
+        type="button"
+        className="sidebar-collapse-btn"
+        onClick={onToggleCollapse}
+        title={collapsed ? '展开侧边栏' : '折叠侧边栏'}
+      >
+        {collapsed ? '▸' : '▾'}
+      </button>
+
+      {/* 折叠态：侧栏内部居中的展开图标提示（与散文侧栏同一个 .sidebar-expand-hint） */}
+      {collapsed && (
+        <div className="sidebar-expand-hint" onClick={onToggleCollapse}>
+          <SlidersHorizontal size={18} className="sidebar-expand-icon" />
+        </div>
+      )}
     </aside>
   )
 }

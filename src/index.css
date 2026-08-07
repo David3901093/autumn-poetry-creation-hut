@@ -47,6 +47,20 @@
   --salon-particle: #6B9E6E;
   --salon-particle-glow: rgba(107, 158, 110, 0.4);
   --salon-moon-display: none;
+  /* ── 立体地基（v0.2 新增）── 色调随主题，制造"浮起"层级 ── */
+  --shadow-float-sm: 0 1px 3px rgba(45, 70, 40, 0.08), 0 1px 2px rgba(45, 70, 40, 0.06);
+  --shadow-float-md: 0 4px 12px rgba(45, 70, 40, 0.12), 0 2px 4px rgba(45, 70, 40, 0.08);
+  --shadow-float-lg: 0 16px 40px rgba(45, 70, 40, 0.16), 0 4px 8px rgba(45, 70, 40, 0.10);
+  --shadow-glow: 0 0 24px rgba(94, 158, 99, 0.28);
+  --grad-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  --grad-surface: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+  --grad-depth: radial-gradient(ellipse at 50% 30%, var(--bg-elevated) 0%, var(--bg-base) 70%);
+  --pattern-bamboo: repeating-linear-gradient(180deg,
+    transparent 0px, transparent 6px,
+    rgba(94, 158, 99, 0.12) 6px, rgba(94, 158, 99, 0.12) 7px,
+    transparent 7px, transparent 13px,
+    rgba(94, 158, 99, 0.06) 13px, rgba(94, 158, 99, 0.06) 14px);
+  --sceneobj-display: block;
 }
 
 /* ============================================================
@@ -80,6 +94,20 @@
   --salon-particle: #4A453D;
   --salon-particle-glow: rgba(74, 69, 61, 0.3);
   --salon-moon-display: none;
+  /* ── 立体地基（v0.2 新增）── 墨调阴影 ── */
+  --shadow-float-sm: 0 1px 3px rgba(40, 35, 30, 0.10), 0 1px 2px rgba(40, 35, 30, 0.08);
+  --shadow-float-md: 0 4px 12px rgba(40, 35, 30, 0.14), 0 2px 4px rgba(40, 35, 30, 0.10);
+  --shadow-float-lg: 0 16px 40px rgba(40, 35, 30, 0.18), 0 4px 8px rgba(40, 35, 30, 0.12);
+  --shadow-glow: 0 0 24px rgba(59, 53, 48, 0.22);
+  --grad-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  --grad-surface: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+  --grad-depth: radial-gradient(ellipse at 50% 30%, var(--bg-elevated) 0%, var(--bg-base) 70%);
+  --pattern-bamboo: repeating-linear-gradient(180deg,
+    transparent 0px, transparent 6px,
+    rgba(59, 53, 48, 0.14) 6px, rgba(59, 53, 48, 0.14) 7px,
+    transparent 7px, transparent 13px,
+    rgba(59, 53, 48, 0.07) 13px, rgba(59, 53, 48, 0.07) 14px);
+  --sceneobj-display: block;
 }
 
 /* ============================================================
@@ -113,6 +141,20 @@
   --salon-particle: #C8902A;
   --salon-particle-glow: rgba(200, 144, 42, 0.4);
   --salon-moon-display: none;
+  /* ── 立体地基（v0.2 新增）── 朱调阴影 ── */
+  --shadow-float-sm: 0 1px 3px rgba(80, 40, 10, 0.12), 0 1px 2px rgba(80, 40, 10, 0.10);
+  --shadow-float-md: 0 4px 12px rgba(80, 40, 10, 0.16), 0 2px 4px rgba(80, 40, 10, 0.12);
+  --shadow-float-lg: 0 16px 40px rgba(80, 40, 10, 0.20), 0 4px 8px rgba(80, 40, 10, 0.14);
+  --shadow-glow: 0 0 24px rgba(139, 58, 42, 0.26);
+  --grad-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  --grad-surface: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+  --grad-depth: radial-gradient(ellipse at 50% 30%, var(--bg-elevated) 0%, var(--bg-base) 70%);
+  --pattern-bamboo: repeating-linear-gradient(180deg,
+    transparent 0px, transparent 6px,
+    rgba(139, 58, 42, 0.14) 6px, rgba(139, 58, 42, 0.14) 7px,
+    transparent 7px, transparent 13px,
+    rgba(139, 58, 42, 0.07) 13px, rgba(139, 58, 42, 0.07) 14px);
+  --sceneobj-display: block;
 }
 
 /* ============================================================
@@ -146,6 +188,20 @@
   --salon-particle: #C97A3A;
   --salon-particle-glow: rgba(201, 122, 58, 0.35);
   --salon-moon-display: none;
+  /* ── 立体地基（v0.2 新增）── 枫橘调阴影 ── */
+  --shadow-float-sm: 0 1px 3px rgba(80, 50, 30, 0.10), 0 1px 2px rgba(80, 50, 30, 0.08);
+  --shadow-float-md: 0 4px 12px rgba(80, 50, 30, 0.14), 0 2px 4px rgba(80, 50, 30, 0.10);
+  --shadow-float-lg: 0 16px 40px rgba(80, 50, 30, 0.18), 0 4px 8px rgba(80, 50, 30, 0.12);
+  --shadow-glow: 0 0 24px rgba(201, 122, 58, 0.24);
+  --grad-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  --grad-surface: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+  --grad-depth: radial-gradient(ellipse at 50% 30%, var(--bg-elevated) 0%, var(--bg-base) 70%);
+  --pattern-bamboo: repeating-linear-gradient(180deg,
+    transparent 0px, transparent 6px,
+    rgba(201, 122, 58, 0.14) 6px, rgba(201, 122, 58, 0.14) 7px,
+    transparent 7px, transparent 13px,
+    rgba(201, 122, 58, 0.07) 13px, rgba(201, 122, 58, 0.07) 14px);
+  --sceneobj-display: block;
 }
 
 /* ============================================================
@@ -179,6 +235,20 @@
   --salon-particle: #E8E4D8;
   --salon-particle-glow: rgba(232, 228, 216, 0.5);
   --salon-moon-display: block;
+  /* ── 立体地基（v0.2 新增）── 夜蓝调深阴影 ── */
+  --shadow-float-sm: 0 1px 3px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-float-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.35);
+  --shadow-float-lg: 0 16px 40px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.40);
+  --shadow-glow: 0 0 28px rgba(184, 196, 216, 0.22);
+  --grad-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  --grad-surface: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+  --grad-depth: radial-gradient(ellipse at 50% 30%, var(--bg-elevated) 0%, var(--bg-base) 70%);
+  --pattern-bamboo: repeating-linear-gradient(180deg,
+    transparent 0px, transparent 6px,
+    rgba(184, 196, 216, 0.12) 6px, rgba(184, 196, 216, 0.12) 7px,
+    transparent 7px, transparent 13px,
+    rgba(184, 196, 216, 0.06) 13px, rgba(184, 196, 216, 0.06) 14px);
+  --sceneobj-display: block;
 }
 
 /* ========================================
@@ -498,22 +568,39 @@ body {
   50% { opacity: 0.7; transform: scale(1.3); box-shadow: 0 0 6px var(--salon-particle-glow); }
 }
 
-/* 月亮层 -- 只在月如霜主题显示 */
+/* 月亮层 -- 只在月如霜主题显示。
+   .salon-moon 作为视差容器（由 inline style 控制 translateY 视差），
+   .salon-moon-rise 子元素承载升起动画与外观，互不覆盖 transform。 */
 .salon-moon {
   position: absolute;
   width: 80px;
   height: 80px;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+  display: var(--salon-moon-display, none);
+}
+.salon-moon-rise {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #F8F6F0 0%, #E0DDD4 40%, #C8C4B8 80%, #B0ACA0 100%);
+  background:
+    radial-gradient(circle at 70% 70%, rgba(180, 175, 160, 0.55) 0 8%, transparent 9%),
+    radial-gradient(circle at 35% 65%, rgba(175, 170, 155, 0.45) 0 5%, transparent 6%),
+    radial-gradient(circle at 55% 35%, rgba(185, 180, 165, 0.4) 0 6%, transparent 7%),
+    radial-gradient(circle at 45% 50%, rgba(200, 195, 180, 0.3) 0 4%, transparent 5%),
+    radial-gradient(circle at 30% 30%, #F8F6F0 0%, #E0DDD4 40%, #C8C4B8 80%, #B0ACA0 100%);
   box-shadow:
     0 0 40px rgba(248, 246, 240, 0.4),
     0 0 80px rgba(248, 246, 240, 0.2),
     0 0 120px rgba(248, 246, 240, 0.1);
-  z-index: 2;
-  pointer-events: none;
-  will-change: transform;
-  animation: moon-glow 4s ease-in-out infinite;
-  display: var(--salon-moon-display, none);
+  will-change: transform, opacity;
+  animation: moon-rise 2.6s cubic-bezier(0.22, 1, 0.36, 1) both, moon-glow 4s ease-in-out 2.6s infinite;
+}
+@keyframes moon-rise {
+  0%   { transform: translateY(200%); opacity: 0; }
+  18%  { opacity: 0.9; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 @keyframes moon-glow {
   0%, 100% { box-shadow: 0 0 40px rgba(248, 246, 240, 0.4), 0 0 80px rgba(248, 246, 240, 0.2), 0 0 120px rgba(248, 246, 240, 0.1); }
@@ -761,6 +848,8 @@ body {
 /* ── 小说工作区：卷轴纹理 + 书签侧栏 ──────────────────── */
 .novel-scroll-bg {
   background:
+    /* 纵深径向（中心亮、边缘暗，制造画卷中心感） */
+    var(--grad-depth),
     /* 卷轴边缘阴影（左右内阴影） */
     linear-gradient(90deg,
       color-mix(in srgb, var(--bg-hover) 60%, transparent) 0%, transparent 4%,
@@ -818,12 +907,12 @@ body {
   width: 100%;
   height: 100%;
   background: var(--bg-base);
-  /* 整页像一本书：轻微透视感 + 内嵌阴影 */
   position: relative;
   border-radius: 6px;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 50%, transparent),
-    inset 0 -1px 0 var(--border-subtle);
+    inset 0 -1px 0 var(--border-subtle),
+    var(--shadow-float-md);
 }
 /* 左侧书脊装订区（设定=页边笔记） */
 .layout-book .book-notes {
@@ -926,8 +1015,10 @@ body {
   height: 100%;
   position: relative;
   background: var(--bg-base);
+  position: relative;
   /* 剧院：顶部穹顶暗光 */
   overflow: hidden;
+  box-shadow: var(--shadow-float-md);
 }
 /* 顶部穹顶装饰（暗色渐变） */
 .layout-stage::before {
@@ -1014,6 +1105,8 @@ body {
   height: 100%;
   position: relative;
   background: var(--bg-base);
+  position: relative;
+  box-shadow: var(--shadow-float-md);
 }
 /* 左侧：毛笔笔搁（设定区），造型像一支竖立的毛笔 */
 .layout-scroll .scroll-quill {
@@ -1313,7 +1406,7 @@ body {
   transition: opacity 0.2s ease;
 }
 .sidebar-collapsible.collapsed {
-  width: 48px !important;
+  width: 56px !important;
   padding: 0 !important;
   background:
     linear-gradient(180deg,
@@ -2090,4 +2183,661 @@ body {
   background: linear-gradient(0deg,
     color-mix(in srgb, var(--bg-base) 50%, transparent) 0%,
     transparent 100%);
+}
+
+/* ============================================================
+   v0.3 双层无缝衔接开场动画
+   道具（卷轴杆/书页/幕布）展开的同时，页面元素自身做进场动画，
+   两者时序咬合，1.5s 内同步完成，结束时道具淡出、元素就位。
+   data-entering='true' 驱动页面元素进场；data-entering='false' 元素就位。
+   ============================================================ */
+
+/* ============================================================
+   v0.6 目标页内容过渡动画
+   在 EntryAnimation 道具 overlay 展开的同时，.entry-root 内的直接子元素
+   （通常是 GlobalTopBar + 页面主体 div/main）按 variant 差异化进场。
+   时序与道具咬合：0ms 内容从偏移态开始动画，~1s 就位，1.2s 道具淡出，1.5s 完成。
+
+   实现：
+   - 只在 data-entering='true' 时给直接子元素 > * 套用 animation
+   - 用 [data-variant="x"] 区分 5 种变体
+   - :nth-child(1) = 顶栏，:nth-child(n+2) = 侧栏/主体内容
+   - animation-fill-mode: backwards 让元素从偏移态直接开始（无跳变）
+   - animation-fill-mode: none（动画结束后回到元素自然态，无残留 transform）
+   - will-change 仅在动画期启用，done 态清除以释放合成层
+   - transform: translateZ(0) 占位保持 GPU 层稳定
+   ============================================================ */
+
+/* entry-root：页面容器，三态串行 + GPU 合成层加速 */
+.entry-root {
+  min-height: 100vh;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+/* 动画期：启用合成层提示 */
+.entry-root[data-entering='true'] {
+  opacity: 1;
+}
+.entry-root[data-entering='true'] > * {
+  will-change: transform, opacity;
+}
+/* 道具淡出完成后：页面直接显示，无淡入 */
+.entry-root[data-entering='fadein'] {
+  opacity: 1;
+}
+/* 完全就位：无动画，清除 will-change 释放合成层 */
+.entry-root[data-entering='done'] {
+  opacity: 1;
+}
+.entry-root[data-entering='done'] > * {
+  will-change: auto;
+  animation: none;
+}
+
+/* ============================================================
+   5 种变体的内容进场动画
+   所有动画只改 transform/opacity/clip-path，不改布局属性
+   easing: 统一的 easeOutQuart 类曲线 (0.16, 1, 0.3, 1)
+   duration: 0.8s（延迟 0.4-0.7s + 0.8s = ~1.2-1.5s 内全部就位）
+   ============================================================ */
+
+/* ── scroll · 卷轴：只保留卷轴杆展开道具动画，页面元素本身无入场动画（更自然） ── */
+
+/* ── book · 书封：顶栏绕 X 轴翻入 + 主体绕 X 轴反翻入（书页翻动） ── */
+@keyframes entry-anim-book-bar {
+  0%   { opacity: 0; transform: translateY(-20px) rotateX(-12deg) translateZ(0); transform-origin: top center; }
+  100% { opacity: 1; transform: translateY(0) rotateX(0) translateZ(0); transform-origin: top center; }
+}
+@keyframes entry-anim-book-main {
+  0%   { opacity: 0; transform: translateY(20px) rotateX(10deg) translateZ(0); transform-origin: top center; }
+  100% { opacity: 1; transform: translateY(0) rotateX(0) translateZ(0); transform-origin: top center; }
+}
+.entry-root[data-entering='true'][data-variant='book'] > *:nth-child(1) {
+  animation: entry-anim-book-bar 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.entry-root[data-entering='true'][data-variant='book'] > *:nth-child(n+2) {
+  animation: entry-anim-book-main 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* ── curtain · 幕布：顶栏从天而降 + 主体缩放聚光淡入（舞台感） ── */
+@keyframes entry-anim-curtain-bar {
+  0%   { opacity: 0; transform: translateY(-30px) scale(1.04) translateZ(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1) translateZ(0); }
+}
+@keyframes entry-anim-curtain-main {
+  0%   { opacity: 0; transform: scale(0.92) translateZ(0); }
+  100% { opacity: 1; transform: scale(1) translateZ(0); }
+}
+.entry-root[data-entering='true'][data-variant='curtain'] > *:nth-child(1) {
+  animation: entry-anim-curtain-bar 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.entry-root[data-entering='true'][data-variant='curtain'] > *:nth-child(n+2) {
+  animation: entry-anim-curtain-main 0.8s 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* ── brush · 毛笔：顶栏淡入下移 + 主体 clip-path 从右向左渐显（宣纸铺开） ── */
+@keyframes entry-anim-brush-bar {
+  0%   { opacity: 0; transform: translateY(-30px) translateZ(0); }
+  100% { opacity: 1; transform: translateY(0) translateZ(0); }
+}
+@keyframes entry-anim-brush-main {
+  0%   { opacity: 0.7; transform: translateZ(0); -webkit-clip-path: inset(0 100% 0 0); clip-path: inset(0 100% 0 0); }
+  100% { opacity: 1; transform: translateZ(0); -webkit-clip-path: inset(0 0 0 0); clip-path: inset(0 0 0 0); }
+}
+.entry-root[data-entering='true'][data-variant='brush'] > *:nth-child(1) {
+  animation: entry-anim-brush-bar 0.7s 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.entry-root[data-entering='true'][data-variant='brush'] > *:nth-child(n+2) {
+  animation: entry-anim-brush-main 1.0s 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* ── fade · 遮罩：整体柔和上滑淡入（通用、克制） ── */
+@keyframes entry-anim-fade-bar {
+  0%   { opacity: 0; transform: translateY(-20px) translateZ(0); }
+  100% { opacity: 1; transform: translateY(0) translateZ(0); }
+}
+@keyframes entry-anim-fade-main {
+  0%   { opacity: 0; transform: translateY(12px) translateZ(0); }
+  100% { opacity: 1; transform: translateY(0) translateZ(0); }
+}
+.entry-root[data-entering='true'][data-variant='fade'] > *:nth-child(1) {
+  animation: entry-anim-fade-bar 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.entry-root[data-entering='true'][data-variant='fade'] > *:nth-child(n+2) {
+  animation: entry-anim-fade-main 0.8s 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes entry-page-fade-in {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ============================================================
+   CSS 3D 道具 fallback（WebGL 不可用时由 EntrySceneCanvas 的 CSSFallback 使用）
+   v0.5 流畅性优化：
+   - 所有动画只改 transform/opacity（GPU 合成），不触布局重排
+   - 关键元素加 will-change 预提示浏览器合成层
+   - entry-curtain-stage 淡出从 0s 改为 0.3s，避免瞬间消失
+   ============================================================ */
+.entry-curtain-stage {
+  background: var(--bg-base);
+  overflow: hidden;
+  perspective: 1800px;
+  perspective-origin: center center;
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+  will-change: opacity, transform;
+  animation: entry-stage-out 0.3s ease forwards;
+  animation-delay: 1.2s;
+}
+@keyframes entry-stage-out {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* scroll · 卷轴 —— 用 scaleY 替代 height 避免逐帧布局重排 */
+.entry-scroll-paper {
+  position: absolute; left: 8%; right: 8%; top: 50%; height: 100vh;
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--bg-elevated) 60%, transparent), transparent 80%), var(--bg-surface);
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--bg-base) 50%, transparent);
+  z-index: 2; transform-origin: center top; transform-style: preserve-3d;
+  will-change: transform, opacity;
+  animation: entry-paper-unfurl 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes entry-paper-unfurl {
+  0%   { opacity: 0; transform: translateY(-100%) scaleY(0.01) rotateX(40deg); }
+  50%  { opacity: 1; transform: translateY(-100%) scaleY(0.4) rotateX(16deg); }
+  100% { opacity: 1; transform: translateY(-100%) scaleY(1) rotateX(0deg); }
+}
+/* 卷轴杆：will-change + GPU 加速 */
+.entry-scroll-rod {
+  position: absolute; left: 0; right: 0; height: 22px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, #000 25%) 0%, color-mix(in srgb, var(--accent) 85%, #000 8%) 35%, color-mix(in srgb, var(--bg-elevated) 80%, var(--accent) 20%) 50%, color-mix(in srgb, var(--accent) 85%, #000 8%) 65%, color-mix(in srgb, var(--accent) 40%, #000 25%) 100%);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+  border-radius: 11px; z-index: 4; transform-style: preserve-3d;
+  will-change: transform;
+}
+.entry-scroll-rod-top { top: 50%; margin-top: -11px; animation: entry-rod-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.entry-scroll-rod-bottom { bottom: 50%; margin-bottom: -11px; animation: entry-rod-down 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes entry-rod-up { 0% { transform: translateZ(20px); } 100% { transform: translateY(-50vh) translateZ(0); } }
+@keyframes entry-rod-down { 0% { transform: translateZ(20px); } 100% { transform: translateY(50vh) translateZ(0); } }
+/* book · 书页（左页亮色、右页深色，绕 Z 轴旋转翻开） */
+.entry-book-spine {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 14px; margin-left: -7px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, #000 30%) 0%, color-mix(in srgb, var(--accent) 60%, #000 15%) 50%, color-mix(in srgb, var(--accent) 30%, #000 30%) 100%);
+  box-shadow: -4px 0 12px color-mix(in srgb, #000 25%, transparent), 4px 0 12px color-mix(in srgb, #000 25%, transparent);
+  z-index: 5; transform: translateZ(24px); border-radius: 2px;
+}
+.entry-book-page {
+  position: absolute; top: 0; bottom: 0; width: 50%; z-index: 3;
+  box-shadow: inset 0 0 80px color-mix(in srgb, var(--bg-base) 40%, transparent);
+  will-change: transform, opacity;
+}
+/* 左页：亮色 */
+.entry-book-page-left {
+  left: 0;
+  background: var(--bg-elevated);
+  transform-origin: right center;
+  animation: entry-book-l 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+/* 右页：深色 */
+.entry-book-page-right {
+  right: 0;
+  background: color-mix(in srgb, var(--bg-surface) 70%, var(--accent) 15%);
+  transform-origin: left center;
+  animation: entry-book-r 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+/* 绕 Z 轴旋转：从中央合拢向两侧翻开 */
+@keyframes entry-book-l {
+  0%   { transform: rotateZ(0deg); opacity: 1; }
+  90%  { transform: rotateZ(-25deg) translateX(-30%); opacity: 1; }
+  100% { transform: rotateZ(-25deg) translateX(-30%); opacity: 0; }
+}
+@keyframes entry-book-r {
+  0%   { transform: rotateZ(0deg); opacity: 1; }
+  90%  { transform: rotateZ(25deg) translateX(30%); opacity: 1; }
+  100% { transform: rotateZ(25deg) translateX(30%); opacity: 0; }
+}
+/* curtain · 幕布 */
+.entry-curtain-rod {
+  position: absolute; top: 0; left: 0; right: 0; height: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 50%, #000 20%) 0%, color-mix(in srgb, var(--accent) 80%, #000 10%) 50%, color-mix(in srgb, var(--accent) 40%, #000 25%) 100%);
+  box-shadow: 0 4px 12px color-mix(in srgb, #000 35%, transparent); z-index: 6; transform: translateZ(30px); border-radius: 0 0 7px 7px;
+  will-change: transform;
+}
+.entry-stage-curtain { position: absolute; top: 14px; bottom: 0; width: 51%; z-index: 3; display: flex; transform-style: preserve-3d; will-change: transform; }
+.entry-stage-curtain-left { left: 0; transform-origin: left center; animation: entry-curtain-l 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.entry-stage-curtain-right { right: 0; transform-origin: right center; animation: entry-curtain-r 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.entry-curtain-fold {
+  flex: 1; height: 100%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, #000 30%) 0%, color-mix(in srgb, var(--accent) 70%, #000 12%) 50%, color-mix(in srgb, var(--accent) 35%, #000 30%) 100%);
+  box-shadow: inset 2px 0 6px color-mix(in srgb, #000 30%, transparent), inset -2px 0 6px color-mix(in srgb, #000 30%, transparent);
+  transform-style: preserve-3d;
+}
+.entry-stage-curtain .entry-curtain-fold:nth-child(1) { transform: rotateY(-10deg); }
+.entry-stage-curtain .entry-curtain-fold:nth-child(2) { transform: rotateY(-5deg); }
+.entry-stage-curtain .entry-curtain-fold:nth-child(3) { transform: rotateY(0deg); }
+.entry-stage-curtain .entry-curtain-fold:nth-child(4) { transform: rotateY(5deg); }
+.entry-stage-curtain .entry-curtain-fold:nth-child(5) { transform: rotateY(10deg); }
+@keyframes entry-curtain-l { 0% { transform: translateX(0) translateZ(20px); } 100% { transform: translateX(-101%) translateZ(0); } }
+@keyframes entry-curtain-r { 0% { transform: translateX(0) translateZ(20px); } 100% { transform: translateX(101%) translateZ(0); } }
+/* brush · 毛笔 —— 用 scaleY / translateY 替代 height/top */
+.entry-brush-ink {
+  position: absolute; top: 0; left: 50%; width: 2px; height: 70vh; transform: translateX(-50%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 90%, transparent) 0%, color-mix(in srgb, var(--accent) 60%, transparent) 100%);
+  z-index: 3; will-change: transform, opacity, filter;
+  animation: entry-ink-spread 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes entry-ink-spread { 0% { opacity: 0; transform: translateX(-50%) scaleY(0); filter: blur(4px); } 50% { opacity: 1; transform: translateX(-50%) scaleY(0.5); filter: blur(2px); } 100% { opacity: 0.4; transform: translateX(-50%) scaleY(1); filter: blur(0px); } }
+.entry-brush-stroke {
+  position: absolute; top: 0; left: 50%; width: 5px; height: 60px; transform: translateX(-50%) rotate(8deg) translateY(-60px);
+  transform-origin: top center; transform-style: preserve-3d;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 30%, #000 20%) 0%, color-mix(in srgb, var(--accent) 70%, #000 10%) 60%, var(--accent) 90%, color-mix(in srgb, var(--accent) 50%, #000 25%) 100%);
+  border-radius: 40% 40% 50% 50% / 20% 20% 60% 60%;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent), 2px 2px 6px color-mix(in srgb, #000 25%, transparent);
+  z-index: 4; will-change: transform, opacity;
+  animation: entry-brush-down 1.2s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+@keyframes entry-brush-down { 0% { opacity: 0; transform: translateX(-50%) rotate(12deg) translateZ(30px) translateY(-60px); } 50% { opacity: 1; transform: translateX(-50%) rotate(8deg) translateZ(15px) translateY(20vh); } 100% { opacity: 0; transform: translateX(-50%) rotate(4deg) translateZ(0) translateY(65vh); } }
+/* fade · 遮罩 */
+.entry-fade-veil { position: absolute; inset: 0; background: var(--grad-surface); z-index: 3; will-change: opacity; animation: entry-veil-out 1.2s ease forwards; }
+@keyframes entry-veil-out { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+
+/* ============================================================
+   v0.3 页面元素进场动画已移除：改用页面整体 opacity 淡入（串行时序）。
+   时序：道具展开 0.8s -> 道具淡出 0.2s -> 页面淡入 0.4s，串行不重叠。
+   ============================================================ */
+
+/* ── 无障碍：偏好减少动效时跳过所有进场动画 ── */
+@media (prefers-reduced-motion: reduce) {
+  .entry-scene-canvas, .entry-curtain-stage { display: none !important; }
+  .entry-root { opacity: 1 !important; animation: none !important; }
+}
+/* ============================================================
+   v0.4 现代扁平顶栏（去竹简纹/斜体/墨笔下划线）
+   实色底 + 分段控件式 tab（激活态渐变填充）+ 响应式
+   ============================================================ */
+.topbar-flat {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+/* 分段控件容器：移动端横滚 */
+.topbar-seg {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.topbar-seg::-webkit-scrollbar { display: none; }
+/* 激活态：渐变填充 */
+.topbar-seg-active {
+  background: var(--grad-accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+/* 功能按钮 */
+.topbar-btn {
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.topbar-btn:active {
+  transform: scale(0.97);
+}
+
+/* ============================================================
+   v0.2 立体卡片 · 告别纯色块
+   ============================================================ */
+.card-3d {
+  background: var(--grad-surface);
+  box-shadow: var(--shadow-float-sm);
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s ease;
+}
+.card-3d:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float-md);
+}
+/* 项目卡首字大字：渐变填充 + 发光 */
+.glyph-3d {
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--accent) 30%, transparent));
+}
+
+/* ============================================================
+   v0.7 分类切换·列表区入场动画
+   HomePage 的 .page-list 用 key={active} 随分类切换重新 mount，
+   重新 mount 时 CSS animation 自动重播，实现"旧列表淡出 → 新列表逐卡进场"。
+   全部 transform/opacity（GPU 合成），不触布局重排。
+   ============================================================ */
+/* 列表区整体入场：从透明 + 微上移 → 原位 */
+.page-list {
+  animation: entry-list-root 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes entry-list-root {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 卡片 stagger：用 nth-child 逐张错峰进场，0.45s 内铺满 */
+.page-list > * {
+  animation: entry-list-card 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+}
+/* fallback：没设 --i 时按 :nth-child 自动算 */
+.page-list > *:nth-child(1) { animation-delay: 80ms; }
+.page-list > *:nth-child(2) { animation-delay: 140ms; }
+.page-list > *:nth-child(3) { animation-delay: 200ms; }
+.page-list > *:nth-child(4) { animation-delay: 260ms; }
+.page-list > *:nth-child(5) { animation-delay: 320ms; }
+.page-list > *:nth-child(6) { animation-delay: 380ms; }
+.page-list > *:nth-child(7) { animation-delay: 440ms; }
+.page-list > *:nth-child(8) { animation-delay: 500ms; }
+.page-list > *:nth-child(9) { animation-delay: 560ms; }
+.page-list > *:nth-child(10) { animation-delay: 620ms; }
+.page-list > *:nth-child(n+11) { animation-delay: 700ms; }
+@keyframes entry-list-card {
+  0%   { opacity: 0; transform: translateY(14px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 空列表的"新建"提示块：居中淡入，不随 stagger 跑 */
+.page-list > div[role="region"] {
+  animation: entry-list-empty 0.4s ease both;
+}
+@keyframes entry-list-empty {
+  0%   { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* 自定义类别下的"bookshelf"卡片同样参与 stagger（已覆盖于 .page-list > *） */
+
+/* ============================================================
+   v0.2 统一 focus-visible 聚焦环（无障碍 + 现代感）
+   排除编辑区：编辑器/textarea/contenteditable 聚焦时不加描边，
+   避免写作时一圈边框干扰。按钮/链接/输入框仍保留聚焦环。
+   ============================================================ */
+:focus-visible {
+
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* 编辑区聚焦时去掉描边，不打扰写作 */
+textarea:focus-visible,
+input:focus-visible,
+.ProseMirror:focus-visible,
+[contenteditable="true"]:focus-visible,
+[contenteditable=""]:focus-visible {
+  outline: none;
+}
+
+
+
+
+/* ============================================================
+   v0.4 主题意向体（全屏背景点缀）
+   每个主题一组"单元"，通过 React 生成多份错散排布铺满页面，
+   整体 z-index:0 + opacity:0.6 + pointer-events:none 作为背景。
+   ============================================================ */
+.sceneobject-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.sceneobj-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+[data-theme='bamboo'] .sceneobject-bg > .sceneobj-grid:nth-child(1) { display: block; }
+[data-theme='ink']    .sceneobject-bg > .sceneobj-grid:nth-child(2) { display: block; }
+[data-theme='ancient'] .sceneobject-bg > .sceneobj-grid:nth-child(3) { display: block; }
+[data-theme='autumn']  .sceneobject-bg > .sceneobj-grid:nth-child(4) { display: block; }
+[data-theme='night']   .sceneobject-bg > .sceneobj-grid:nth-child(5) { display: block; }
+[data-theme='night'] .salon-parallax .sceneobject-bg > .sceneobj-grid:nth-child(5) { display: none; }
+
+/* ── 翠竹 · 多片竹叶四散飘飞（无竹竿） ───────────────────── */
+.sceneobj-leaf {
+  display: block;
+  width: 56px;
+  height: 16px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 85%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 50%, transparent) 60%,
+    transparent 100%
+  );
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 25%, transparent);
+  transform-origin: left center;
+}
+.sceneobj-leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
+  border-radius: inherit;
+  opacity: 0.5;
+}
+.leaf-tile {
+  position: absolute;
+  width: 56px;
+  height: 16px;
+  animation: leaf-drift 14s linear infinite;
+}
+@keyframes leaf-drift {
+  0%   { transform: translateY(0) translateX(0);     opacity: 0.45; }
+  25%  { opacity: 0.75; }
+  50%  { transform: translateY(-22px) translateX(10px); opacity: 0.6; }
+  75%  { opacity: 0.75; }
+  100% { transform: translateY(-44px) translateX(20px); opacity: 0.45; }
+}
+
+/* ── 墨池烟 · 多团墨晕 + 散落小墨溅 ───────────────────── */
+.sceneobj-ink-splash {
+  position: absolute;
+  width: 130px;
+  height: 80px;
+  margin-left: -65px;
+  margin-top: -40px;
+  background: radial-gradient(ellipse 60% 60% at 40% 45%,
+    color-mix(in srgb, var(--accent) 70%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 35%, transparent) 40%,
+    transparent 75%
+  );
+  filter: blur(8px);
+  opacity: 0.6;
+}
+.sceneobj-ink-dot.scatter-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%,
+    color-mix(in srgb, var(--accent) 95%, #2a2520) 0%,
+    color-mix(in srgb, var(--accent) 50%, transparent) 70%,
+    transparent 100%);
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 2px 6px color-mix(in srgb, var(--accent) 25%, transparent);
+  opacity: 0.8;
+}
+.scatter-dot::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+  opacity: 0.7;
+  margin-left: 9px;
+  margin-top: 7px;
+}
+
+/* ── 黄卷灯 · 单盏青灯（右上角锚定） ────────────────── */
+.sceneobj-ancient-anchored {
+  position: absolute;
+  top: 70px;
+  right: 60px;
+  width: 130px;
+  height: 160px;
+}
+.sceneobj-candle-glow {
+  position: absolute;
+  top: 5px;
+  left: 20px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%,
+    rgba(255, 210, 120, 0.55) 0%,
+    rgba(240, 170, 70, 0.25) 35%,
+    rgba(200, 130, 50, 0.08) 60%,
+    transparent 75%);
+  animation: candle-glow-pulse 2.6s ease-in-out infinite;
+}
+@keyframes candle-glow-pulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.06); }
+}
+.sceneobj-candle-flame {
+  position: absolute;
+  top: 42px;
+  left: 56px;
+  width: 18px;
+  height: 28px;
+  background: linear-gradient(to top, #ffd06a 0%, #ffb040 40%, #ff7040 100%);
+  border-radius: 50% 50% 35% 35% / 60% 60% 40% 40%;
+  box-shadow:
+    0 0 14px rgba(255, 170, 60, 0.7),
+    0 0 28px rgba(255, 120, 40, 0.4);
+  transform-origin: center 90%;
+  animation: candle-flame 0.8s ease-in-out infinite alternate;
+}
+@keyframes candle-flame {
+  0%   { transform: scaleX(0.92) scaleY(0.96) skewX(-2deg); }
+  100% { transform: scaleX(1.08) scaleY(1.04) skewX(2deg); }
+}
+.sceneobj-candle-wick {
+  position: absolute;
+  top: 68px;
+  left: 62px;
+  width: 6px;
+  height: 14px;
+  background: linear-gradient(to bottom, #1a1208, #2a1a0a);
+  border-radius: 1px;
+}
+.sceneobj-candle-base {
+  position: absolute;
+  top: 100px;
+  left: 30px;
+  width: 70px;
+  height: 18px;
+  background: linear-gradient(to bottom,
+    rgba(120, 90, 50, 0.6),
+    rgba(70, 50, 25, 0.4)
+  );
+  border: 1px solid rgba(150, 110, 60, 0.4);
+  border-top: 2px solid rgba(180, 140, 80, 0.5);
+  border-radius: 4px 4px 6px 6px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+.sceneobj-candle-base::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(200, 160, 80, 0.5), transparent);
+}
+
+/* ── 霜叶晚 · 多片小枫叶飘落 ─────────────────────────── */
+.sceneobj-maple-mini {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  margin-top: -10px;
+  background: linear-gradient(
+    135deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 80%, #4a2010) 100%
+  );
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 0 14px color-mix(in srgb, var(--accent) 20%, transparent);
+  clip-path: polygon(
+    50% 0%, 61% 18%, 88% 12%, 78% 32%, 98% 40%,
+    76% 46%, 84% 66%, 60% 58%, 56% 84%, 44% 84%,
+    40% 58%, 16% 66%, 24% 46%, 2% 40%, 22% 32%,
+    12% 12%, 39% 18%
+  );
+  transform-origin: center;
+  animation: maple-fall 16s linear infinite;
+}
+@keyframes maple-fall {
+  0%   { transform: rotate(var(--r, 0deg)) translateY(0) translateX(0);     opacity: 0.4; }
+  25%  { transform: rotate(calc(var(--r, 0deg) + 45deg))  translateY(-20px) translateX(14px); opacity: 0.8; }
+  50%  { transform: rotate(calc(var(--r, 0deg) + 90deg))  translateY(-10px) translateX(28px); opacity: 0.7; }
+  75%  { transform: rotate(calc(var(--r, 0deg) + 135deg)) translateY(-30px) translateX(42px); opacity: 0.8; }
+  100% { transform: rotate(calc(var(--r, 0deg) + 180deg)) translateY(-50px) translateX(56px); opacity: 0.4; }
+}
+
+/* ── 月如霜 · 月亮（右上角锚定，呼应 .salon-moon） ─── */
+.sceneobj-night-anchored {
+  position: absolute;
+  top: 70px;
+  right: 60px;
+  width: 130px;
+  height: 130px;
+}
+.sceneobj-night-halo {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(248, 246, 240, 0.35) 0%,
+    rgba(248, 246, 240, 0.15) 40%,
+    transparent 70%);
+  animation: night-halo-pulse 4s ease-in-out infinite;
+}
+@keyframes night-halo-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.08); }
+}
+.sceneobj-night-disk {
+  position: absolute;
+  top: 14px;
+  left: 34px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 70% 70%, rgba(180, 175, 160, 0.5) 0 7%, transparent 8%),
+    radial-gradient(circle at 35% 60%, rgba(175, 170, 155, 0.4) 0 4%, transparent 5%),
+    radial-gradient(circle at 55% 30%, rgba(185, 180, 165, 0.35) 0 5%, transparent 6%),
+    radial-gradient(circle at 30% 30%, #F8F6F0 0%, #E0DDD4 40%, #C8C4B8 80%, #B0ACA0 100%);
+  box-shadow:
+    0 0 24px rgba(248, 246, 240, 0.5),
+    0 0 48px rgba(248, 246, 240, 0.25);
+}
+
+/* 无障碍：减少动效时意向体静止 */
+@media (prefers-reduced-motion: reduce) {
+  .sceneobject-bg > * > * { animation: none !important; }
+  .salon-moon-rise { animation: none !important; transform: translateY(0) !important; }
 }

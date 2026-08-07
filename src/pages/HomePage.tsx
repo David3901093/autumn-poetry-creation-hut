@@ -8,6 +8,8 @@ import { useCustomCategoryStore } from '../stores/custom-category'
 import { useCategoryStore, CATEGORY_OPTIONS } from '../stores/category'
 import WelcomeGuide from '../components/guide/WelcomeGuide'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
+import EntryAnimation from '../components/effects/EntryAnimation'
+import SceneObject from '../components/effects/SceneObject'
 import {
   isFSASupported, pickFolder, ensureFolderPermission, readStoryforgeBackups,
 } from '../lib/storage/folder-backup'
@@ -126,6 +128,7 @@ export default function HomePage() {
     } as CreateProjectInput)
     setShowCreate(false)
     setForm({ ...EMPTY_FORM })
+    window.__entryPlay = true
     navigate(`/workspace/${id}`)
   }
 
@@ -161,7 +164,10 @@ export default function HomePage() {
   const totalWords = projects.reduce((sum, p) => sum + (p.currentWordCount ?? 0), 0)
 
   return (
-    <div className="min-h-screen bg-bg-base" onClick={() => setDeleteConfirm(null)}>
+    <EntryAnimation variant="fade">
+    <div className="min-h-screen bg-grad-depth relative" onClick={() => setDeleteConfirm(null)}>
+      {/* 主题意向体（右上角，仿 .salon-moon 模式） */}
+      <SceneObject />
       {/* 新手引导 */}
       <WelcomeGuide onGoSettings={() => navigate('/settings')} />
 
@@ -170,7 +176,7 @@ export default function HomePage() {
 
       {/* ── 主体 ──────────────────────────────────────── */}
       <main className="max-w-3xl mx-auto px-8 py-12">
-        {/* Hero */}
+        {/* Hero —— 文字随分类自然变化，不做整块切换动画 */}
         <div className="mb-8">
           <div className="sec-eye mb-2">
             {new Date().getFullYear()}年 · 我的{activeMeta.label}作品
@@ -229,6 +235,9 @@ export default function HomePage() {
           )}
         </div>
 
+        {/* ── 列表区（key 随 active 变化，切换分类时重新 mount + 播放入场） ── */}
+        <div className="page-list" key={active}>
+
         {/* ── 非小说大类：散文/剧本/诗歌列表（自定义阶段 5） ── */}
         {(active === 'essay' || active === 'script' || active === 'poetry') && (
           <div>
@@ -245,13 +254,12 @@ export default function HomePage() {
               essayList.map((w) => (
                 <div
                   key={w.id}
-                  onClick={() => navigate(`/essay/${w.id}`)}
-                  className="flex items-center gap-5 py-5 border-b border-border cursor-pointer group transition-all hover:px-2 hover:rounded-lg hover:border-transparent hover:bg-bg-hover"
-                  style={{ marginLeft: -8, marginRight: -8, paddingLeft: 8, paddingRight: 8 }}
+                  onClick={() => { window.__entryPlay = true; navigate(`/essay/${w.id}`) }}
+                  className="card-3d flex items-center gap-5 p-4 mb-3 cursor-pointer group"
                 >
                   <div
-                    className="flex-shrink-0 text-text-muted group-hover:text-accent transition-colors"
-                    style={{ fontFamily: 'var(--font-serif)', fontSize: 34, fontWeight: 400, width: 44, textAlign: 'center', lineHeight: 1 }}
+                    className="glyph-3d flex-shrink-0"
+                    style={{ fontFamily: 'var(--font-serif)', fontSize: 38, fontWeight: 400, width: 48, textAlign: 'center', lineHeight: 1 }}
                   >
                     {(w.title || '?').charAt(0)}
                   </div>
@@ -329,7 +337,7 @@ export default function HomePage() {
                   essayList.filter((w) => w.category === 'custom').map((w) => (
                     <div
                       key={w.id}
-                      onClick={() => navigate(`/essay/${w.id}`)}
+                      onClick={() => { window.__entryPlay = true; navigate(`/essay/${w.id}`) }}
                       className="bookshelf-card flex items-center gap-5 py-5 border-b border-border cursor-pointer group transition-all hover:rounded-lg hover:border-transparent hover:bg-bg-hover"
                       style={{ marginLeft: -8, marginRight: -8, paddingLeft: 16, paddingRight: 8 }}
                     >
@@ -375,14 +383,13 @@ export default function HomePage() {
                 return (
                   <div
                     key={project.id}
-                    onClick={() => navigate(`/workspace/${project.id}`)}
-                    className="flex items-center gap-5 py-5 border-b border-border cursor-pointer group transition-all hover:px-2 hover:rounded-lg hover:border-transparent hover:bg-bg-hover"
-                    style={{ marginLeft: -8, marginRight: -8, paddingLeft: 8, paddingRight: 8 }}
+                    onClick={() => { window.__entryPlay = true; navigate(`/workspace/${project.id}`) }}
+                    className="card-3d flex items-center gap-5 p-4 mb-3 cursor-pointer group"
                   >
-                    {/* 首字大字 */}
+                    {/* 首字大字 · 渐变填充 + 发光 */}
                     <div
-                      className="flex-shrink-0 text-text-muted group-hover:text-accent transition-colors"
-                      style={{ fontFamily: 'var(--font-serif)', fontSize: 34, fontWeight: 400, width: 44, textAlign: 'center', lineHeight: 1 }}
+                      className="glyph-3d flex-shrink-0"
+                      style={{ fontFamily: 'var(--font-serif)', fontSize: 38, fontWeight: 400, width: 48, textAlign: 'center', lineHeight: 1 }}
                     >
                       {glyph}
                     </div>
@@ -453,6 +460,7 @@ export default function HomePage() {
           )}
         </div>
         )}
+        </div>
       </main>
 
       {/* ── 新建自定义类别对话框 ──── */}
@@ -548,6 +556,7 @@ export default function HomePage() {
                   }
                   setShowEssayCreate(false)
                   setSelectedCatId(null)
+                  window.__entryPlay = true
                   navigate(`/essay/${id}`)
                 }
               }}
@@ -586,6 +595,7 @@ export default function HomePage() {
                   }
                   setShowEssayCreate(false)
                   setSelectedCatId(null)
+                  window.__entryPlay = true
                   navigate(`/essay/${id}`)
                 }}
                 className="px-4 py-1.5 text-sm bg-accent text-white rounded-lg hover:bg-accent-hover disabled:opacity-40 font-medium"
@@ -759,5 +769,6 @@ export default function HomePage() {
         </div>
       )}
     </div>
+    </EntryAnimation>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
+import EntryAnimation from '../components/effects/EntryAnimation'
 
 /**
  * 古文译注页面。
@@ -14,6 +15,7 @@ export default function GuwenPage() {
   const [input, setInput] = useState('')
 
   return (
+    <EntryAnimation variant="fade">
     <div className="h-screen bg-bg-base flex flex-col overflow-hidden">
       <GlobalTopBar />
 
@@ -58,5 +60,6 @@ export default function GuwenPage() {
         </div>
       </div>
     </div>
+    </EntryAnimation>
   )
 }
