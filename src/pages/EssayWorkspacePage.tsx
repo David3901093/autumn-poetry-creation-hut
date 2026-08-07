@@ -2,6 +2,8 @@ import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { SlidersHorizontal, Pencil, Check, X } from 'lucide-react'
 import GlobalTopBar from '../components/layout/GlobalTopBar'
+import EntryAnimation from '../components/effects/EntryAnimation'
+import type { EntryVariant } from '../components/effects/EntryAnimation'
 import EssaySidebar from '../components/essay/EssaySidebar'
 import CommandPanel from '../components/essay/CommandPanel'
 import BodyPanel from '../components/essay/BodyPanel'
@@ -111,7 +113,15 @@ export default function EssayWorkspacePage() {
     navigate('/')
   }
 
-  return (
+  // 进场动画变体：按文体映射（散文=书封翻开、剧本=幕布拉开、诗歌=毛笔落下）。
+  // 自定义分类不做过场动画，直接进。
+  const entryVariant: EntryVariant | null = current.category === 'essay' ? 'book'
+    : current.category === 'script' ? 'curtain'
+    : current.category === 'poetry' ? 'brush'
+    : null
+
+  // 页面主体（自定义分类直接渲染，不包 EntryAnimation）
+  const pageBody = (
     <div className="h-screen bg-bg-base flex flex-col overflow-hidden">
       <GlobalTopBar />
 
@@ -321,6 +331,11 @@ export default function EssayWorkspacePage() {
       )}
     </div>
   )
+
+  // 自定义分类直接进（无过场动画），其余文体套进场动画
+  return entryVariant
+    ? <EntryAnimation variant={entryVariant}>{pageBody}</EntryAnimation>
+    : pageBody
 }
 
 /** 可折叠侧边栏：展开时显示完整内容，折叠时缩成 48px 入口条 */
