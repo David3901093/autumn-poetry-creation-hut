@@ -14,7 +14,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { ensureSchema, REQUIRED_TABLES } from '../../src/lib/db/ensure-schema'
 
-const DB_NAME = 'storyforge'
+const DB_NAME = 'autumn-poetry'   // 与 src/lib/db/ensure-schema.ts 的 dbName(第79行)保持一致,否则 ensureSchema 探测不到测试创建的旧库
 
 describe('R-17: ensureSchema 生产环境不自动删库', () => {
   beforeEach(async () => {
@@ -32,7 +32,7 @@ describe('R-17: ensureSchema 生产环境不自动删库', () => {
     const schemaTables = db.tables.map(table => table.name).sort()
     const requiredTables = [...REQUIRED_TABLES].sort()
 
-    expect(requiredTables).toHaveLength(40)   // v29 删 itemSystems/factions:45→43;FB-5 加 userStyleProfiles:43→44;v32 删 5 张 master 表:44→39;R-23 加 llmModelCache:39→40(用户级缓存,不是 project 表)
+    expect(requiredTables).toHaveLength(48)   // v29 删 itemSystems/factions:45→43;FB-5 加 userStyleProfiles:43→44;v32 删 5 张 master 表:44→39;R-23 加 llmModelCache:39→40;v35 散文模块(+6):40→46;v36 灵感沙龙(+2):46→48
     expect(requiredTables).toEqual(schemaTables)
   })
 

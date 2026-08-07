@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const CONFIG_KEY = 'storyforge-ai-config'
-const SESSION_KEY = 'storyforge-ai-api-key-session'
-const REMEMBER_KEY = 'storyforge-ai-api-key-remember'
+const CONFIG_KEY = 'autumn-ai-config'
+const SESSION_KEY = 'autumn-ai-api-key-session'
+const REMEMBER_KEY = 'autumn-ai-api-key-remember'
+const PRESETS_KEY = 'autumn-ai-presets'
 
 async function freshStore() {
   vi.resetModules()
@@ -59,7 +60,7 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     useAIConfigStore.getState().setConfig({ apiKey: 'sk-session' })
     useAIConfigStore.getState().saveAsPreset('会话预设')
 
-    const presets = JSON.parse(localStorage.getItem('storyforge-ai-presets') || '[]')
+    const presets = JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]')
     expect(presets[0].config.apiKey).toBe('')
   })
 })
