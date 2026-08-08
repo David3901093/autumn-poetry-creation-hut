@@ -1,6 +1,7 @@
 import { streamChat, type AICallMeta } from '../ai/client'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useAppSettingsStore, DEFAULT_DIALECTIC_PRINCIPLES } from '../../stores/app-settings'
+import { db } from '../db/schema'
 import type { EssayConfig, EssayMessage } from '../types/essay'
 import {
   PROJECT_CONSTITUTION,
@@ -38,13 +39,14 @@ export function getStyleById(styles: StyleDef[], id: string): StyleDef | undefin
 }
 
 /**
- * 装配 system prompt（宪法 + 形态 + 项目设定）。
+ * 装配 system prompt（宪法 + 形态 + 项目设定 + 作者文风画像）。
  * 根据用户在 app-settings 里的开关决定是否注入宪法、勾选哪些子原则。
+ * 同时读取第一份已启用的用户文风画像并注入,让散文/剧本/诗歌生成也贴合作者个人笔触。
  */
-export function assembleSystem(opts: {
+export async function assembleSystem(opts: {
   style?: StyleDef
   config: EssayConfig | null
-}): string {
+}): Promise<string> {
   const appSettings = useAppSettingsStore.getState()
   const dialecticOn = appSettings.dialecticEnabled
   const chosenPrinciples = appSettings.dialecticPrinciples.length
@@ -63,6 +65,19 @@ export function assembleSystem(opts: {
     constitution = '思辨引导已关闭。按用户指令直接写作，不主动加入思辨。'
   }
 
+  // FB-5:读取第一份已启用的文风画像,注入 system prompt
+  let styleProfileBlock = ''
+  try {
+    const profile = await db.userStyleProfiles.orderBy('createdAt').last().then(last =>
+      last && last.enabled && last.profile.trim() ? last : undefined,
+    )
+    if (profile) {
+      styleProfileBlock = `【作者文风画像】\n这是该作者本人一贯的写作风格,在保持用户指定形态的前提下,尽可能贴近这些习惯:\n${profile.profile.trim()}`
+    }
+  } catch (_e) {
+    // 读取文风画像失败不影响主流程
+  }
+
   return buildSystemPrompt({
     constitution,
     styleBase: opts.style?.sentenceBase,
@@ -71,7 +86,7 @@ export function assembleSystem(opts: {
     coreQuestion: opts.config?.coreQuestion,
     stance: opts.config?.stance,
     projectDirective: opts.config?.projectDirective,
-  })
+  }) + (styleProfileBlock ? `\n\n${styleProfileBlock}` : '')
 }
 
 /**
@@ -225,7 +240,7 @@ export async function* generateEssayStream(opts: {
   const aiConfig = useAIConfigStore.getState().config
   if (!aiConfig.apiKey) throw new Error('未配置 AI API Key，请先到设置页配置。')
 
-  const system = assembleSystem({ style: opts.style, config: opts.config })
+  const system = await assembleSystem({ style: opts.style, config: opts.config })
   const messages = assembleMessages({
     system,
     history: opts.history,

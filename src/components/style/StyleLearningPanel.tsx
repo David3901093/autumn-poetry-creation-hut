@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { Sparkles, Brain, Loader2, Check, AlertCircle, Power } from 'lucide-react'
+import { Sparkles, Brain, Loader2, Check, AlertCircle, Power, Info } from 'lucide-react'
 import { useChapterStore } from '../../stores/chapter'
 import { useUserStyleStore } from '../../stores/user-style'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -14,8 +14,12 @@ interface Props {
 /** 可作为文风语料的章节状态:用户亲手打磨过的 */
 const CORPUS_STATUSES: ChapterStatus[] = ['revised', 'polished', 'final']
 const STATUS_LABEL: Record<string, string> = { revised: '已修改', polished: '已润色', final: '定稿' }
-/** 每章取样上限(控 token);整体也按选中章数自然封顶 */
-const PER_CHAPTER_CHARS = 2500
+/** 每章取样上限(控 token) */
+const PER_CHAPTER_CHARS = 3000
+/** 总取样硬上限(约 5000–8000 汉字,避免超长 prompt 浪费 token 且模型遗忘早期样本) */
+const MAX_TOTAL_CHARS = 8000
+/** 候选章节过多时,最多取近 12 章作为默认选中(兼顾近期权重与 token 预算) */
+const DEFAULT_MAX_SELECTED = 12
 
 export default function StyleLearningPanel({ project }: Props) {
   const { chapters, loadAll } = useChapterStore()
@@ -26,12 +30,16 @@ export default function StyleLearningPanel({ project }: Props) {
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
+  const [userHint, setUserHint] = useState('')
+  const [elapsed, setElapsed] = useState(0)
   const taRef = useRef<HTMLTextAreaElement>(null)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => { loadAll(project.id!); loadProfile(project.id!) }, [project.id, loadAll, loadProfile])
   useEffect(() => { setDraft(profile?.profile || '') }, [profile?.profile])
 
   // 候选语料章节(已修改/已润色/定稿 + 有正文)
+  // 按 order 升序排列,最近的章节排在最后(权重最高)
   const candidates = useMemo(
     () => chapters
       .filter(c => CORPUS_STATUSES.includes(c.status) && (c.content?.trim().length ?? 0) > 0)
@@ -39,9 +47,16 @@ export default function StyleLearningPanel({ project }: Props) {
     [chapters],
   )
 
-  // 默认全选候选章节
+  // 默认选中:候选超过 12 章时只选最近的 12 章(近期写作最能代表当前文风)
   useEffect(() => {
-    setSelectedIds(new Set(candidates.map(c => c.id!)))
+    if (candidates.length === 0) {
+      setSelectedIds(new Set())
+      return
+    }
+    const ids = candidates.length <= DEFAULT_MAX_SELECTED
+      ? candidates.map(c => c.id!)
+      : candidates.slice(-DEFAULT_MAX_SELECTED).map(c => c.id!)
+    setSelectedIds(new Set(ids))
   }, [candidates])
 
   const selected = candidates.filter(c => selectedIds.has(c.id!))
@@ -55,12 +70,31 @@ export default function StyleLearningPanel({ project }: Props) {
     })
   }
 
-  const buildSamples = (chs: Chapter[]): string =>
-    chs.map((c, i) => {
-      const body = c.content.trim().slice(0, PER_CHAPTER_CHARS)
-      const more = c.content.trim().length > PER_CHAPTER_CHARS ? '\n（……本章节选,后略）' : ''
-      return `【样本 ${i + 1}·${c.title}】\n${body}${more}`
-    }).join('\n\n────────\n\n')
+  // 全选 / 全不选
+  const selectAll = () => setSelectedIds(new Set(candidates.map(c => c.id!)))
+  const selectRecent = () => {
+    if (candidates.length === 0) return
+    setSelectedIds(new Set(candidates.slice(-DEFAULT_MAX_SELECTED).map(c => c.id!)))
+  }
+
+  const buildSamples = (chs: Chapter[]): { samples: string; actualChars: number } => {
+    let used = 0
+    const parts: string[] = []
+    for (let i = 0; i < chs.length; i++) {
+      const c = chs[i]
+      const body = c.content.trim()
+      const remaining = MAX_TOTAL_CHARS - used
+      if (remaining <= 0) break
+      const take = Math.min(body.length, PER_CHAPTER_CHARS, remaining)
+      if (take <= 0) break
+      const slice = body.slice(0, take)
+      const more = body.length > take ? '\n（……本章节选,后略）' : ''
+      parts.push(`【样本 ${i + 1}·${c.title}】\n${slice}${more}`)
+      used += take
+      if (used >= MAX_TOTAL_CHARS) break
+    }
+    return { samples: parts.join('\n\n────────\n\n'), actualChars: used }
+  }
 
   const handleLearn = async () => {
     if (selected.length === 0) return
@@ -70,9 +104,14 @@ export default function StyleLearningPanel({ project }: Props) {
     }
     setRunning(true)
     setError(null)
+    setElapsed(0)
+    const start = Date.now()
+    timerRef.current = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - start) / 1000))
+    }, 1000)
     try {
-      const samples = buildSamples(selected)
-      const messages = buildStyleLearnPrompt(samples, selected.length, sampleWords)
+      const { samples, actualChars } = buildSamples(selected)
+      const messages = buildStyleLearnPrompt(samples, selected.length, actualChars, userHint || undefined)
       const out = await chat(messages, aiConfig, { category: 'style.learn', projectId: project.id! })
       const text = out.trim()
       if (!text) { setError('AI 未返回内容,请重试。'); return }
@@ -80,15 +119,19 @@ export default function StyleLearningPanel({ project }: Props) {
         profile: text,
         sourceChapterIds: selected.map(c => c.id!),
         sampleCount: selected.length,
-        sampleWords,
+        sampleWords: actualChars,
       })
+      setElapsed(Math.floor((Date.now() - start) / 1000))
     } catch (e) {
       console.error('[StyleLearning] 学习失败:', e)
       setError(e instanceof Error ? e.message : '学习失败,请重试。')
     } finally {
       setRunning(false)
+      if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null }
     }
   }
+
+  const elapsedStr = elapsed > 0 ? `（已用时 ${elapsed} 秒）` : ''
 
   return (
     <div className="h-full overflow-y-auto">
@@ -108,7 +151,7 @@ export default function StyleLearningPanel({ project }: Props) {
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-text-primary">学习语料</span>
             <span className="text-xs text-text-muted">
-              已选 {selected.length} 章 · 约 {sampleWords.toLocaleString()} 字
+              已选 {selected.length} 章 · 约 {sampleWords.toLocaleString()} 字（实际取样上限 {MAX_TOTAL_CHARS.toLocaleString()} 字）
             </span>
           </div>
 
@@ -121,24 +164,51 @@ export default function StyleLearningPanel({ project }: Props) {
               </span>
             </div>
           ) : (
-            <div className="space-y-1 max-h-56 overflow-y-auto">
-              {candidates.map(c => (
-                <label key={c.id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-bg-base cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.has(c.id!)}
-                    onChange={() => toggle(c.id!)}
-                    className="accent-accent"
-                  />
-                  <span className="text-sm text-text-primary flex-1 truncate">{c.title}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent shrink-0">
-                    {STATUS_LABEL[c.status] || c.status}
-                  </span>
-                  <span className="text-[10px] text-text-muted shrink-0">{(c.wordCount || c.content.length).toLocaleString()} 字</span>
-                </label>
-              ))}
-            </div>
+            <>
+              <div className="space-y-1 max-h-56 overflow-y-auto">
+                {candidates.map(c => (
+                  <label key={c.id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-bg-base cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(c.id!)}
+                      onChange={() => toggle(c.id!)}
+                      className="accent-accent"
+                    />
+                    <span className="text-sm text-text-primary flex-1 truncate">{c.title}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent shrink-0">
+                      {STATUS_LABEL[c.status] || c.status}
+                    </span>
+                    <span className="text-[10px] text-text-muted shrink-0">{(c.wordCount || c.content.length).toLocaleString()} 字</span>
+                  </label>
+                ))}
+              </div>
+
+              {candidates.length > DEFAULT_MAX_SELECTED && (
+                <div className="flex items-center gap-2 text-[11px] text-text-muted">
+                  <button onClick={selectAll} className="underline hover:text-accent">全选({candidates.length})</button>
+                  <span>·</span>
+                  <button onClick={selectRecent} className="underline hover:text-accent">仅最近 {DEFAULT_MAX_SELECTED} 章</button>
+                  <Info className="w-3 h-3 ml-1" />
+                  <span>近期写作更能代表当前文风,总取样不超过 {MAX_TOTAL_CHARS.toLocaleString()} 字</span>
+                </div>
+              )}
+            </>
           )}
+
+          {/* 用户补充说明 */}
+          <div className="space-y-1.5">
+            <label className="text-xs text-text-secondary flex items-center gap-1">
+              <span>补充说明</span>
+              <span className="text-text-muted">(可选)告诉 AI 你的写作背景或偏好,它会在画像中优先体现</span>
+            </label>
+            <textarea
+              value={userHint}
+              onChange={e => setUserHint(e.target.value)}
+              rows={3}
+              placeholder="例如:我是一名中学语文教师,同时自学编程;喜欢古典诗词;写作风格偏抒情散文,常在个人经历与文学感悟之间切换……"
+              className="w-full px-3 py-2 bg-bg-base border border-border rounded text-xs text-text-secondary leading-relaxed resize-y focus:outline-none focus:border-accent"
+            />
+          </div>
 
           <button
             onClick={handleLearn}
@@ -146,7 +216,7 @@ export default function StyleLearningPanel({ project }: Props) {
             className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-accent text-white rounded-md text-sm font-medium hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {running
-              ? <><Loader2 className="w-4 h-4 animate-spin" /> 正在学习你的文风…</>
+              ? <><Loader2 className="w-4 h-4 animate-spin" /> 正在学习你的文风…{elapsedStr}</>
               : <><Sparkles className="w-4 h-4" /> {profile ? '重新学习我的文风' : '一键学习我的文风'}</>}
           </button>
 

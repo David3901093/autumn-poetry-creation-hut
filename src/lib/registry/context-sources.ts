@@ -362,11 +362,12 @@ export const CONTEXT_SOURCES: ContextSource[] = [
   },
   {
     // FB-5 自适应文风学习:作者文风画像(enabled=true 才注入)。
+    // 700 太少会截断 6 节画像的关键模式,1500 可完整承载 ~600 汉字画像。
     key: 'userStyleProfile',
     label: '我的文风',
     scope: 'project',
     layer: 'L2',
-    budgetTokens: 700,
+    budgetTokens: 1500,
     read: input => readUserStyleProfile(input.projectId),
   },
 ]

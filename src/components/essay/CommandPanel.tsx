@@ -174,7 +174,7 @@ export default function CommandPanel({ workId }: Props) {
       if (agentMode) {
         // === Agent 模式(苏格拉底) ===
         const systemPrompt = buildAgentSystemPrompt({
-          constitution: assembleSystem({ style, config }).split('【文体形态要求】')[0], // 取 constitution+persona 部分
+          constitution: (await assembleSystem({ style, config })).split('【文体形态要求】')[0], // 取 constitution+persona 部分
           styleHint: style?.promptHint ?? '按用户选定的形态写作。',
           styleBase: style?.sentenceBase,
           topic: config?.topic,

@@ -80,7 +80,7 @@
 | `emotionBeats` | 情感节拍 | chapter | L1 | 1000 |
 | `stateCards` | 状态卡 | project | L2 | 1800 |
 | `references` | 引用手法 | project | L3 | 2000 |
-| `userStyleProfile` | 我的文风 | project | L2 | 700 |
+| `userStyleProfile` | 我的文风 | project | L2 | 1500 |
 
 > 层级裁剪顺序:超预算时 L3 → L2 → L1 依次裁剪,L0 永不裁剪。
 
@@ -149,7 +149,7 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 | `story-arc.generate` | `src/components/outline/StoryArcPanel.tsx:90` |
 | `story.generate` | `src/components/worldview/StoryCorePanel.tsx:193` |
 | `story.timeline` | `src/components/timeline/StoryTimelinePanel.tsx:83` |
-| `style.learn` | `src/components/style/StyleLearningPanel.tsx:76` |
+| `style.learn` | `src/components/style/StyleLearningPanel.tsx:115` |
 | `world-group.expand` | `src/components/world-group/WorldGroupDetail.tsx:98` |
 | `world-group.suggest` | `src/components/world-group/WorldGroupOverview.tsx:57` |
 | `worldview.dimension` | `src/components/worldview/WorldviewHumanityPanel.tsx:252`<br/>`src/components/worldview/WorldviewNaturalPanel.tsx:282`<br/>`src/components/worldview/WorldviewOriginPanel.tsx:287` |
@@ -164,8 +164,8 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 
 - `src/lib/agent/agent-runner.ts:103 · streamChat`
 - `src/lib/agent/agent-runner.ts:147 · streamChat`
-- `src/lib/essay/generator.ts:236 · streamChat`
+- `src/lib/essay/generator.ts:251 · streamChat`
 
 ---
 
-生成时间基准:commit `74c86e2`
+生成时间基准:commit `7e39004`
