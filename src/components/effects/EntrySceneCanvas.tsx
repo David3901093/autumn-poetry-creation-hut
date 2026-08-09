@@ -194,7 +194,11 @@ function initScene(
     const bottomRod = new THREE.Mesh(rodGeom, rodMat)
     bottomRod.rotation.z = Math.PI / 2
     scene.add(bottomRod)
-    const paper = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 5, 1, 12), pageMaterial(surfaceColor))
+    // 纸张用 MeshBasicMaterial（无光照），避免阴影扫过感
+    const paper = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.5, 5, 1, 12),
+      new THREE.MeshBasicMaterial({ color: surfaceColor, side: THREE.DoubleSide }),
+    )
     scene.add(paper)
     camera.position.set(0, 0, 8)
     update = (p) => {

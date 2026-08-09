@@ -2334,19 +2334,17 @@ body {
   0%   { opacity: 1; }
   100% { opacity: 0; }
 }
-/* scroll · 卷轴 —— 用 scaleY 替代 height 避免逐帧布局重排 */
+/* scroll · 卷轴 —— 纯纵向展开，不带翻动/内阴影/中心高光（避免"阴影扫过"的观感） */
 .entry-scroll-paper {
   position: absolute; left: 8%; right: 8%; top: 50%; height: 100vh;
-  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--bg-elevated) 60%, transparent), transparent 80%), var(--bg-surface);
-  box-shadow: inset 0 0 40px color-mix(in srgb, var(--bg-base) 50%, transparent);
+  background: color-mix(in srgb, var(--bg-elevated) 45%, transparent), var(--bg-surface);
   z-index: 2; transform-origin: center top; transform-style: preserve-3d;
   will-change: transform, opacity;
   animation: entry-paper-unfurl 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes entry-paper-unfurl {
-  0%   { opacity: 0; transform: translateY(-100%) scaleY(0.01) rotateX(40deg); }
-  50%  { opacity: 1; transform: translateY(-100%) scaleY(0.4) rotateX(16deg); }
-  100% { opacity: 1; transform: translateY(-100%) scaleY(1) rotateX(0deg); }
+  0%   { opacity: 0; transform: translateY(-100%) scaleY(0.01); }
+  100% { opacity: 1; transform: translateY(-100%) scaleY(1); }
 }
 /* 卷轴杆：will-change + GPU 加速 */
 .entry-scroll-rod {
