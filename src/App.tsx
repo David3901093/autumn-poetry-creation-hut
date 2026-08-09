@@ -5,6 +5,7 @@ import SettingsRoutePage from './pages/SettingsRoutePage'
 import EssayWorkspacePage from './pages/EssayWorkspacePage'
 import InspirationPage from './pages/InspirationPage'
 import GuwenPage from './pages/GuwenPage'
+import HelpPanel from './components/system/HelpPanel'
 import AgentAssistant from './components/agent/AgentAssistant'
 import AmbientCanvas from './components/effects/AmbientCanvas'
 
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/workspace/:projectId" element={<WorkspacePage />} />
         <Route path="/essay/:workId" element={<EssayWorkspacePage />} />
         <Route path="/inspiration" element={<InspirationPage />} />
+        <Route path="/help" element={<HelpPanel />} />
         <Route path="/guwen" element={<GuwenPage />} />
       </Routes>
       <AgentAssistant />

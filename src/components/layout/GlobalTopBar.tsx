@@ -90,11 +90,11 @@ export default function GlobalTopBar({ hidden }: Props = {}) {
           灵感
         </button>
         <button
-          onClick={() => navigate('/guwen')}
+          onClick={() => navigate('/help')}
           className="topbar-btn px-2.5 py-1.5 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"
-          title="古文译注"
+          title="使用帮助"
         >
-          译注
+          帮助
         </button>
         <button
           onClick={() => navigate('/settings')}
