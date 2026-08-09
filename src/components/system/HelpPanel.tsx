@@ -63,14 +63,24 @@ const SECTIONS: Section[] = [
         <div className="space-y-2.5">
           <div className="p-3 rounded-lg border border-accent/30 bg-accent/5">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-accent">① ZCode 套餐</p>
+              <p className="text-sm font-semibold text-accent">① ZCode 内置模式</p>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent">推荐新手</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              本应用内置增强模式，由 ZCode 直接生成，<strong>不消耗 API token</strong>。
-              优点：零成本、零配置。缺点：每次需切窗口敲命令，节奏慢。
-              适合：想省钱、不急的用户。
+              ZCode 客户端内置本应用的写作技能（<code className="ml-1 px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code>），
+              不用填 API Key、不消耗 token，直接在 ZCode 对话框里敲命令即可生成正文。
             </p>
+            <div className="mt-2 space-y-1.5 text-[11px] text-text-secondary">
+              <p><strong className="text-text-primary">用法：</strong>在 ZCode 主窗口输入 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 内容</code>，如</p>
+              <p className="pl-4 text-text-muted">
+                <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 武则天驯马的一段</code>
+              </p>
+              <p className="pl-4 text-text-muted">
+                <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 清晨庭院的景象，慢节奏</code>
+              </p>
+              <p className="mt-1"><strong className="text-text-primary">流程：</strong>命令 → AI 生成 → 复制到本网页「正文区」。</p>
+              <p className="mt-1"><strong className="text-text-primary">适合：</strong>未配置 API Key、想免费试写的用户。缺点：需切换 ZCode / 网页两个窗口，不能直接插入正文。</p>
+            </div>
           </div>
           <div className="p-3 rounded-lg border border-border bg-bg-elevated">
             <div className="flex items-center justify-between mb-1.5">
