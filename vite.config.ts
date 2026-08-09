@@ -64,12 +64,6 @@ export default defineConfig({
     port: 1111,
     open: '/',
     proxy: {
-      '/bigmodel-proxy': {
-        target: 'https://open.bigmodel.cn',
-        changeOrigin: true,
-        rewrite: (path: string) => path.replace(/^\/bigmodel-proxy/, ''),
-        secure: true,
-      },
       '/deepseek-proxy': {
         target: 'https://api.deepseek.com',
         changeOrigin: true,

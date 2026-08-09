@@ -60,27 +60,29 @@ const SECTIONS: Section[] = [
         <p className="text-sm text-text-secondary leading-relaxed">
           网页本身就是一个完整的创作工具，AI 生成全程在浏览器内完成，不需要其他程序。
           使用 AI 功能前，去「设置」页填 API Key 即可。
+          <strong className="text-amber-400">注意：智谱 GLM Coding Plan 套餐不能在网页用，详见方案③。</strong>
         </p>
         <div className="space-y-2.5">
           <div className="p-3 rounded-lg border border-accent/30 bg-accent/5">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-accent">① 网页内直接生成（推荐）</p>
+              <p className="text-sm font-semibold text-accent">① 网页内直接生成（按量付费，推荐）</p>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent">内置 · 一键</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              在设置里填好 API Key（DeepSeek / Qwen / GLM 等任一 provider），
+              在设置里填好<strong>按量付费</strong>的 API Key（DeepSeek / Qwen / 火山豆包 等），
               然后在命令区输入指令、点「发送」，AI 就<strong>在当前页面内</strong>流式生成正文，
               无需切换任何程序，无需复制粘贴。这是网页的<strong>原生功能</strong>。
             </p>
             <div className="mt-2 p-2 bg-accent/5 border border-accent/20 rounded text-[11px] text-text-secondary space-y-0.5">
               <p><strong>步骤：</strong>设置 → AI 配置 → 填 API Key → 回到命令区 → 点「发送」</p>
               <p><strong>优点：</strong>一键生成、流式显示、可插回正文、支持 Agent 模式。</p>
-              <p><strong>缺点：</strong>需要 API Key（DeepSeek 约 ¥1 / 百万 token，很便宜）。</p>
+              <p><strong>缺点：</strong>需要按量付费的 API Key（DeepSeek 约 ¥1 / 百万 token，写几百万字才几十块）。</p>
+              <p className="text-amber-400"><strong>不是 Coding Plan：</strong>智谱的 Coding Plan 订阅额度只能在 ZCode 等指定客户端用，不能用于网页（详见方案③）。</p>
             </div>
           </div>
           <div className="p-3 rounded-lg border border-border bg-bg-elevated">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-text-primary">② DeepSeek API</p>
+              <p className="text-sm font-semibold text-text-primary">⊙ DeepSeek API</p>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">方案① 的 provider 之一</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
@@ -90,7 +92,7 @@ const SECTIONS: Section[] = [
           </div>
           <div className="p-3 rounded-lg border border-border bg-bg-elevated">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-text-primary">③ 火山引擎（豆包）</p>
+              <p className="text-sm font-semibold text-text-primary">⊙ 火山引擎（豆包）</p>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">方案① 的 provider 之一</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
@@ -100,39 +102,35 @@ const SECTIONS: Section[] = [
             </p>
           </div>
 
-          <div className="p-3 rounded-lg border border-green-500/30 bg-green-500/5">
+          <div className="p-3 rounded-lg border border-amber-500/40 bg-amber-500/5">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-green-400">③ 智谱 GLM（与 ZCode 共用 API Key）</p>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-500/10 text-green-400">推荐 · 一个 Key 两处用</span>
+              <p className="text-sm font-semibold text-amber-400">② 智谱 Coding Plan 用户必读</p>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">⚠️ 重要政策</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              如果你已经为 ZCode 买了智谱套餐，<strong>同一个 API Key 可以直接在网页上用</strong>，无需再买。
-              ZCode 走 Anthropic 接口（<code className="px-1 py-0.5 bg-green-500/10 rounded text-[10px]">/api/anthropic</code>），
-              网页走 OpenAI 接口（<code className="px-1 py-0.5 bg-green-500/10 rounded text-[10px]">/api/paas/v4</code>），
-              两个端点共用同一个 API Key，一个 ¥4500 的订阅 = ZCode + 网页双端通用。
+              如果你为 ZCode / Claude Code 订阅了<strong>智谱 GLM Coding Plan</strong>（如 ¥4500 套餐），
+              请注意：<strong>套餐额度只能在官方指定客户端（ZCode / Claude Code / Cursor / Cline 等）中使用，网页用不了</strong>。
             </p>
-            <div className="mt-2 p-2 bg-green-500/5 border border-green-500/20 rounded text-[11px] text-text-secondary space-y-0.5">
-              <p><strong>在 ZCode 里拿 API Key：</strong>ZCode 设置 → AI 配置 → API Key 后面点 👁 眼睛图标 → 复制</p>
-              <p><strong>在网页里配置：</strong>设置 → AI 配置 → Provider 选 GLM → API Key 粘贴 → Base URL 已是 <code className="px-1 py-0.5 bg-green-500/10 rounded text-[10px]">/api/paas/v4</code></p>
-              <p><strong>模型：</strong>填 <code className="px-1 py-0.5 bg-green-500/10 rounded text-[10px]">glm-5.2</code> 或 <code className="px-1 py-0.5 bg-green-500/10 rounded text-[10px]">glm-4.5</code>（小写，看你套餐能调哪个）</p>
-              <p><strong>测试：</strong>点「测试连接」按钮，通了就能用了</p>
+            <div className="mt-2 p-2 bg-amber-500/5 border border-amber-500/20 rounded text-[11px] text-text-secondary space-y-0.5">
+              <p className="text-amber-300"><strong>为什么：</strong>智谱官方 FAQ 明确——Coding Plan 仅限指定工具环境，在自建应用 / 网站 / SaaS 等场景调用 API，<strong>不可享用套餐额度，按量计费</strong>，会额外扣 API 余额。</p>
+              <p><strong>技术 vs 政策：</strong>同一个 API Key 确实能在网页里调通（端点 <code className="px-1 py-0.5 bg-amber-500/10 rounded text-[10px]">/api/paas/v4</code>，小写模型名如 <code className="px-1 py-0.5 bg-amber-500/10 rounded text-[10px]">glm-5.2</code>），但<strong>扣的是按量余额，不是套餐额度</strong>，会额外花钱。</p>
+              <p><strong>结论：</strong>Coding Plan 用户请优先用<strong>方案 ③ ZCode 桥模式</strong>，不浪费套餐额度。</p>
             </div>
-            <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary space-y-0.5">
-              <p><strong>CORS：</strong>智谱 OpenAI 接口已开放 CORS，浏览器可直连。</p>
-              <p><strong>本地代理：</strong>如直连被拦截，点 Base URL 下方的「切换到本地代理」按钮即可。</p>
-              <p><strong>注意：</strong>ZCode 和网页共用同一个 Key 和额度，两端的消耗累计计算。</p>
+            <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary">
+              <strong>例外：</strong>如果你另外在智谱平台充值了按量 API 余额（不是 Coding Plan），那网页里可以用 GLM，扣的是那部分余额。Coding Plan 本身只能在指定客户端用。
             </div>
           </div>
 
-          <div className="p-3 rounded-lg border border-border bg-bg-elevated">
+          <div className="p-3 rounded-lg border border-accent/40 bg-accent/5">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-text-primary">④ ZCode 桥模式（可选）</p>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">需手动操作</span>
+              <p className="text-sm font-semibold text-accent">③ ZCode 桥模式（Coding Plan 用户推荐）</p>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent">不额外花钱</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
               <strong>ZCode 是另一个独立的桌面程序，不是网页内置的功能。</strong>网页与 ZCode 之间没有直接的程序调用接口，
               只能通过文件系统"桥接"：网页把配置写到硬盘 → 你在 ZCode 里手动执行 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code> → 网页检测硬盘上的生成结果。
-              <strong>这仍然需要两个程序来回切换。</strong>仅在你不想配 API Key、又不介意手动操作时考虑。
+              <strong>这需要两个程序来回切换，但能完全复用 Coding Plan 套餐额度，不额外花钱。</strong>
+              推荐给已经订阅智谱 Coding Plan 的用户。
             </p>
             <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary space-y-1">
               <p className="font-semibold text-text-primary">为什么无法一键：</p>
@@ -149,7 +147,7 @@ const SECTIONS: Section[] = [
               <p><strong>第 5 步：</strong>切回网页，等待网页自动检测生成结果（最长 60 秒）。</p>
             </div>
             <div className="mt-2 p-2 bg-accent/5 border border-accent/20 rounded text-[11px] text-text-secondary">
-              <strong>优点：</strong>不用注册账号、不用充钱。<br />
+              <strong>优点：</strong>不额外花钱、完全用 Coding Plan 额度、用 ZCode 的模型质量。<br />
               <strong>缺点：</strong>需要 Chrome/Edge、需要 ZCode 程序、需要手动执行命令、两个窗口切换、不能一键插入。
             </div>
           </div>
