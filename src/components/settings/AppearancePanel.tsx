@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import {
   useAppearanceStore,
   applyAppearance,
@@ -80,6 +80,9 @@ export default function AppearancePanel() {
 
       {/* ── Agent 模式 ── */}
       <AgentSection />
+
+      {/* ── 写作风格提示词 ── */}
+      <WritingStyleSection />
     </div>
   )
 }
@@ -256,6 +259,131 @@ function AgentSection() {
           <p>• 自查：写完检查思辨边界是否合理</p>
           <p className="text-text-muted">注意：Agent 多轮调用消耗更多 token，且工具调用依赖 AI 遵守格式约定（不 100% 可靠）。</p>
         </div>
+      )}
+    </div>
+  )
+}
+
+/** 写作风格提示词编辑面板 */
+function WritingStyleSection() {
+  const { writingStyle, setWritingStyle, load } = useAppSettingsStore()
+  const [draft, setDraft] = useState(writingStyle ?? '')
+  const [saving, setSaving] = useState(false)
+  const [savedHint, setSavedHint] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => { load() }, [load])
+  useEffect(() => { setDraft(writingStyle ?? '') }, [writingStyle])
+
+  const save = async (text: string) => {
+    setSaving(true)
+    setSavedHint(null)
+    try {
+      const trimmed = text.trim()
+      await setWritingStyle(trimmed)
+      setDraft(trimmed)
+      setSavedHint(trimmed ? `已保存（${trimmed.length} 字）` : '已清空')
+      setTimeout(() => setSavedHint(null), 2500)
+    } catch (e) {
+      setSavedHint('保存失败：' + (e instanceof Error ? e.message : String(e)))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('text/') && !file.name.endsWith('.txt') && !file.name.endsWith('.md')) {
+      setSavedHint('仅支持 .txt / .md / 纯文本文件')
+      setTimeout(() => setSavedHint(null), 3000)
+      return
+    }
+    try {
+      const text = await file.text()
+      setDraft(text)
+      setSavedHint('已读取，点击保存生效')
+    } catch {
+      setSavedHint('读取文件失败')
+      setTimeout(() => setSavedHint(null), 3000)
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  const wordCount = (draft ?? '').length
+
+  return (
+    <div className="pt-4 border-t border-border">
+      <div className="flex items-start justify-between mb-2 gap-2">
+        <div>
+          <span className="text-text-secondary text-sm font-medium">写作风格提示词</span>
+          <p className="text-text-muted text-xs mt-0.5">
+            自定义一段文风描述（句式、节奏、用词、语感、禁忌……），会注入到小秋和所有 AI 生成的 system prompt 里。可粘贴文字，也可上传 .txt / .md 文件。留空则不生效。
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="px-2.5 py-1 rounded-md border border-border text-xs text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"
+          >
+            📂 上传 .txt
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".txt,.md,text/plain,text/markdown"
+            onChange={handleUpload}
+            className="hidden"
+          />
+        </div>
+      </div>
+
+      <div className="mt-2">
+        <textarea
+          value={draft ?? ''}
+          onChange={(e) => setDraft(e.target.value)}
+          rows={8}
+          placeholder="示例：你的文风是绵密的长句里突然切进短句。擅长用排比做自我辩驳而非铺陈气势。喜欢用破折号制造停顿。写家人时不表演深情，只写具体的动作和一句话。……"
+          className="w-full px-3 py-2 rounded-lg border border-border bg-bg-elevated text-text-primary text-sm leading-relaxed focus:outline-none focus:border-accent resize-y font-serif"
+        />
+      </div>
+
+      <div className="flex items-center justify-between mt-2">
+        <div className="flex items-center gap-3">
+          <span className="text-text-muted text-xs">
+            {wordCount > 0 ? `${wordCount} 字` : '未设置'}
+          </span>
+          <span className="text-text-muted text-[10px]">
+            提示词追加到 system prompt 末尾，作为【写作风格指令】段生效。
+          </span>
+        </div>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => save(draft)}
+          className={[
+            'px-3.5 py-1.5 rounded-lg text-sm border transition-colors',
+            saving
+              ? 'border-border text-text-muted'
+              : 'border-accent bg-accent-soft text-accent hover:bg-accent hover:text-white',
+          ].join(' ')}
+        >
+          {saving ? '保存中…' : '保存'}
+        </button>
+      </div>
+
+      {savedHint && (
+        <p className={`mt-2 text-xs ${
+          savedHint.startsWith('失败')
+            || savedHint.startsWith('仅支持')
+            || savedHint.startsWith('读取')
+            ? 'text-amber-500'
+            : 'text-accent'
+        }`}>
+          {savedHint}
+        </p>
       )}
     </div>
   )

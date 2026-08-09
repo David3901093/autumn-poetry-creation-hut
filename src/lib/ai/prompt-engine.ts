@@ -1,6 +1,23 @@
 import type { ChatMessage } from '../types'
+import { useAppSettingsStore } from '../../stores/app-settings'
 import { OUTLINE_CHARACTER_BINDING } from './outline-fragments'
 import type { PromptTemplate, PromptVariableContext } from '../types'
+
+/**
+ * 从全局设置里读取「写作风格提示词」并注入到 enriched ctx。
+ * 作为 {{writingStyle}} 全局变量对所有 prompt 模板可用；
+ * 模板用 {{#if writingStyle}}...{{/if}} 包住可选段落。
+ */
+function injectWritingStyle(enriched: PromptVariableContext): void {
+  try {
+    const s = (useAppSettingsStore.getState().writingStyle ?? '').trim()
+    if (s) {
+      enriched.writingStyle = s
+    }
+  } catch {
+    // 读取失败不影响主流程
+  }
+}
 
 /**
  * 渲染提示词模板。
@@ -32,6 +49,9 @@ export function renderPrompt(
   const enriched: PromptVariableContext = { ...ctx }
   // 注入内建片段常量（如角色绑定铁律）。这些是宏而非用户变量，模板里用 {{NAME}} 引用。
   enriched.OUTLINE_CHARACTER_BINDING = OUTLINE_CHARACTER_BINDING
+
+  // 注入全局「写作风格提示词」——作为 {{writingStyle}} 对所有模板可用
+  injectWritingStyle(enriched)
   if (template.parameters && template.parameters.length > 0) {
     for (const p of template.parameters) {
       const userVal = options?.parameterValues?.[p.key]

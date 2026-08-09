@@ -164,8 +164,8 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 
 - `src/lib/agent/agent-runner.ts:103 · streamChat`
 - `src/lib/agent/agent-runner.ts:147 · streamChat`
-- `src/lib/essay/generator.ts:251 · streamChat`
+- `src/lib/essay/generator.ts:267 · streamChat`
 
 ---
 
-生成时间基准:commit `7e39004`
+生成时间基准:commit `c582361`

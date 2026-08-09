@@ -1,4 +1,5 @@
 import { MASTER_PERSONA, OUTPUT_CONTRACT } from '../essay/constitution'
+import { buildWritingStyleBlock } from '../essay/generator'
 
 /**
  * Agent 专用 system prompt。
@@ -150,6 +151,8 @@ export function buildAgentSystemPrompt(opts: {
   if (opts.stance) parts.push(`【立场】${opts.stance}`)
   if (opts.projectDirective) parts.push(`【项目设定词】${opts.projectDirective}`)
   parts.push(OUTPUT_CONTRACT)
+  const writingStyleBlock = buildWritingStyleBlock()
+  if (writingStyleBlock) parts.push(writingStyleBlock.trimStart())
   return parts.join('\n\n')
 }
 
@@ -180,5 +183,6 @@ ${AGENT_CAPABILITIES}
 - 适时连接更大主题
 - 把球抛回去
 
-哪些用哪些不用，看问题本身。让讨论像真正的沙龙对话那样流动。${memorySection}`
+哪些用哪些不用，看问题本身。让讨论像真正的沙龙对话那样流动。${memorySection}
+${buildWritingStyleBlock()}`
 }

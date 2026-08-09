@@ -86,7 +86,23 @@ export async function assembleSystem(opts: {
     coreQuestion: opts.config?.coreQuestion,
     stance: opts.config?.stance,
     projectDirective: opts.config?.projectDirective,
-  }) + (styleProfileBlock ? `\n\n${styleProfileBlock}` : '')
+  })
+    + (styleProfileBlock ? `\n\n${styleProfileBlock}` : '')
+    + buildWritingStyleBlock()
+}
+
+/**
+ * 从 app-settings 读取「写作风格提示词」，拼成【写作风格指令】段。
+ * 供散文/剧本/诗歌/自定义正文生成与小秋共用。
+ */
+export function buildWritingStyleBlock(): string {
+  try {
+    const style = (useAppSettingsStore.getState().writingStyle ?? '').trim()
+    if (!style) return ''
+    return `\n\n【写作风格指令】\n用户在设置中自定义了写作风格提示词,请在所有生成内容中严格遵循这段描述（句式、节奏、用词、语感、禁忌等）。这是用户个人的文风偏好,优先级高于形态默认设定:\n${style}`
+  } catch {
+    return ''
+  }
 }
 
 /**

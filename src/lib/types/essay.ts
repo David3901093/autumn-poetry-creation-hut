@@ -113,6 +113,8 @@ export const APP_SETTING_KEYS = {
   dialecticPrinciples: 'dialecticPrinciples',
   /** Agent 模式是否启用（默认 false）-- AI 能自主规划/查典籍/自查 */
   agentModeEnabled: 'agentModeEnabled',
+  /** 写作风格提示词（自由文本，粘贴或 .txt 上传）。注入所有 AI 输出的 system prompt */
+  writingStyle: 'writingStyle',
 } as const
 
 export type AppSettingKey = typeof APP_SETTING_KEYS[keyof typeof APP_SETTING_KEYS]
