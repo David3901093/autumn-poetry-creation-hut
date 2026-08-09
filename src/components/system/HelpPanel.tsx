@@ -114,7 +114,7 @@ const SECTIONS: Section[] = [
             <div className="mt-2 p-2 bg-amber-500/5 border border-amber-500/20 rounded text-[11px] text-text-secondary space-y-0.5">
               <p className="text-amber-300"><strong>为什么：</strong>智谱官方 FAQ 明确——Coding Plan 仅限指定工具环境，在自建应用 / 网站 / SaaS 等场景调用 API，<strong>不可享用套餐额度，按量计费</strong>，会额外扣 API 余额。</p>
               <p><strong>技术 vs 政策：</strong>同一个 API Key 确实能在网页里调通（端点 <code className="px-1 py-0.5 bg-amber-500/10 rounded text-[10px]">/api/paas/v4</code>，小写模型名如 <code className="px-1 py-0.5 bg-amber-500/10 rounded text-[10px]">glm-5.2</code>），但<strong>扣的是按量余额，不是套餐额度</strong>，会额外花钱。</p>
-              <p><strong>结论：</strong>Coding Plan 用户请优先用<strong>方案 ③ ZCode 桥模式</strong>，不浪费套餐额度。</p>
+              <p><strong>结论：</strong>想完全不浪费套餐额度，可看<strong>方案 ③ ZCode 桥模式</strong>（高级用法，需自建本地环境）；或接受方案①按量付费，<strong>网页里写作的成本其实很低</strong>（DeepSeek 写 100 万字约 ¥1）。</p>
             </div>
             <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary">
               <strong>例外：</strong>如果你另外在智谱平台充值了按量 API 余额（不是 Coding Plan），那网页里可以用 GLM，扣的是那部分余额。Coding Plan 本身只能在指定客户端用。
@@ -123,14 +123,14 @@ const SECTIONS: Section[] = [
 
           <div className="p-3 rounded-lg border border-accent/40 bg-accent/5">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-accent">③ ZCode 桥模式（Coding Plan 用户推荐）</p>
+              <p className="text-sm font-semibold text-accent">③ ZCode 桥模式（高级 / 开发者自用）</p>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent">不额外花钱</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
               <strong>ZCode 是另一个独立的桌面程序，不是网页内置的功能。</strong>网页与 ZCode 之间没有直接的程序调用接口，
               只能通过文件系统"桥接"：网页把配置写到硬盘 → 你在 ZCode 里手动执行 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code> → 网页检测硬盘上的生成结果。
               <strong>这需要两个程序来回切换，但能完全复用 Coding Plan 套餐额度，不额外花钱。</strong>
-              推荐给已经订阅智谱 Coding Plan 的用户。
+              适合已经订阅智谱 Coding Plan、且电脑上已装 ZCode 的高级用户——需要自己搭本地环境（拷 skill、配目录、授权文件系统），门槛较高。
             </p>
             <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary space-y-1">
               <p className="font-semibold text-text-primary">为什么无法一键：</p>
