@@ -14,6 +14,8 @@
     "gen:ai-manual": "node scripts/generate-ai-manual.mjs",
     "check:ai-manual": "node scripts/generate-ai-manual.mjs --check",
     "check:architecture": "node scripts/check-architecture.mjs",
+    "setup:zcode": "node scripts/install-zcode-assets.mjs",
+    "setup:zcode:check": "node scripts/install-zcode-assets.mjs --check",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "ci": "npm run check:required-tables && npm run check:ai-manual && npm run check:architecture && npx tsc --noEmit && npm run test:coverage && npm run build"

@@ -18,6 +18,11 @@ coverage/
 # Local scratch / debug artifacts
 .tmp/
 
+# ZCode 桥模式产物（浏览器写出 + ZCode 生成的散文，本机数据不进 git）
+current-config.json
+作品/
+文选/
+
 
 # Temp patch / debug scripts (underscore-prefixed)
 _*.py

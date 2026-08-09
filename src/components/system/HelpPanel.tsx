@@ -138,17 +138,24 @@ const SECTIONS: Section[] = [
               <p>🔹 ZCode 本身不提供 HTTP 接口供网页调用</p>
               <p>🔹 目前唯一的桥接方式是通过 File System Access API 读写共享文件夹</p>
             </div>
-            <p className="mt-2 text-xs font-semibold text-text-primary">如果用：</p>
+            <p className="mt-2 text-xs font-semibold text-text-primary">首次配置（每台电脑各跑一次）：</p>
             <div className="mt-1.5 space-y-1.5 text-[11px] text-text-secondary">
-              <p><strong>第 1 步：</strong>设置页 → 外观 → 开启「ZCode 生成模式」开关。</p>
-              <p><strong>第 2 步：</strong>散文侧栏 → 生成模式 → 选「ZCode 模式」。</p>
-              <p><strong>第 3 步：</strong>在命令区输入指令并发送 → 网页自动写出配置文件到项目根目录。</p>
-              <p><strong>第 4 步：</strong>切换到 ZCode 桌面程序，执行 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code>。</p>
-              <p><strong>第 5 步：</strong>切回网页，等待网页自动检测生成结果（最长 60 秒）。</p>
+              <p><strong>第 1 步：</strong>项目根目录跑 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">npm run setup:zcode</code>，把 /写 skill 装到全局。</p>
+              <p><strong>第 2 步：</strong>创建创作目录 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">D:\秋日创作\</code>（Win）或 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">~/秋日创作/</code>（Mac）。</p>
+              <p><strong>第 3 步：</strong>ZCode「打开目录」选这个创作目录作为工作目录。</p>
+              <p><strong>第 4 步：</strong>网页设置 → 外观 → 开启「ZCode 生成模式」开关。</p>
+            </div>
+            <p className="mt-2 text-xs font-semibold text-text-primary">日常使用：</p>
+            <div className="mt-1.5 space-y-1.5 text-[11px] text-text-secondary">
+              <p><strong>第 5 步：</strong>散文侧栏 → 生成模式 → 选「ZCode 模式」。</p>
+              <p><strong>第 6 步：</strong>命令区输入指令并发送 → 浏览器弹窗选创作目录 → 网页写出 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">current-config.json</code>。</p>
+              <p><strong>第 7 步：</strong>切到 ZCode，执行 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code> → ZCode 生成并落盘 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">作品/&lt;标题&gt;.md</code>。</p>
+              <p><strong>第 8 步：</strong>切回网页，自动检测生成结果（最长 60 秒）。</p>
             </div>
             <div className="mt-2 p-2 bg-accent/5 border border-accent/20 rounded text-[11px] text-text-secondary">
               <strong>优点：</strong>不额外花钱、完全用 Coding Plan 额度、用 ZCode 的模型质量。<br />
-              <strong>缺点：</strong>需要 Chrome/Edge、需要 ZCode 程序、需要手动执行命令、两个窗口切换、不能一键插入。
+              <strong>缺点：</strong>需要 Chrome/Edge、需要 ZCode 程序、需要手动执行命令、两个窗口切换、不能一键插入。<br />
+              <strong>详细文档：</strong>两台电脑切换、故障排查、架构说明见 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">docs/ZCODE-SETUP.md</code>。
             </div>
           </div>
         </div>
