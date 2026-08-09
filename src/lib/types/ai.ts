@@ -140,10 +140,11 @@ export const PROVIDER_PRESETS: Record<string, Partial<AIConfig>> = {
     model: 'MiniMax-Text-01',
   },
   glm: {
-    // ZCode 使用的是 Anthropic 兼容接口（/api/anthropic），不是 OpenAI 格式的 /api/paas/v4
-    // 两者的 API Key 通用，网页和 ZCode 可共用同一个智谱订阅
-    baseUrl: 'https://open.bigmodel.cn/api/anthropic/v1',
-    model: 'GLM-4.5',
+    // 智谱 BigModel OpenAI 兼容端点。
+    // 注意：ZCode 用的是 /api/anthropic（Anthropic 格式），网页用 OpenAI 格式的 /api/paas/v4，
+    // 两者 API Key 通用，网页和 ZCode 可共用同一个智谱订阅。
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    model: 'glm-4.5',
   },
   wenxin: {
     baseUrl: 'https://qianfan.baidubce.com/v2',

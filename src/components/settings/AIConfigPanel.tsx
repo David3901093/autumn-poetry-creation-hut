@@ -384,7 +384,7 @@ export default function AIConfigPanel() {
               {(() => {
                 // 需要代理的 provider 及其代理路径 / 原始地址映射
                 const PROXY_MAP: Record<string, { proxy: string; direct: string }> = {
-                  bigmodel: { proxy: '/bigmodel-proxy/api/anthropic/v1', direct: 'https://open.bigmodel.cn/api/anthropic/v1' },
+                  bigmodel: { proxy: '/bigmodel-proxy/api/paas/v4', direct: 'https://open.bigmodel.cn/api/paas/v4' },
                   deepseek: { proxy: '/deepseek-proxy/v1', direct: 'https://api.deepseek.com/v1' },
                   openai:   { proxy: '/openai-proxy/v1',   direct: 'https://api.openai.com/v1' },
                   kimi:     { proxy: '/kimi-proxy/v1',     direct: 'https://api.moonshot.cn/v1' },
