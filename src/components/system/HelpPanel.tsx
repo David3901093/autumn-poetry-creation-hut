@@ -63,23 +63,32 @@ const SECTIONS: Section[] = [
         <div className="space-y-2.5">
           <div className="p-3 rounded-lg border border-accent/30 bg-accent/5">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-accent">① ZCode 内置模式</p>
+              <p className="text-sm font-semibold text-accent">① 用 ZCode 写（零配置、免费）</p>
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent">推荐新手</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              ZCode 客户端内置本应用的写作技能（<code className="ml-1 px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code>），
-              不用填 API Key、不消耗 token，直接在 ZCode 对话框里敲命令即可生成正文。
+              <strong>什么是 ZCode：</strong>ZCode 是你在电脑上安装的一个桌面程序（类似微信客户端），
+              它内置了 AI 写作能力。你<strong>正在看的这个网页</strong>和 ZCode 是两个独立窗口，但它们共用同一个数据仓库。
             </p>
-            <div className="mt-2 space-y-1.5 text-[11px] text-text-secondary">
-              <p><strong className="text-text-primary">用法：</strong>在 ZCode 主窗口输入 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 内容</code>，如</p>
+            <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary space-y-1">
+              <p className="font-semibold text-text-primary">三个角色的关系：</p>
+              <p>🔹 <strong>ZCode 桌面程序</strong> = 打字、跟 AI 对话、生成正文的地方</p>
+              <p>🔹 <strong>这个网页（文创小助手）</strong> = 存放作品、管理项目、看目录的地方</p>
+              <p>🔹 <strong>你的电脑硬盘 / 浏览器 IndexedDB</strong> = 两边共享的数据库</p>
+            </div>
+            <p className="mt-2 text-xs font-semibold text-text-primary">怎么用：</p>
+            <div className="mt-1.5 space-y-1.5 text-[11px] text-text-secondary">
+              <p><strong>第 1 步：</strong>同时打开两个窗口——一边是 ZCode 桌面程序，一边是这个网页（浏览器）。</p>
+              <p><strong>第 2 步：</strong>在 ZCode 里输入 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code> 开头的话，例如：</p>
               <p className="pl-4 text-text-muted">
-                <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 武则天驯马的一段</code>
+                <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 武则天驯马的一段，200 字</code>
               </p>
-              <p className="pl-4 text-text-muted">
-                <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 清晨庭院的景象，慢节奏</code>
-              </p>
-              <p className="mt-1"><strong className="text-text-primary">流程：</strong>命令 → AI 生成 → 复制到本网页「正文区」。</p>
-              <p className="mt-1"><strong className="text-text-primary">适合：</strong>未配置 API Key、想免费试写的用户。缺点：需切换 ZCode / 网页两个窗口，不能直接插入正文。</p>
+              <p><strong>第 3 步：</strong>ZCode 会生成正文 → 你复制 → 粘贴到这个网页的「正文区」。</p>
+              <p><strong>第 4 步：</strong>回到这个网页点保存，作品就存在项目里了。</p>
+            </div>
+            <div className="mt-2 p-2 bg-accent/5 border border-accent/20 rounded text-[11px] text-text-secondary">
+              <strong>优点：</strong>不用注册任何账号、不用填 API Key、完全免费。<br />
+              <strong>缺点：</strong>需要 ZCode + 网页两个窗口来回切换；正文需要手动复制粘贴，不能一键插入。
             </div>
           </div>
           <div className="p-3 rounded-lg border border-border bg-bg-elevated">
