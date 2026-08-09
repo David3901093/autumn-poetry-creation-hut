@@ -97,6 +97,10 @@ const AI_META_FORWARDERS = new Set([
   'src/hooks/useAIStream.ts',
   'src/lib/import/chat-with-abort.ts',
   'src/lib/reference-analysis/pipeline.ts',
+  // 这两个文件是 forwarder：接受 opts.meta 并透传给 streamChat，
+  // 真正的 category 由上层调用方在运行时提供，扫描器无法静态推断。
+  'src/lib/agent/agent-runner.ts',
+  'src/lib/essay/generator.ts',
 ])
 
 function findCallRanges(src, callee) {

@@ -8,7 +8,7 @@
 
 ## 一、Prompt 模板清单（PromptModuleKey 事实源）
 
-共 40 个 moduleKey。
+共 42 个 moduleKey。
 
 | moduleKey | 名称 | 说明 | 读取变量 |
 |---|---|---|---|
@@ -18,13 +18,13 @@
 | `character.supplement` | 内置-角色字段补全 | 根据已有字段信息，补全角色缺失的文本字段（外貌、能力、关系等）。 | `characterName` `shortDescription` `appearance` `personality` `background` `motivation` `abilities` `relationships` `arc` `worldContext` `existingCharacters` `userHint` |
 | `outline.volume` | 内置-卷级大纲生成 | 基于世界观与故事核心生成全书的卷级大纲。 | `projectName` `genres` `targetWordCount` `worldContext` `storyCore` `characterContext` `worldRulesContext` `existingVolumesContext` `userHint` |
 | `outline.chapter` | 内置-章节大纲展开 | 将单卷展开为 15-25 章的章节大纲。 | `volumeTitle` `volumeSummary` `projectName` `genres` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
-| `chapter.content` | 内置-长篇连载（默认） | 通用男频网文风格的章节正文生成，支持基调/节奏/字数三个可调参数。 | `chapterTitle` `chapterSummary` `worldContext` `characters` `previousChapterEnding` `worldRulesContext` `userHint` |
-| `chapter.continue` | 内置-章节续写 | 从已有正文末尾继续往下写约 1000-2000 字。 | `chapterSummary` `worldContext` `existingContent` `userHint` |
+| `chapter.content` | 内置-严肃文学（默认） | 严肃文学风格的章节正文生成，注重人物内心刻画、环境氛围与情节内在逻辑，去爽文套路。 | `chapterTitle` `chapterSummary` `worldContext` `characters` `previousChapterEnding` `worldRulesContext` `userHint` `segmentLimitHint` |
+| `chapter.continue` | 内置-章节续写 | 从已有正文末尾继续往下写，段级续写每次仅约 600 字。 | `chapterSummary` `worldContext` `existingContent` `userHint` `segmentLimitHint` |
 | `chapter.polish` | 内置-文本润色 | 按用户指令润色文本，保持原意不变。 | `instruction` `text` |
-| `chapter.expand` | 内置-文本扩写 | 将文本扩展丰富，增加细节、心理与环境，情节走向不变。 | `userHint` `text` |
+| `chapter.expand` | 内置-文本扩写 | 将文本扩展丰富，增加细节、心理与环境，情节走向不变，扩写倍数≤2x。 | `userHint` `text` `segmentLimitHint` |
 | `chapter.de-ai` | 内置-去 AI 味改写 | 把 AI 味重的文本改写得更像真人写的。 | `text` |
 | `foreshadow.generate` | 内置-伏笔建议 | 基于世界观、角色和已有伏笔，建议 3-5 个新伏笔。 | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
-| `geography.concept-map` | 内置-概念地图 SVG | 基于地点列表生成奇幻风格的 SVG 概念地图。 | `overview` `locationList` |
+| `geography.concept-map` | 内置-概念地图 SVG | 基于地点列表生成文学风格的 SVG 概念地图。 | `overview` `locationList` |
 | `geography.image-map-prompt` | 内置-地图图像 Prompt | 生成 Midjourney/DALL-E/SD 的世界地图绘图 prompt。 | `imageStyle` `projectName` `locationNames` `locationTypes` |
 | `worldview.generate` | — | — | — |
 | `story.generate` | 内置-故事核心生成 | 基于已有世界观和用户提示，生成故事的某个维度（一句话/概念/主题/核心冲突等）。 | `projectName` `genres` `dimension` `worldContext` `userHint` |
@@ -39,8 +39,8 @@
 | `relation.extract` | 内置-角色关系提取 | 从大纲摘要和章节正文中自动提取角色间的关系。 | `projectName` `characterList` `outlineSummary` `chapterContent` |
 | `plot.character-driven` | 内置-角色驱动剧情 | 根据角色初始状态与目标状态，AI 生成中间情节推演（卷/章大纲结构）。 | `projectName` `genres` `worldContext` `storyCore` `existingOutline` `characterArcs` `userHint` `worldRulesContext` |
 | `inspiration.reverse` | 内置-灵感反推 | 用户写碎片想法，AI 反向生成世界观草稿、故事核心、初始角色卡。 | `projectName` `genres` `inspiration` `userHint` |
-| `inspiration.reverse.multiworld` | 内置-多世界灵感反推 | 多世界题材：用户给出带有多个世界意图的灵感，AI 顺着思路反推故事主线 + 多个世界 + 角色。 | `projectName` `genres` `inspiration` `userHint` |
-| `world-group.suggest` | 内置-AI建议世界 | 诸天流/无限流等多世界题材，根据故事概念和已有世界建议新的世界组。 | `projectName` `genres` `concept` `existingWorlds` `userHint` |
+| `inspiration.reverse.multiworld` | 内置-多时空/系列作灵感反推 | 多时空叙事：用户给出多个时空/世界意图的灵感，AI 顺着思路反推贯穿主线 + 多个时空 + 角色。 | `projectName` `genres` `inspiration` `userHint` |
+| `world-group.suggest` | 内置-AI建议世界 | 多时空叙事/平行世界/系列作等多世界题材，根据故事概念和已有世界建议新的世界组。 | `projectName` `genres` `concept` `existingWorlds` `userHint` |
 | `world-group.expand` | 内置-AI扩写世界 | 根据世界的草稿描述，扩展出完整的世界观设定。 | `worldName` `worldType` `draft` `otherWorlds` `storyCore` `userHint` |
 | `inventory.extract` | 内置-物品栏提取 | 从章节正文提取主角的物品获得/消耗事件，构建游戏包裹式物品栏。 | `knownItemNames` `chapterTitle` `chapterText` |
 | `codex.extract` | 内置-词条拆分提取 | 把整段世界观内容拆成当前分类下可确认写入的结构化词条。 | `categoryName` `fieldSchema` `existingEntries` `supplementTags` `sourceText` |
@@ -52,6 +52,8 @@
 | `history.consult` | 内置-历史考据 agent | 历史年表条目的考据 agent。挑剔但合作，绝不顺着作者的错误假设编造细节；尊重作者已声明的艺术改造/架空范围。 | `itemMeta` `finalText` `conceptNote` `consultPrompt` `worldContext` |
 | `history.storm` | 内置-头脑风暴 agent | 历史年表条目的头脑风暴 agent。围绕作者已设定的方向发散可写素材，尊重作者声明的艺术改造范围。 | `itemMeta` `finalText` `conceptNote` `stormPrompt` `worldContext` |
 | `style.learn` | 内置-文风学习 | 从用户已定稿/润色的章节中,总结出其个人写作文风画像,供后续章节生成参考。 | `sampleCount` `sampleWords` `samples` `userHint` |
+| `review.consistency` | 内置-三位一致性审查 | 从人物 / 环境 / 情节三维度审查章节正文，输出结构化报告。 | `chapterTitle` `chapterContent` `characterDimensions` `worldContext` `outlineContext` `foreshadowContext` `arcContext` |
+| `insight.writer` | 内置-写作灵感提示 | 写作卡壳时，基于当前文本 + 角色三维度 + 故事核心，生成 3-5 条方向性建议。 | `chapterTitle` `chapterSummary` `currentText` `characterDimensions` `worldContext` `storyCore` `userStuckNote` |
 
 ## 二、上下文源清单（CONTEXT_SOURCES · AI 读什么）
 
@@ -108,8 +110,8 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 
 ## 四、AI 调用点（消耗统计 category · 在哪触发)
 
-共 42 个 category。
-未分类调用: 3 个。动态 category 调用: 1 个。
+共 44 个 category。
+未分类调用: 0 个。动态 category 调用: 1 个。
 
 | category | 触发文件 |
 |---|---|
@@ -130,6 +132,7 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 | `foreshadow.suggest` | `src/components/foreshadow/ForeshadowPanel.tsx:159` |
 | `geography.concept-map` | `src/components/geography/GeographyPanel.tsx:127` |
 | `geography.world-map` | `src/components/geography/WorldMapPanel.tsx:103` |
+| `insight.writer` | `src/components/writing/WriterInsightPanel.tsx:70` |
 | `inspiration.reverse` | `src/components/project/InspirationPanel.tsx:119` |
 | `inventory.extract` | `src/components/items/InventoryPanel.tsx:84` |
 | `location.extract` | `src/components/location/LocationPanel.tsx:104` |
@@ -141,6 +144,7 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 | `reference.summary` | `src/components/project/AnalysisReportViewer.tsx:109` |
 | `relation.extract` | `src/components/relations/CharacterRelationPanel.tsx:95` |
 | `review.anti-ai` | `src/components/editor/ReviewPanel.tsx:66` |
+| `review.consistency` | `src/components/writing/ConsistencyReviewPanel.tsx:67` |
 | `review.quality` | `src/components/editor/ReviewPanel.tsx:58` |
 | `review.readability` | `src/components/editor/ReviewPanel.tsx:75` |
 | `review.revise` | `src/components/editor/ChapterEditor.tsx:366` |
@@ -160,12 +164,6 @@ AI 输出经 `adopt({ target, data })` 写回,只有这里登记的字段可写(
 
 - `src/components/settings/prompt/WorkflowRunner.tsx:273 · ai.start`
 
-### 未分类调用（必须修复）
-
-- `src/lib/agent/agent-runner.ts:103 · streamChat`
-- `src/lib/agent/agent-runner.ts:147 · streamChat`
-- `src/lib/essay/generator.ts:267 · streamChat`
-
 ---
 
-生成时间基准:commit `c582361`
+生成时间基准:commit `856793c`
