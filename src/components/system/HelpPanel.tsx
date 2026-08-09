@@ -100,6 +100,28 @@ const SECTIONS: Section[] = [
             </p>
           </div>
 
+          <div className="p-3 rounded-lg border border-green-500/30 bg-green-500/5">
+            <div className="flex items-center justify-between mb-1.5">
+              <p className="text-sm font-semibold text-green-400">③ 智谱 GLM（与 ZCode 共用 API Key）</p>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-500/10 text-green-400">推荐 · 一个 Key 两处用</span>
+            </div>
+            <p className="text-xs text-text-secondary leading-relaxed">
+              如果你已经为 ZCode 买了智谱套餐，<strong>同一个 API Key 可以直接在网页上用</strong>，无需再买。
+              ZCode 用的就是智谱 BigModel 的 API，网页也走同一个接口，一个 ¥4500 的订阅 = ZCode + 网页双端通用。
+            </p>
+            <div className="mt-2 p-2 bg-green-500/5 border border-green-500/20 rounded text-[11px] text-text-secondary space-y-0.5">
+              <p><strong>在 ZCode 里拿 API Key：</strong>ZCode 设置 → AI 配置 → API Key 后面点 👁 眼睛图标 → 复制</p>
+              <p><strong>在网页里配置：</strong>设置 → AI 配置 → Provider 选 GLM → API Key 粘贴 → Base URL 已是 <code className="px-1 py-0.5 bg-green-500/10 rounded text-[10px]">/api/anthropic/v1</code></p>
+              <p><strong>模型：</strong>填 GLM-4.5 或 GLM-5.2（看你 ZCode 套餐能调哪个）</p>
+              <p><strong>测试：</strong>点「测试连接」按钮，通了就能用了</p>
+            </div>
+            <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary space-y-0.5">
+              <p><strong>CORS：</strong>智谱 Anthropic 接口已开放 CORS，浏览器可直连。</p>
+              <p><strong>本地代理：</strong>如直连被拦截，点 Base URL 下方的「切换到本地代理」按钮即可。</p>
+              <p><strong>注意：</strong>ZCode 和网页共用同一个 Key 和额度，两端的消耗累计计算。</p>
+            </div>
+          </div>
+
           <div className="p-3 rounded-lg border border-border bg-bg-elevated">
             <div className="flex items-center justify-between mb-1.5">
               <p className="text-sm font-semibold text-text-primary">④ ZCode 桥模式（可选）</p>
