@@ -42,6 +42,78 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
   const redoStack = useRef<string[]>([])
   const lastSnapshotTime = useRef(0)
 
+  /** 可视化模式下保存 contentEditable 光标位置（跨 innerHTML 重写恢复用） */
+  const saveVisualSelection = useCallback(() => {
+    const el = visualRef.current
+    const sel = window.getSelection()
+    if (!el || !sel || !document.contains(el)) return null
+    const range = sel.rangeCount > 0 ? sel.getRangeAt(0) : null
+    if (!range) return null
+    // 用相对 el 的子节点 + 偏移定位
+    const pre = document.createRange()
+    pre.selectNodeContents(el)
+    pre.setEnd(range.startContainer, range.startOffset)
+    const preLen = pre.toString().length
+    const total = el.innerText || ''
+    return {
+      anchorOffset: preLen,
+      focusOffset: preLen + (range.toString().length),
+      totalLen: total.length,
+    }
+  }, [])
+
+  /** 可视化模式下恢复 contentEditable 光标位置 */
+  const restoreVisualSelection = useCallback((info: { anchorOffset: number; focusOffset: number; totalLen: number } | null) => {
+    const el = visualRef.current
+    if (!info || !el || !document.contains(el)) return
+    requestAnimationFrame(() => {
+      if (!el || !document.contains(el)) return
+      const sel = window.getSelection()
+      if (!sel) return
+      const total = el.innerText || ''
+      const anchor = Math.min(info.anchorOffset, total.length)
+      const focus = Math.min(info.focusOffset, total.length)
+      try {
+        const range = document.createRange()
+        const setPos = (r: Range, offset: number) => {
+          let left = offset
+          let node: Node | null = el
+          outer:
+          while (node) {
+            const childNodes: NodeListOf<ChildNode> = node.childNodes
+            for (let i = 0; i < childNodes.length; i++) {
+              const n: ChildNode = childNodes[i]
+              if (n.nodeType === 3) { // text
+                const len = (n as Text).textContent?.length || 0
+                if (left <= len) {
+                  r.setStart(n, left)
+                  r.setEnd(n, left)
+                  return
+                }
+                left -= len
+              } else {
+                node = n
+                continue outer
+              }
+            }
+            break
+          }
+          r.setStart(el, Math.min(left, el.childNodes.length))
+          r.setEnd(el, Math.min(left, el.childNodes.length))
+        }
+        setPos(range, anchor)
+        const range2 = document.createRange()
+        setPos(range2, focus)
+        range.setEnd(range2.endContainer, range2.endOffset)
+        sel.removeAllRanges()
+        sel.addRange(range)
+        el.focus()
+      } catch {
+        // fallback：静默
+      }
+    })
+  }, [])
+
   /** 把当前文本推入撤销栈（防抖：500ms 内只存一次，避免每个字都存） */
   const pushUndo = (current: string) => {
     const now = Date.now()
@@ -74,7 +146,9 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
     setText(md)
     scheduleSave(md)
     if (mode === 'visual' && visualRef.current) {
+      const sel = saveVisualSelection()
       visualRef.current.innerHTML = mdToHtml(md)
+      restoreVisualSelection(sel)
     }
   }
 
@@ -97,13 +171,15 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
   const lastBodyUpdate = useRef(0)
   useEffect(() => {
     if (!work?.body) return
-    // 如果 work.updatedAt 比上次记录的新，说明是外部更新（插入/恢复等）
+    // 如果 work.updatedAt 比上次记录的新，说明有更新发生
     if (work.updatedAt && work.updatedAt !== lastBodyUpdate.current) {
       lastBodyUpdate.current = work.updatedAt
-      // 只在 text 跟 work.body 不一致时更新（避免用户正在打字时覆盖）
       if (text !== work.body) {
         setText(work.body)
-        if (mode === 'visual' && visualRef.current) {
+        // ⚠️ 可视化模式下不重写 innerHTML：用户正在编辑 DOM，重写会丢光标
+        // 即使 htmlToMd(innerHTML) !== work.body（比如格式归一化导致微差），
+        // 也不应覆盖用户刚输入的内容。只在非可视化模式才同步 DOM。
+        if (mode !== 'visual' && visualRef.current) {
           visualRef.current.innerHTML = mdToHtml(work.body)
         }
       }
