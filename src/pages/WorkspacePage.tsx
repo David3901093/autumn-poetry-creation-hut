@@ -59,6 +59,7 @@ const InventoryPanel = lazy(() => import('../components/items/InventoryPanel'))
 const StoryTimelinePanel = lazy(() => import('../components/timeline/StoryTimelinePanel'))
 const SceneVerifyPanel = lazy(() => import('../components/scene/SceneVerifyPanel'))
 const WorldGroupOverview = lazy(() => import('../components/world-group/WorldGroupOverview'))
+const HelpPanel = lazy(() => import('../components/system/HelpPanel'))
 import { useLocationStore } from '../stores/location'
 import { useWorldGroupStore } from '../stores/world-group'
 
@@ -262,6 +263,8 @@ export default function WorkspacePage() {
       // ── 设置区 ─────────────────────────────────────────────────────
       case 'version-history':
         return <VersionHistoryPanel project={project} />
+      case 'help':
+        return <HelpPanel />
       case 'import-doc':
         return <ImportDocPanel project={project} onNavigate={(m) => { setActiveModule(m); setEditorNodeId(null) }} />
       case 'settings':

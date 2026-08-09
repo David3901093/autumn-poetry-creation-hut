@@ -9,75 +9,76 @@ import {
 } from 'lucide-react'
 
 /**
- * Phase 4 起的侧边栏模块 ID。
- * 一个叶子 = 一个 panel。新加的占位叶子也在这里登记。
+ * Sidebar module IDs starting from Phase 4.
+ * Each leaf = one panel. Placeholder leaves are also registered here.
  */
 export type SidebarModule =
-  // 著作信息
+  // Project info
   | 'info'
   | 'references'
-  | 'inspiration'              // Phase 26.4 — 灵感反推
+  | 'inspiration'              // Phase 26.4 — inspiration reverse-engineering
 
-  // 设定库
-  | 'world-overview'        // Phase 25.4 — 世界总览（多世界）
-  | 'world-rules'           // Phase 32 — 真实与幻想
-  | 'worldview-origin'      // 占位 (P5)
-  | 'worldview-natural'     // 占位 (P5)
-  | 'worldview-humanity'    // 占位 (P6)
-  | 'story-design'          // = 旧 story-core
-  | 'characters'            // 角色生成
-  | 'characters-main'       // 主要角色
-  | 'characters-minor'      // 占位 (P7)
-  | 'characters-npc'        // 占位 (P7)
-  | 'characters-extra'      // 占位 (P7)
-  | 'relations'             // 关系网
-  | 'geography'             // 地理环境（legacy）
-  | 'locations'             // 重要地点（Phase 25.3）
-  | 'history'               // 历史年表
-  // 'codex' 独立侧栏入口已于 C4 移除：词条改在「自然环境」「人文环境」面板内就地编辑
+  // Settings library
+  | 'world-overview'        // Phase 25.4 — world overview (multi-world)
+  | 'world-rules'           // Phase 32 — reality vs fantasy
+  | 'worldview-origin'      // placeholder (P5)
+  | 'worldview-natural'     // placeholder (P5)
+  | 'worldview-humanity'    // placeholder (P6)
+  | 'story-design'          // = old story-core
+  | 'characters'            // character generation
+  | 'characters-main'       // main characters
+  | 'characters-minor'      // placeholder (P7)
+  | 'characters-npc'        // placeholder (P7)
+  | 'characters-extra'      // placeholder (P7)
+  | 'relations'             // relationship network
+  | 'geography'             // geography (legacy)
+  | 'locations'             // key locations (Phase 25.3)
+  | 'history'               // historical timeline
+  // standalone 'codex' sidebar entry removed in C4: entries edited inline in natural/humanity panels
 
-  // 创作区
+  // Writing area
   | 'rules'
   | 'outline'
-  | 'character-driven-plot'  // Phase 26.3 — 角色驱动剧情
-  | 'detailed-outline'      // 占位 (P8)
-  | 'chapters-list'         // 占位 (P8)
+  | 'detailed-outline'      // detailed outline: scene-level chapter breakdown
+  | 'character-driven-plot'  // Phase 26.3 — character-driven plot
+  | 'chapters-list'         // placeholder (P8)
   | 'editor'
   | 'foreshadow'
-  | 'style-learning'        // FB-5 自适应文风学习
+  | 'style-learning'        // FB-5 adaptive style learning
 
-  // 作品学习（一级）
+  // Master studies (top-level)
   | 'master-studies'
 
-  // 提示词库（一级）
+  // Prompt library (top-level)
   | 'prompts'
 
-  // 设置区
-  | 'version-history'       // 占位 (P9)
-  | 'import-doc'            // 占位 (P10)
-  | 'export'                // = DataManagementPanel (export 入口)
-  | 'usage-stats'           // = UsageStatsPage（AI 消耗统计）
+  // Settings area
+  | 'version-history'       // placeholder (P9)
+  | 'help'                // help panel
+  | 'import-doc'            // placeholder (P10)
+  | 'export'                // = DataManagementPanel (export entry)
+  | 'usage-stats'           // = UsageStatsPage (AI consumption stats)
   | 'settings'              // = AIConfigPanel
-  | 'data-management'       // 数据管理
+  | 'data-management'       // data management
 
-  // 状态表（A1）
+  // State table (A1)
   | 'state-table'
 
-  // 物品栏（Phase 25.5.2-b）
+  // Inventory (Phase 25.5.2-b)
   | 'inventory'
 
-  // 故事进程年表（Phase 25.5.2-a）
+  // Story timeline (Phase 25.5.2-a)
   | 'story-timeline'
 
-  // 场景考证（Phase 27.2a）
+  // Scene verification (Phase 27.2a)
   | 'scene-verify'
 
-  // 全局故事线（Phase B）
+  // Global story arc (Phase B)
   | 'story-arc'
 
-  // 世界地图（Phase 20）
+  // World map (Phase 20)
   | 'world-map'
-  // legacy aliases，路由仍兼容但不再出现在 sidebar
+  // legacy aliases: routes still compatible but no longer appear in sidebar
   | 'power-system'
   | 'story-core' | 'backup'
 
@@ -92,7 +93,7 @@ export interface TreeLeaf {
 
 export interface TreeBranch {
   kind: 'branch'
-  /** 折叠状态 key，需保证唯一 */
+  /** Collapse state key, must be unique */
   branchId: string
   label: string
   icon?: ComponentType<{ className?: string }>
@@ -102,17 +103,17 @@ export interface TreeBranch {
 export type TreeNode = TreeLeaf | TreeBranch
 
 export interface TreeSection {
-  /** section 标识，section 一级也可能是个直接叶子（如 提示词库） */
+  /** Section identifier; top-level sections may also be direct leaves (e.g. prompt library) */
   sectionId: string
   label: string
   icon?: ComponentType<{ className?: string }>
-  /** 一级直接是叶子（提示词库）—— 单击进入对应 panel */
+  /** Top-level direct leaf (prompt library) — single click enters the panel */
   rootLeaf?: TreeLeaf
-  /** 否则有树形结构 */
+  /** Otherwise has tree structure */
   children?: TreeNode[]
 }
 
-// ── 数据 ─────────────────────────────────────────────────────────────
+// ── Data ─────────────────────────────────────────────────────────────
 
 const leaf = (id: SidebarModule, label: string, icon: ComponentType<{ className?: string }>): TreeLeaf =>
   ({ kind: 'leaf', id, label, icon })
@@ -169,6 +170,7 @@ export const NAV_TREE: TreeSection[] = [
     children: [
       leaf('rules',            '创作规则', Ruler),
       leaf('outline',          '大纲',     BookOpen),
+      leaf('detailed-outline',   '细纲',     ClipboardList),
       leaf('character-driven-plot', '角色驱动', Drama),
       leaf('story-arc',        '故事线',   GitBranch),
       leaf('chapters-list',    '章节',     FilePen),
@@ -193,6 +195,7 @@ export const NAV_TREE: TreeSection[] = [
     label: '设置区',
     children: [
       leaf('version-history',  '版本历史', History),
+      leaf('help',             '使用帮助', BookOpen),
       leaf('import-doc',       '导入',     Upload),
       leaf('export',           '导出',     Download),
       leaf('usage-stats',      '消耗统计', Coins),

@@ -1,34 +1,34 @@
 /**
- * 提示词模板系统类型定义
+ * Prompt template system type definitions
  *
- * Phase 1 落地范围：把硬编码 prompts 下沉到 IndexedDB。
- * 详见 docs/09-REDESIGN-INTEGRATION-PLAN.md 第三章 与
+ * Phase 1 scope: sink hardcoded prompts into IndexedDB.
+ * See docs/09-REDESIGN-INTEGRATION-PLAN.md ch.3 and
  *      docs/playbooks/PHASE-01-prompt-infrastructure.md
  */
 
-/** 提示词模块标识 — Phase 1 当前用到的全集 */
+/** Prompt module identifier — full set used in Phase 1 */
 export type PromptModuleKey =
-  // 世界观
+  // Worldview
   | 'worldview.dimension'
-  // 角色
- | 'character.generate'
- | 'character.dimension'
- | 'character.supplement'
- // 大纲
+  // Characters
+  | 'character.generate'
+  | 'character.dimension'
+  | 'character.supplement'
+  // Outline
   | 'outline.volume'
   | 'outline.chapter'
-  // 章节正文
+  // Chapter body
   | 'chapter.content'
   | 'chapter.continue'
   | 'chapter.polish'
   | 'chapter.expand'
   | 'chapter.de-ai'
-  // 伏笔
+  // Foreshadow
   | 'foreshadow.generate'
-  // 地理 / 概念地图
+  // Geography / concept map
   | 'geography.concept-map'
   | 'geography.image-map-prompt'
-  // —— 后续 Phase 启用 ——
+  // —— Future phases ——
   | 'worldview.generate'
   | 'story.generate'
   | 'rules.generate'
@@ -39,71 +39,74 @@ export type PromptModuleKey =
   | 'import.parse-all'
   | 'import.parse-chunk'
   | 'import.merge-characters'
-  // —— Phase 30.2 角色关系提取 ——
+  // —— Phase 30.2 relationship extraction ——
   | 'relation.extract'
-  // —— Phase 26.3 角色驱动剧情 ——
+  // —— Phase 26.3 character-driven plot ——
   | 'plot.character-driven'
-  // —— Phase 26.4 灵感反推 ——
+  // —— Phase 26.4 inspiration reverse-engineering ——
   | 'inspiration.reverse'
   | 'inspiration.reverse.multiworld'
-  // —— Phase 25.4 多世界 ——
+  // —— Phase 25.4 multi-world ——
   | 'world-group.suggest'
   | 'world-group.expand'
-  // —— Phase 25.5.2-b 物品栏 ——
+  // —— Phase 25.5.2-b inventory ——
   | 'inventory.extract'
-  // —— C-1/C-2 通用词条拆分 ——
+  // —— C-1/C-2 codex splitting ——
   | 'codex.extract'
-  // —— C-6 重要地点提取 ——
+  // —— C-6 key location extraction ——
   | 'location.extract'
   | 'codex.extract'
   | 'location.extract'
-  // —— Phase 25.5.2-a 故事进程年表 ——
+  // —— Phase 25.5.2-a story timeline ——
   | 'story-timeline.extract'
-  // —— Phase 27.2a 场景考证 ——
+  // —— Phase 27.2a scene verification ——
   | 'scene.verify'
-  // —— H1.5 历史年表双 agent ——
+  // —— H1.5 history timeline dual agent ——
   | 'history.consult'
   | 'history.storm'
-  // —— FB-5 自适应文风学习 ——
+  // —— FB-5 adaptive style learning ——
   | 'style.learn'
+  // —— Consistency review / writing insight ——
+  | 'review.consistency'
+  | 'insight.writer'
 
-/** 模板可调参数定义（Phase 12） */
+/** Template parameter definitions (Phase 12) */
 export interface PromptParameter {
-  /** 在模板里用 {{key}} 插入；usesXxx 用于条件块 */
+  /** Inserted as {{key}} in template; usesXxx for conditional blocks */
   key: string
-  /** UI 显示名 */
+  /** UI display name */
   label: string
-  /** 类型：select 下拉 / slider 滑块 / number 数字 / text 文本 / boolean 开关 */
+  /** Type: select dropdown / slider / number / text / boolean toggle */
   type: 'select' | 'slider' | 'number' | 'text' | 'boolean'
-  /** select 类型的可选项（label 与 value 同） */
+  /** Options for select type (label equals value) */
   options?: string[]
-  /** slider/number 范围 */
+  /** Slider/number range */
   min?: number
   max?: number
   step?: number
-  /** slider 专用:上限动态取「当前所选模型的最大输出」(换算字数),覆盖 max。用于字数类滑块,放开写死的低天花板。 */
+  /** Slider-only: dynamically takes the currently selected model's max output (converted to chars), overriding max. Used for word-count sliders. */
   maxFromModelOutput?: boolean
-  /** 默认值（按 type 决定） */
+  /** Default value (determined by type) */
   default: string | number | boolean
-  /** 短描述（鼠标悬停或副标题展示） */
+  /** Short description (hover or subtitle display) */
   description?: string
-  /** 用户是否可关闭（关闭后不传给 AI，对应 {{#if usesXxx}} 条件） */
+  /** Whether user can disable (if disabled, not passed to AI; maps to {{#if usesXxx}} conditional) */
   optional?: boolean
 }
 
-/** 单条示例（Phase 12 加，P15 启用 UI） */
+/** Single example (added in Phase 12, UI enabled in P15) */
 export interface PromptExample {
   id: string
   text: string
-  /** 1-5 评分；用户标记的好/坏程度 */
+  /** 1-5 rating; user-marked good/bad degree */
   rating?: number
   source: 'system' | 'ai-generated' | 'user-marked'
-  /** 备注 */
+  /** Note */
   note?: string
   createdAt: number
 }
 
-/** 提示词模板表行 */
+/** Prompt template table row */
 export interface PromptTemplate {
   id?: number
   scope: 'system' | 'user'
@@ -121,69 +124,69 @@ export interface PromptTemplate {
   parentId?: number
   isActive: boolean
 
-  // ── Phase 12 新增字段（全部可选，向后兼容） ────────────────────────────
-  /** 是否标记为"默认推荐" — UI 显示徽章 */
+  // ── Phase 12 new fields (all optional, backward-compatible) ───────────────────────
+  /** Marked as "default recommendation" — UI badge */
   isDefault?: boolean
-  /** 所属题材包（如 ['xuanhuan'] ['yanqing']）；空则为通用包 */
+  /** Genre pack membership (e.g. ['xuanhuan'] ['yanqing']); empty = generic */
   genres?: string[]
-  /** 模板可调参数（滑块 / 选项 / 数字 等） */
+  /** Template parameters (sliders / options / numbers, etc.) */
   parameters?: PromptParameter[]
-  /** 好例子 / 坏例子（few-shot 用，P15 启用 UI） */
+  /** Good/bad examples (few-shot, UI enabled in P15) */
   examples?: {
     good?: PromptExample[]
     bad?: PromptExample[]
   }
-  /** 短篇模式标识（短篇 / 中篇 / 长篇）— 影响默认参数 */
+  /** Length mode marker (short / medium / long) — affects default params */
   lengthMode?: 'short' | 'medium' | 'long'
 
   createdAt: number
   updatedAt: number
 }
 
-/** 渲染时传入的变量字典 — 所有可能用到的字段一次性列出 */
+/** Variable dictionary passed at render time — all possible fields listed at once */
 export interface PromptVariableContext {
-  // 项目级
+  // Project-level
   projectName?: string
   genres?: string
   description?: string
-  // 世界观
+  // Worldview
   worldOrigin?: string
   naturalEnv?: string
   humanityEnv?: string
   worldContext?: string
   existingWorldview?: string
-  // 故事
+  // Story
   storyCore?: string
-  // 角色
+  // Characters
   characters?: string
   existingCharacters?: string
   characterName?: string
   characterInfo?: string
-  // 创作规则
+  // Writing rules
   rules?: string
-  // 大纲
+  // Outline
   volumeTitle?: string
   volumeSummary?: string
   prevVolumeSummary?: string
   targetWordCount?: number
   estimatedVolumes?: number | string
-  // 章节
+  // Chapter
   chapterTitle?: string
   chapterSummary?: string
   previousChapterEnding?: string
   existingContent?: string
-  // 编辑/润色
+  // Edit/polish
   text?: string
   instruction?: string
-  // 伏笔
+  // Foreshadow
   existingForeshadows?: string
-  // 概念地图
+  // Concept map
   overview?: string
   locationList?: string
   locationNames?: string
   locationTypes?: string
   imageStyle?: string
-  // 通用
+  // General
   dimension?: string
   categoryName?: string
   fieldSchema?: string
@@ -193,6 +196,6 @@ export interface PromptVariableContext {
   allowedTags?: string
   knownItemNames?: string
   userHint?: string
-  // 兜底（任意自定义键）
+  // Fallback (any custom key)
   [extra: string]: string | number | undefined
 }
