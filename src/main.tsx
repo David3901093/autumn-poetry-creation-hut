@@ -108,7 +108,7 @@ async function bootstrap() {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <ErrorBoundary>
-        <BrowserRouter basename="/autumn">
+        <BrowserRouter basename="/">
           <ToastProvider>
             <DialogProvider>
               <App />
