@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react'
-import { Plus, Upload, Download, Layers, FileText, Workflow } from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
 import type { PromptTemplate } from '../../../lib/types/prompt'
 import type { Project } from '../../../lib/types'
@@ -141,7 +140,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
               : 'border-transparent text-text-secondary hover:text-text-primary'
           }`}
         >
-          <FileText className="w-3.5 h-3.5" /> 模板
+          模板
         </button>
         <button
           onClick={() => setTab('workflows')}
@@ -151,7 +150,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
               : 'border-transparent text-text-secondary hover:text-text-primary'
           }`}
         >
-          <Workflow className="w-3.5 h-3.5" /> 工作流
+          工作流
         </button>
       </div>
 
@@ -210,7 +209,6 @@ function PromptTemplatesView({
       {/* 题材包切换器（一级显著位置） */}
       <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-border flex-shrink-0 bg-bg-elevated/30">
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <Layers className="w-4 h-4 text-accent flex-shrink-0" />
           <span className="text-xs text-text-secondary flex-shrink-0">题材包</span>
           <select
             value={genrePack}
@@ -245,24 +243,24 @@ function PromptTemplatesView({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleNew}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/10 text-accent text-sm rounded hover:bg-accent/20"
-          >
-            <Plus className="w-3.5 h-3.5" /> 新建
-          </button>
-          <button
-            onClick={handleImportClick}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
-          >
-            <Upload className="w-3.5 h-3.5" /> 导入
-          </button>
-          <button
-            onClick={handleExportAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
-          >
-            <Download className="w-3.5 h-3.5" /> 导出全部
-          </button>
+            <button
+              onClick={handleNew}
+              className="px-3 py-1.5 bg-accent/10 text-accent text-sm rounded hover:bg-accent/20"
+            >
+              + 新建
+            </button>
+            <button
+              onClick={handleImportClick}
+              className="px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
+            >
+              导入
+            </button>
+            <button
+              onClick={handleExportAll}
+              className="px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
+            >
+              导出全部
+            </button>
           <input
             ref={fileInputRef}
             type="file"

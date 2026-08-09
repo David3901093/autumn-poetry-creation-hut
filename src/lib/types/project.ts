@@ -10,71 +10,53 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
 }
 
 /**
- * 流派标签（多选字符串，取代旧的单选 NovelGenre 枚举）
- * 参考起点、纵横、晋江分类体系
+ * 严肃文学流派标签（多选字符串）
+ * 参考茅盾文学奖、鲁迅文学奖、纯文学出版界的常用分类
+ * 覆盖现实主义 / 历史 / 革命 / 乡土 / 家族 / 先锋 / 女性 / 心理 / 寓言 / 实验
  */
 export const GENRE_OPTIONS = [
-  // 玄幻
-  { group: '玄幻', value: 'xuanhuan',       label: '玄幻' },
-  { group: '玄幻', value: 'dongfang',       label: '东方玄幻' },
-  { group: '玄幻', value: 'yishi',          label: '异世大陆' },
-  { group: '玄幻', value: 'wangchao',       label: '王朝争霸' },
-  { group: '玄幻', value: 'gaowu',          label: '高武世界' },
-  // 仙侠
-  { group: '仙侠', value: 'xianxia',        label: '仙侠' },
-  { group: '仙侠', value: 'xiuzhen',        label: '修真文明' },
-  { group: '仙侠', value: 'huanxiu',        label: '幻想修仙' },
-  { group: '仙侠', value: 'gudian',         label: '古典仙侠' },
-  // 武侠
-  { group: '武侠', value: 'wuxia',          label: '武侠' },
-  { group: '武侠', value: 'chuantong',      label: '传统武侠' },
-  { group: '武侠', value: 'xiandaiwu',      label: '现代武侠' },
-  // 科幻
-  { group: '科幻', value: 'kehuan',         label: '科幻' },
-  { group: '科幻', value: 'xingji',         label: '星际战争' },
-  { group: '科幻', value: 'weilai',         label: '未来世界' },
-  { group: '科幻', value: 'shikong',        label: '时空穿梭' },
-  { group: '科幻', value: 'chaoji',         label: '超级科技' },
-  { group: '科幻', value: 'moshi',          label: '末世危机' },
-  // 奇幻
-  { group: '奇幻', value: 'qihuan',         label: '奇幻' },
-  { group: '奇幻', value: 'xifang',         label: '西方魔幻' },
-  { group: '奇幻', value: 'shishi',         label: '史诗奇幻' },
-  { group: '奇幻', value: 'heian',          label: '黑暗奇幻' },
-  // 都市
-  { group: '都市', value: 'dushi',          label: '都市' },
-  { group: '都市', value: 'dushenghuo',     label: '都市生活' },
-  { group: '都市', value: 'duyineng',       label: '都市异能' },
-  { group: '都市', value: 'yule',           label: '娱乐明星' },
-  { group: '都市', value: 'shangzhan',      label: '商战职场' },
-  { group: '都市', value: 'yishu',          label: '异术超能' },
-  // 历史
-  { group: '历史', value: 'lishi',          label: '历史' },
-  { group: '历史', value: 'jiakong',        label: '架空历史' },
-  { group: '历史', value: 'zhuanji',        label: '历史传记' },
-  { group: '历史', value: 'songmingqing',   label: '两宋元明' },
-  { group: '历史', value: 'qinhan',         label: '秦汉三国' },
-  // 游戏
-  { group: '游戏', value: 'youxi',          label: '游戏' },
-  { group: '游戏', value: 'youxiyijie',     label: '游戏异界' },
-  { group: '游戏', value: 'dianjing',       label: '电子竞技' },
-  { group: '游戏', value: 'xuni',           label: '虚拟网游' },
-  // 轻小说
-  { group: '轻小说', value: 'qingxiaoshuo', label: '轻小说' },
-  { group: '轻小说', value: 'riben',        label: '日系轻小说' },
-  { group: '轻小说', value: 'xueyuan',      label: '校园青春' },
+  // 现实主义
+  { group: '现实主义', value: 'realism',            label: '现实主义' },
+  { group: '现实主义', value: 'criticism',          label: '批判现实' },
+  { group: '现实主义', value: 'everyday',           label: '日常叙事' },
+  { group: '现实主义', value: 'social',             label: '社会问题' },
+  // 历史文学
+  { group: '历史', value: 'historical',             label: '历史文学' },
+  { group: '历史', value: 'biography',              label: '传记小说' },
+  { group: '历史', value: 'archaeology',            label: '考据小说' },
+  // 革命 / 时代
+  { group: '时代', value: 'revolution',             label: '革命文学' },
+  { group: '时代', value: 'reform',                 label: '改革文学' },
+  { group: '时代', value: 'epoch',                  label: '时代变迁' },
+  // 乡土 / 家族
+  { group: '乡土', value: 'rural',                  label: '乡土文学' },
+  { group: '乡土', value: 'family',                 label: '家族史诗' },
+  { group: '乡土', value: 'local',                  label: '地方志' },
+  // 先锋 / 实验
+  { group: '先锋', value: 'avantgarde',             label: '先锋小说' },
+  { group: '先锋', value: 'experimental',           label: '实验叙事' },
+  { group: '先锋', value: 'postmodern',             label: '后现代' },
+  { group: '先锋', value: 'streamofconsciousness',  label: '意识流' },
+  // 女性
+  { group: '女性', value: 'feminine',               label: '女性写作' },
+  { group: '女性', value: 'gender',                 label: '性别叙事' },
+  // 心理 / 寓言
+  { group: '心理', value: 'psychological',          label: '心理小说' },
+  { group: '心理', value: 'allegory',               label: '寓言小说' },
+  { group: '心理', value: 'existential',            label: '存在主义' },
+  { group: '心理', value: 'surrealism',             label: '魔幻现实' },
+  // 推理 / 悬疑（严肃向）
+  { group: '推理', value: 'detection',              label: '侦探推理' },
+  { group: '推理', value: 'suspense',               label: '悬疑文学' },
   // 其他
-  { group: '其他', value: 'xuanyi',         label: '悬疑灵异' },
-  { group: '其他', value: 'zhentan',        label: '侦探推理' },
-  { group: '其他', value: 'kongbu',         label: '恐怖惊悚' },
-  { group: '其他', value: 'other',          label: '其他' },
+  { group: '其他', value: 'other',                  label: '其他' },
 ] as const
 
 /** 旧的单选类型（保留兼容性） */
 export type NovelGenre = string
 
 /** 创作模式 */
-export type CreativeMode = 'fantasy' | 'historical'
+export type CreativeMode = 'literary' | 'genre' | 'historical'
 
 /** 项目 */
 export interface Project {
@@ -102,7 +84,7 @@ export interface Project {
   methodologyId?: string
 
   // ── PHASE-H4 新字段 ──
-  /** 创作模式：fantasy=玄幻/幻想模式，historical=历史/考证模式 */
+  /** 创作模式：literary=严肃文学模式，genre=通俗文学模式，historical=历史/考证模式 */
   creativeMode?: CreativeMode
 
   // ── Phase 25.4 多世界 ──

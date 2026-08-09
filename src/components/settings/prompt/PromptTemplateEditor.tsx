@@ -1,7 +1,4 @@
 import { useState, useEffect, useMemo } from 'react'
-import {
-  Save, Trash2, Copy, Download, CheckCircle2, Lock, Plus, X,
-} from 'lucide-react'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../../../lib/ai/prompt-engine'
 import { PREVIEW_VARS } from '../../../lib/ai/prompt-preview-vars'
@@ -153,7 +150,6 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
           <div className="flex-1 min-w-0">
             {isSystem ? (
               <div className="flex items-center gap-2">
-                <Lock className="w-4 h-4 text-text-muted" />
                 <h3 className="text-base font-semibold text-text-primary truncate">{draft.name}</h3>
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning">系统</span>
                 {draft.isDefault && (
@@ -215,37 +211,37 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
             <button
               onClick={handleSave}
               disabled={!dirty}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-bg-base text-sm rounded hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 bg-accent text-bg-base text-sm rounded hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <Save className="w-3.5 h-3.5" /> 保存{dirty && ' *'}
+              保存{dirty && ' *'}
             </button>
           )}
           {!draft.isActive && (
             <button
               onClick={handleSetActive}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-success/10 text-success text-sm rounded hover:bg-success/20"
+              className="px-3 py-1.5 bg-success/10 text-success text-sm rounded hover:bg-success/20"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" /> 设为激活
+              设为激活
             </button>
           )}
           <button
             onClick={handleClone}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
+            className="px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
           >
-            <Copy className="w-3.5 h-3.5" /> 克隆
+            克隆
           </button>
           <button
             onClick={handleExport}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
+            className="px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
           >
-            <Download className="w-3.5 h-3.5" /> 导出
+            导出
           </button>
           {!isSystem && (
             <button
               onClick={handleDelete}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-error/10 text-error text-sm rounded hover:bg-error/20 ml-auto"
+              className="px-3 py-1.5 bg-error/10 text-error text-sm rounded hover:bg-error/20 ml-auto"
             >
-              <Trash2 className="w-3.5 h-3.5" /> 删除
+              删除
             </button>
           )}
         </div>
@@ -305,9 +301,9 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
           {!isSystem && (
             <button
               onClick={addVariable}
-              className="flex items-center gap-1 px-2 py-1 text-xs bg-bg-hover text-text-primary rounded hover:bg-bg-elevated"
+              className="px-2 py-1 text-xs bg-bg-hover text-text-primary rounded hover:bg-bg-elevated"
             >
-              <Plus className="w-3 h-3" /> 添加
+              + 添加
             </button>
           )}
         </div>
@@ -322,9 +318,7 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
             >
               {v}
               {!isSystem && (
-                <button onClick={() => removeVariable(v)} className="hover:text-error">
-                  <X className="w-3 h-3" />
-                </button>
+                <button onClick={() => removeVariable(v)} className="ml-1 hover:text-error">✕</button>
               )}
             </span>
           ))}

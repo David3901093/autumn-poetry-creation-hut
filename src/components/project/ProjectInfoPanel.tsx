@@ -181,7 +181,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
                 🌐 多世界模式
               </div>
               <p className="text-xs text-text-muted mt-0.5">
-                适用于诸天流/无限流/快穿/修仙多界等题材，开启后可为每个世界创建独立的世界观、力量体系、地理和角色设定
+                适用于多时空叙事/平行世界/系列作等复杂结构，开启后可为每个世界创建独立的世界观、地理和角色设定
               </p>
             </div>
             <button

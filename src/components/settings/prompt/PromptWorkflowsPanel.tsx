@@ -1,8 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import {
-  Play, Trash2, Copy, ArrowRight,
-  Upload, Download, Plus, Edit3,
-} from 'lucide-react'
 import { useWorkflowStore } from '../../../stores/workflow'
 import type { PromptWorkflowStep } from '../../../lib/types/workflow'
 import type { Project } from '../../../lib/types'
@@ -132,21 +128,21 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={handleNew}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/10 text-accent text-xs rounded hover:bg-accent/20"
+            className="px-3 py-1.5 bg-accent/10 text-accent text-xs rounded hover:bg-accent/20"
           >
-            <Plus className="w-3.5 h-3.5" /> 新建
+            + 新建
           </button>
           <button
             onClick={handleImportClick}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-xs rounded hover:bg-bg-elevated"
+            className="px-3 py-1.5 bg-bg-hover text-text-primary text-xs rounded hover:bg-bg-elevated"
           >
-            <Upload className="w-3.5 h-3.5" /> 导入
+            导入
           </button>
           <button
             onClick={handleExportAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-xs rounded hover:bg-bg-elevated"
+            className="px-3 py-1.5 bg-bg-hover text-text-primary text-xs rounded hover:bg-bg-elevated"
           >
-            <Download className="w-3.5 h-3.5" /> 导出全部
+            导出全部
           </button>
           <input
             ref={fileInputRef}
@@ -180,32 +176,30 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <button
                     onClick={() => setRunningId(w.id!)}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-accent text-white text-xs rounded hover:bg-accent-hover"
+                    className="px-3 py-1.5 bg-accent text-white text-xs rounded hover:bg-accent-hover"
                   >
-                    <Play className="w-3 h-3" /> 运行
+                    运行
                   </button>
                   {w.scope === 'user' && (
                     <button
                       onClick={() => setEditingId(w.id!)}
-                      className="p-1.5 text-text-muted hover:text-text-primary"
-                      title="编辑"
+                      className="px-2 py-1.5 text-xs text-text-muted hover:text-text-primary rounded hover:bg-bg-hover"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
+                      编辑
                     </button>
                   )}
                   <button
                     onClick={() => cloneWorkflow(w.id!)}
-                    className="p-1.5 text-text-muted hover:text-text-primary"
-                    title="克隆"
+                    className="px-2 py-1.5 text-xs text-text-muted hover:text-text-primary rounded hover:bg-bg-hover"
                   >
-                    <Copy className="w-3.5 h-3.5" />
+                    克隆
                   </button>
                   {w.scope === 'user' && (
                     <button
                       onClick={() => { void handleRemove(w.id!, w.name) }}
-                      className="p-1.5 text-text-muted hover:text-error"
+                      className="px-2 py-1.5 text-xs text-text-muted hover:text-error rounded hover:bg-bg-hover"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      删除
                     </button>
                   )}
                 </div>
@@ -218,7 +212,7 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
                     <span className="px-2 py-0.5 bg-bg-elevated text-text-secondary rounded">
                       {i + 1}. {s.label}
                     </span>
-                    {i < w.steps.length - 1 && <ArrowRight className="w-3 h-3 text-text-muted" />}
+                    {i < w.steps.length - 1 && <span className="text-text-muted">→</span>}
                   </span>
                 ))}
               </div>

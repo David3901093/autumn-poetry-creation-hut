@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { ChevronRight, ChevronDown, Star, User } from 'lucide-react'
 import type { PromptTemplate } from '../../../lib/types/prompt'
 
 /** moduleKey 的 UI 分组规则：第一个 . 之前的部分 */
@@ -88,9 +87,7 @@ export default function PromptTemplateList({ templates, selectedId, onSelect }: 
               onClick={() => toggle(groupKey)}
               className="w-full flex items-center gap-1.5 px-3 py-1.5 text-xs text-text-secondary hover:bg-bg-hover"
             >
-              {isCollapsed
-                ? <ChevronRight className="w-3 h-3" />
-                : <ChevronDown className="w-3 h-3" />}
+              <span className="select-none text-[10px] leading-none">{isCollapsed ? '▸' : '▾'}</span>
               <span className="text-base">{meta.emoji}</span>
               <span className="font-medium">{meta.label}</span>
               <span className="ml-auto text-text-muted">{items.length}</span>
@@ -133,11 +130,6 @@ function TemplateRow({
           : 'border-transparent text-text-secondary hover:bg-bg-hover hover:text-text-primary'
       }`}
     >
-      {/* scope 图标 */}
-      {template.scope === 'system'
-        ? <Star className="w-3.5 h-3.5 mt-0.5 text-warning flex-shrink-0" />
-        : <User className="w-3.5 h-3.5 mt-0.5 text-info flex-shrink-0" />}
-
       <div className="flex-1 min-w-0">
         <div className="truncate flex items-center gap-1.5">
           <span className="text-xs text-text-muted">[{subLabel}]</span>

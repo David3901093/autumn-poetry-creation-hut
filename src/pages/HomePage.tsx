@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { X, ChevronDown, ChevronRight } from 'lucide-react'
+import { X, ChevronDown } from 'lucide-react'
 import { useProjectStore } from '../stores/project'
 import { useEssayWorkStore } from '../stores/essay-work'
 import { useEssayConfigStore } from '../stores/essay-config'
@@ -441,7 +441,7 @@ export default function HomePage() {
                       {isDeleting ? '确认' : '删除'}
                     </button>
 
-                    <ChevronRight className="w-4 h-4 text-text-muted opacity-0 group-hover:opacity-100 flex-shrink-0 transition-opacity" />
+                    <span className="flex-shrink-0 text-text-muted opacity-0 group-hover:opacity-100 ml-2 select-none" style={{ fontFamily: 'var(--font-mono)' }}>→</span>
                   </div>
                 )
               })}
