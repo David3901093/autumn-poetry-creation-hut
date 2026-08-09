@@ -327,9 +327,9 @@ function NaturalResourcesEditor({ naturalResources, setNaturalResources, save }:
   save: (patch: Record<string, unknown>) => void
 }) {
   const rows: { key: keyof NaturalResources; label: string; placeholder: string }[] = [
-    { key: 'rareCreatures', label: '🦅 珍禽异兽 / 牲畜', placeholder: '例：玄龟 / 火凤 / 战马 / 耕牛 ...' },
-    { key: 'herbs',         label: '🌿 灵药 / 粮食作物', placeholder: '例：千年雪莲 / 灵参 / 稻麦 ...' },
-    { key: 'minerals',      label: '💎 矿石 / 金属',     placeholder: '例：玄铁 / 灵石 / 盐铁矿 ...' },
+    { key: 'rareCreatures', label: '🦅 珍禽异兽 / 牲畜', placeholder: '例：玄龟 / 雪雕 / 战马 / 耕牛 ...' },
+    { key: 'herbs',         label: '🌿 珍稀植物 / 粮食作物', placeholder: '例：雪莲 / 人参 / 稻麦 ...' },
+    { key: 'minerals',      label: '💎 矿石 / 金属',     placeholder: '例：玄铁 / 白银 / 盐铁矿 ...' },
     { key: 'others',        label: '✨ 其他特产',         placeholder: '例：神木 / 蜀锦 / 茶叶 ...' },
   ]
 

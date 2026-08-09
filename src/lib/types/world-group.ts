@@ -5,17 +5,17 @@
 /** 世界组类型 */
 export type WorldGroupType =
   | 'primary'      // 主世界（每项目有且仅有一个）
-  | 'traversal'    // 穿越目标（诸天流）
-  | 'instance'     // 副本世界（无限流）
+  | 'traversal'    // 穿越目标（跨时空）
+  | 'instance'     // 独立世界（关卡/副本）
   | 'parallel'     // 平行世界
-  | 'ascension'    // 上界/高维（修仙多界）
+  | 'ascension'    // 上界/高维（层级递进）
   | 'custom'       // 自定义
 
 /** 世界组 — 一组独立的世界观设定 */
 export interface WorldGroup {
   id?: number
   projectId: number
-  /** 世界组名称（如"斗破世界"、"遮天世界"） */
+  /** 世界组名称（如"雪国世界"、"雾都世界"） */
   name: string
   /** 世界组描述 */
   description: string
@@ -87,7 +87,7 @@ export const WORLD_GROUP_TYPE_LABELS: Record<WorldGroupType, string> = {
 /** 世界关系类型标签 */
 export const WORLD_LINK_TYPE_LABELS: Record<WorldGroupLinkType, string> = {
   portal: '传送门',
-  ascension: '飞升通道',
+  ascension: '跃迁通道',
   summon: '召唤',
   branch: '分支点',
   return: '回归通道',

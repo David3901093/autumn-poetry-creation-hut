@@ -55,7 +55,7 @@ function formatNaturalResources(nr: Worldview['naturalResources']): string {
   if (!nr) return ''
   const parts = [
     nr.rareCreatures && `珍禽异兽：${nr.rareCreatures.slice(0, 80)}`,
-    nr.herbs && `灵药草药：${nr.herbs.slice(0, 80)}`,
+    nr.herbs && `珍稀植物/草药：${nr.herbs.slice(0, 80)}`,
     nr.minerals && `矿石矿料：${nr.minerals.slice(0, 80)}`,
     nr.others && `其他物产：${nr.others.slice(0, 60)}`,
   ].filter(Boolean)
@@ -78,7 +78,7 @@ export function formatWorldviewBlock(wv: Worldview | null): string {
   const v3 = [
     wv.summary && `摘要：${wv.summary}`,
     wv.worldOrigin && `世界来源：${wv.worldOrigin}`,
-    wv.powerHierarchy && `力量体系：${wv.powerHierarchy}`,
+    wv.powerHierarchy && `超凡体系：${wv.powerHierarchy}`,
     divine,
     wv.worldStructure && `世界结构：${wv.worldStructure}`,
     wv.worldDimensions && `世界尺寸：${wv.worldDimensions}`,
@@ -133,7 +133,7 @@ export function formatPowerSystemBlock(ps: PowerSystem | null): string {
     }
   } catch { /* ignore */ }
   if (ps.rules) parts.push(`规则：${ps.rules}`)
-  return parts.length ? `【力量体系】\n${parts.join('\n')}` : ''
+  return parts.length ? `【超凡体系】\n${parts.join('\n')}` : ''
 }
 
 /** 构建世界观上下文摘要（单世界）。 */

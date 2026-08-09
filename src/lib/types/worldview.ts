@@ -32,7 +32,7 @@ export interface Worldview {
   // ── v3 §2.1 新字段（全部可选，渐进填充） ─────────────────────────────────
   // 世界起源
   worldOrigin?: string                    // 世界来源（创世神话/科技起源等）
-  powerHierarchy?: string                 // 力量体系（替代独立 powerSystems 表）
+  powerHierarchy?: string                 // 超凡体系（替代独立 powerSystems 表）
   divineDesign?: DivineDesign             // 神明设定
 
   // 自然环境
@@ -42,7 +42,7 @@ export interface Worldview {
   regionDimensions?: string               // 区域面积
   mountainsRivers?: string                // 山川河流
   climateByRegion?: string                // 分区域气候
-  naturalResourceOverview?: string        // 自然资源·全貌(整体概述;具体矿物/灵植/灵兽走词条)
+  naturalResourceOverview?: string        // 自然资源·全貌(整体概述;具体矿物/珍稀植物/异兽走词条)
   naturalResources?: NaturalResources
 
   // 人文环境

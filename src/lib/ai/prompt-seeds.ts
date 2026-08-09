@@ -255,7 +255,7 @@ export const SYSTEM_PROMPT_SEEDS: PromptSeed[] = [
     variables: ['projectName', 'genres', 'worldContext', 'existingCharacters', 'userHint'],
     parameters: [
       { key: 'archetype', label: '原型', type: 'select',
-        options: ['普通人', '天才', '反英雄', '边缘人', '隐忍蛰伏', '世家子弟', '理想主义者', '神秘高人'],
+        options: ['普通人', '天才', '反英雄', '边缘人', '隐忍蛰伏', '世家子弟', '理想主义者', '隐士'],
         default: '普通人', description: '角色的性格基底类型', optional: true },
       { key: 'detailLevel', label: '详尽度', type: 'select',
         options: ['简略', '中等', '详尽'],
@@ -459,7 +459,7 @@ export const SYSTEM_PROMPT_SEEDS: PromptSeed[] = [
 
 **输出格式**：请严格输出 JSON 数组，用 \`\`\`json 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如"第1章：XXX"）和 summary（1-2 句情节摘要）。示例：
 \`\`\`json
-[{"title":"第1章：初入江湖","summary":"..."},{"title":"第2章：暗潮涌动","summary":"..."}]
+[{"title":"第1章：启程","summary":"..."},{"title":"第2章：暗流","summary":"..."}]
 \`\`\`
 不要输出 JSON 以外的任何文字。{{#if userHint}}
 
@@ -512,7 +512,7 @@ export const SYSTEM_PROMPT_SEEDS: PromptSeed[] = [
         key: 'tone',
         label: '基调',
         type: 'select',
-        options: ['严肃', '轻松', '幽默', '沉重', '抒情', '紧张', '热血'],
+        options: ['严肃', '轻松', '幽默', '沉重', '抒情', '紧张', '激昂'],
         default: '严肃',
         description: '影响整体语言风格',
         optional: true,
@@ -568,7 +568,7 @@ export const SYSTEM_PROMPT_SEEDS: PromptSeed[] = [
     variables: ['chapterSummary', 'worldContext', 'existingContent', 'userHint', 'segmentLimitHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['严肃', '轻松', '幽默', '沉重', '抒情', '紧张', '热血'],
+        options: ['严肃', '轻松', '幽默', '沉重', '抒情', '紧张', '激昂'],
         default: '严肃', optional: true },
       { key: 'pace', label: '节奏', type: 'select',
         options: ['慢', '中', '快', '极快'], default: '中', optional: true },
@@ -743,7 +743,7 @@ export const SYSTEM_PROMPT_SEEDS: PromptSeed[] = [
     moduleKey: 'geography.concept-map',
     promptType: 'generate',
     name: '内置-概念地图 SVG',
-    description: '基于地点列表生成奇幻风格的 SVG 概念地图。',
+    description: '基于地点列表生成文学风格的 SVG 概念地图。',
     systemPrompt: CONCEPT_MAP_SYSTEM,
     userPromptTemplate: `世界总述：{{overview}}
 
@@ -795,7 +795,7 @@ export const SYSTEM_PROMPT_SEEDS: PromptSeed[] = [
     variables: ['projectName', 'genres', 'dimension', 'worldContext', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['严肃', '热血', '抒情', '黑暗', '温情', '宿命'],
+        options: ['严肃', '激昂', '抒情', '黑暗', '温情', '宿命'],
         default: '严肃', optional: true },
       { key: 'detailLevel', label: '详尽度', type: 'select',
         options: ['一句话', '简略', '中等', '详尽'],
@@ -1008,9 +1008,9 @@ D) 以上的混合
   "writingTechniques": {
     "narrativeStyle": "叙事视角与手法（第几人称、全知/限知、时间线安排等）",
     "proseStyle": "文笔风格（语言特色、修辞手法、句式偏好、节奏感）",
-    "openingTechnique": "开篇技法分析（黄金三章如何设计：悬念/冲突/人设/世界观的展开方式、第一章钩子、前三章节奏）",
+    "openingTechnique": "开篇技法分析（前三章如何设计：悬念/冲突/人设/世界观的展开方式、第一章钩子、开篇节奏与基调确立）",
     "plotStructure": "情节结构与套路（起承转合模式、伏笔回收、悬念设置与解答的规律）",
-    "climaxDesign": "高潮设计（上架高潮如何设计、卷末高潮、全书高潮的编排方式、情绪峰值安排）",
+    "climaxDesign": "高潮设计（关键章节高潮、卷末高潮、全书高潮的编排方式、情绪峰值安排）",
     "pacingControl": "节奏控制（快慢交替、张弛有度的手法、文戏武戏比例、过渡章节处理）",
     "characterCraft": "人物塑造手法（如何让角色鲜活：行为展示性格、内心独白、反差萌、成长弧光设计）",
     "dialogueTechnique": "对话技巧（个性化台词、潜台词、对话推动剧情、信息传递方式）",
@@ -1032,8 +1032,8 @@ D) 以上的混合
    - 如果文档只是大纲本身 → 按原结构输出卷 / 章。
 4. **写作技法**（极其重要！这是参考价值的核心）：
    - 必须深入分析作者的写作手法，而不是简单概括。
-   - **黄金三章**：具体描述前三章如何吸引读者（用了什么钩子？如何在开头植入矛盾？如何在不拖沓的前提下交代世界观和角色？）。
-   - **高潮设计**：分析关键高潮（尤其是前30章的"上架高潮"、每卷结尾的大高潮）是如何铺垫和引爆的。
+   - **开篇章节**：具体描述前三章如何吸引读者（用了什么钩子？如何在开头植入矛盾？如何在不拖沓的前提下交代世界观和角色？）。
+   - **高潮设计**：分析关键高潮（重要章节高潮、每卷结尾的大高潮）是如何铺垫和引爆的。
    - **情节结构**：总结出可复用的情节结构（如铺垫—展开—转折—收束、多线交织、悬念设置与回收等模式）。
    - **节奏控制**：分析快节奏段落和慢节奏段落是如何穿插的。
    - 每个字段都要写出具体的、可操作的分析，带具体例子（引用章节号/情节点），不要泛泛而谈。
@@ -1106,7 +1106,7 @@ D) 以上的混合
    - 如果本块包含若干完整章节 → 每个章节一个节点（type=chapter）。
    - 如果本块只是一章的一部分 → 仍输出一个 chapter 节点，\`title\` 标记"（第 {{chunkIndex}} 块）…"，\`summary\` 写本块发生的情节。
 4. **写作技法**：分析本块体现的写作手法。重点关注：
-   - 如果本块是开头（chunkIndex=1）→ 重点分析黄金三章技法（开篇钩子、悬念设置、角色引入方式）
+   - 如果本块是开头（chunkIndex=1）→ 重点分析开篇技法（钩子设置、悬念营造、角色引入方式）
    - 如果本块含高潮段落 → 分析高潮铺垫与引爆方式
    - 分析本块的叙事节奏、情绪节拍、对话技巧、冲突设计等
    - 只写本块观察到的技法，没有的留空字符串
@@ -1142,7 +1142,7 @@ D) 以上的混合
     {
       "canonical": "主名（挑信息最全 / 最常用的那个）",
       "aliases": ["别名1", "别名2", "..."],
-      "reason": "简短理由（例如：都是主角、第3章称白痴小子后改叫燕飞）"
+      "reason": "简短理由（例如：都是主角、早期用绰号后改称正式姓名）"
     }
   ],
   "keepSeparate": ["保持独立的名字1", "..."]
@@ -1348,7 +1348,7 @@ D) 以上的混合
       "personality": "性格特点（含内在矛盾）",
       "background": "背景故事（注重社会阶层、家庭、教育、时代对个体的塑造）",
       "motivation": "核心动机（深层心理驱动，而非简单欲望）",
-      "arc": "角色弧光/成长方向（含转变、顿悟或无法转变的悲剧性）"
+      "arc": "角色弧光/成长方向（含转变、领悟或无法转变的悲剧性）"
     }
   ]
 }

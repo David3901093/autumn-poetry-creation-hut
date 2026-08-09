@@ -166,7 +166,7 @@ function GenericProps({ module }: { module: SidebarModule }) {
     worldview: {
       icon: Globe,
       title: '世界观',
-      tips: ['世界观是AI写作的核心上下文', '建议先填写基础设定再开始写作', '功法体系会影响战斗场景的生成质量'],
+      tips: ['世界观是AI写作的核心上下文', '建议先填写基础设定再开始写作', '超凡体系设定会影响叙事场景的生成质量'],
     },
     'story-core': {
       icon: FileText,

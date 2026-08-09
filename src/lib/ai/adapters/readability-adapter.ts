@@ -21,7 +21,7 @@ export interface ReadabilityResult {
 
 export const READABILITY_DIMENSION_LABELS: Record<string, { label: string; emoji: string }> = {
   hook:        { label: '悬念钩子', emoji: '🎣' },
-  coolpoint:   { label: '爽点/高潮', emoji: '⚡' },
+  coolpoint:   { label: '情感高潮', emoji: '⚡' },
   micropayoff: { label: '微兑现', emoji: '🎁' },
   pacing:      { label: '叙事节奏', emoji: '🎵' },
 }
@@ -32,12 +32,12 @@ export function buildReadabilityPrompt(
   prevChapterSummary: string,
   nextChapterSummary: string,
 ): ChatMessage[] {
-  const systemPrompt = `你是一位专业的网文编辑，擅长评估章节的"追读力"——即读者看完本章后继续阅读下一章的动力。
+  const systemPrompt = `你是一位专业的文学编辑，擅长评估章节的"追读力"——即读者看完本章后继续阅读下一章的动力。
 
 请从以下四个维度评估：
 
 1. **Hook（悬念钩子）**：章末是否留有悬念？是否让读者迫不及待想看下一章？
-2. **Coolpoint（爽点/高潮）**：本章有无高潮、爽点、打脸时刻或情感爆发点？
+2. **Coolpoint（情感高潮）**：本章有无高潮、情感爆发点或关键转折？
 3. **Micropayoff（微兑现）**：前文铺垫在本章有无小回报？读者积累的期待是否得到部分满足？
 4. **Pacing（叙事节奏）**：叙述-对话-动作-描写的比例是否合理？是否有拖沓段落？
 

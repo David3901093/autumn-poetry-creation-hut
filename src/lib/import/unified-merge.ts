@@ -35,7 +35,7 @@ function compactField(label: string, value: unknown): string {
 }
 
 function formatConceptCharacter(c: Record<string, unknown>): string {
-  const name = String(c.name || '').trim() || '金手指'
+  const name = String(c.name || '').trim() || '特殊能力'
   const parts = [
     compactField('简介', c.shortDescription),
     compactField('能力', c.abilities),

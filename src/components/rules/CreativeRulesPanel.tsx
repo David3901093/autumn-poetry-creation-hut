@@ -257,7 +257,7 @@ export default function CreativeRulesPanel({ project }: Props) {
           value={toneAndMood}
           onChange={e => setToneAndMood(e.target.value)}
           onBlur={() => saveField({ toneAndMood })}
-          placeholder="描述作品的整体基调和氛围，如：黑暗压抑、热血激昂、温馨治愈..."
+          placeholder="描述作品的整体基调和氛围，如：黑暗压抑、深沉悲壮、温馨治愈..."
           className="w-full h-20 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
         {currentAITarget === 'toneAndMood' && (ai.output || ai.isStreaming || ai.error) && (
@@ -275,10 +275,10 @@ export default function CreativeRulesPanel({ project }: Props) {
       {renderList('禁止事项', '如：不能出现现代用语', prohibitions, setProhibitions, 'prohibitions')}
 
       {/* 一致性规则 */}
-      {renderList('一致性规则', '如：修炼体系必须遵循金木水火土五行', consistencyRules, setConsistencyRules, 'consistencyRules')}
+      {renderList('一致性规则', '如：世界观内部规则必须前后统一', consistencyRules, setConsistencyRules, 'consistencyRules')}
 
       {/* 参考作品 */}
-      {renderList('参考作品', '如：《凡人修仙传》', referenceWorks, setReferenceWorks, 'referenceWorks')}
+      {renderList('参考作品', '如：《百年孤独》', referenceWorks, setReferenceWorks, 'referenceWorks')}
 
       {/* 引用手法 —— Phase 20 */}
       <div className="mb-6">

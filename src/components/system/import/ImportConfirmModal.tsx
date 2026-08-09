@@ -267,9 +267,9 @@ export default function ImportConfirmModal({
               </button>
               {showExample && (
                 <div className="mt-1 text-[10px] leading-relaxed bg-bg-surface rounded p-2 space-y-1.5 border border-border">
-                  <div className="text-text-muted">以《斗破苍穹》「开篇技法」维度为例：</div>
-                  <div><span className="text-green-400 font-medium">浅层</span>：用"天才陨落"制造反差钩子，黄金三章走完"被退婚→发现戒指有老爷爷→立誓打脸"的闭环，憋屈感拉满又立刻给希望。</div>
-                  <div><span className="text-red-400 font-medium">深层</span>：① 钩子=高起点骤跌（"斗之力三段"钉耻辱柱）；② 情绪锚点=退婚戏+金句"莫欺少年穷"；③ 金手指先断后给、踩在最绝望处；④ 三章一个压抑→释放周期；⑤ 可复用套路：落差要狠、锚点要有金句、外挂别太早给。<span className="text-text-muted">（+原文引用佐证）</span></div>
+                  <div className="text-text-muted">以《百年孤独》「开篇技法」维度为例：</div>
+                  <div><span className="text-green-400 font-medium">浅层</span>：以"多年后面对行刑队"制造时空落差钩子，首句同时锁定未来与过去，悬念自开篇即嵌入叙事结构。</div>
+                  <div><span className="text-red-400 font-medium">深层</span>：① 钩子=预叙（未来事件倒灌当下）；② 情绪锚点=冰与记忆的双重意象；③ 时间结构=非线性的螺旋式；④ 可复用手法：开篇一语定生死、意象先行、时间折叠。<span className="text-text-muted">（+原文引用佐证）</span></div>
                 </div>
               )}
             </div>

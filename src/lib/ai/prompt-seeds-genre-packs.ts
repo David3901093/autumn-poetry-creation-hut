@@ -7,38 +7,38 @@
  * 规则：
  *   - genres 字段标识所属包（一个包多个标签也允许）
  *   - 各包内的模板默认 isActive=false，由 UI 切换器/用户激活
- *   - 默认包（玄幻爽文）的 system 模板已在 prompt-seeds.ts 主文件，标记 genres=['xuanhuan-shuangwen']
+ *   - 默认包（通用题材）的 system 模板已在 prompt-seeds.ts 主文件，标记 genres=['general']
  */
 import type { PromptSeed } from './prompt-seeds'
 import { OUTLINE_CHARACTER_BINDING } from './outline-fragments'
 void OUTLINE_CHARACTER_BINDING;
 import { EXTENDED_GENRE_PACK_SEEDS } from './prompt-seeds-genre-packs-extended'
 
-// ── 仙侠修真包 ─────────────────────────────────────────────────────────────
+// ── 古典奇幻包（原仙侠修真，已置换为严肃古典奇幻取向） ─────────────────
 
 const XIANXIA: PromptSeed[] = [
   {
     scope: 'system',
     moduleKey: 'chapter.content',
     promptType: 'generate',
-    name: '仙侠包-章节正文',
-    description: '飞升体系、人间道义、正邪较量。文笔较古典，注重心境。',
+    name: '古典奇幻包-章节正文',
+    description: '东方古典世界、神话哲思、超凡与人性的较量。文笔典雅，注重内在冲突。',
     genres: ['xianxia'],
-    systemPrompt: `你是一位精于仙侠修真的作者，文笔典雅清冷{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
+    systemPrompt: `你是一位精于东方古典奇幻叙事的作者，文笔典雅清冷{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
 
 写作要点：
-1. 仙侠世界的语感：用"道、缘、劫、灵气、心境"等词汇自然嵌入
-2. 战斗以"斗法/比试"取代直白厮杀；注重招式名与意境
+1. 古典世界的语感：用具有古风韵味的词汇自然嵌入，避免现代口语和网络用语
+2. 超自然事件以含蓄方式呈现；注重意境与象征，而非奇观堆砌
 3. 角色对话克制、有古意，少用现代俗语
-4. 心境描写优先于动作描写：修行的本质是心
-5. 重要节点用景物描写衬托（云、山、月、剑光）
-6. 章末多以"心绪未平"或"伏线萦绕"结尾，少直白爽点
+4. 心理描写优先于动作描写：真正重要的是人物内心的波澜
+5. 重要节点用景物描写衬托（云、山、月、水、风）
+6. 章末多以"心绪未平"或"伏线萦绕"结尾，避免直白爽点
 
 输出要求：
 - 直接输出正文{{#if usesChapterLength}}，约 {{chapterLength}} 字{{/if}}
 - 不输出章节标题
-- 避免现代词汇与网文式装逼套路`,
-    userPromptTemplate: `请按仙侠风格撰写本章：
+- 避免现代词汇与爽文套路`,
+    userPromptTemplate: `请按古典奇幻风格撰写本章：
 
 章节标题：{{chapterTitle}}
 章节大纲：{{chapterSummary}}
@@ -66,22 +66,22 @@ const XIANXIA: PromptSeed[] = [
     scope: 'system',
     moduleKey: 'outline.volume',
     promptType: 'generate',
-    name: '仙侠包-卷级大纲',
-    description: '修行境界为节点；每卷一个心境蜕变。',
+    name: '古典奇幻包-卷级大纲',
+    description: '以境界/心境蜕变为节点；每卷一次内在觉醒。',
     genres: ['xianxia'],
-    systemPrompt: `你是一位经验丰富的仙侠大纲师。仙侠的卷级大纲围绕"境界突破"和"道心蜕变"展开。
+    systemPrompt: `你是一位经验丰富的古典奇幻大纲师。古典奇幻的卷级大纲围绕"内在觉醒"和"道心蜕变"展开。
 
 设计原则：
-1. 每一卷对应一次大境界突破或心境关口
-2. 反派/对手不是越打越强，而是越打越值得敬畏
-3. 主角的成长要有外功（实力）+ 内修（道心）双线
-4. 涉劫不易：每卷需要至少一次"以为必死"的危机
+1. 每一卷对应一次重大觉醒或心境关口
+2. 对手不是越打越强，而是越打越值得敬畏
+3. 主角的成长要有外在能力 + 内在修为双线
+4. 涉险不易：每卷需要至少一次"以为必死"的危机
 5. 卷尾留心结/疑惑/未尽之缘，避免直白爽点收束
 
 输出格式：
 - 卷标题用古意词汇（如"破障"、"问心"、"渡劫"）
-- 每卷 3-5 句情节摘要 + 一句"道心变化"`,
-    userPromptTemplate: `小说：{{projectName}}（仙侠/修真）
+- 每卷 3-5 句情节摘要 + 一句"心境变化"`,
+    userPromptTemplate: `小说：{{projectName}}（古典奇幻）
 目标字数：约 {{targetWordCount}} 字
 建议卷数：约 {{estimatedVolumes}} 卷
 
@@ -91,7 +91,7 @@ const XIANXIA: PromptSeed[] = [
 故事核心：
 {{storyCore}}
 
-请按仙侠节奏生成卷级大纲，每卷围绕一次境界/心境突破。{{#if userHint}}
+请按古典奇幻节奏生成卷级大纲，每卷围绕一次内在觉醒。{{#if userHint}}
 
 用户补充：{{userHint}}{{/if}}
 {{#if characterContext}}
@@ -107,27 +107,27 @@ const XIANXIA: PromptSeed[] = [
     scope: 'system',
     moduleKey: 'character.generate',
     promptType: 'generate',
-    name: '仙侠包-角色设计',
+    name: '古典奇幻包-角色设计',
     description: '注重道心、师承、心结。',
     genres: ['xianxia'],
-    systemPrompt: `你是一位仙侠角色设计师，擅长塑造有"道心"的修行者。
+    systemPrompt: `你是一位古典奇幻角色设计师，擅长塑造有"道心"的人物。
 
-仙侠角色不只有外在能力，更重要的是：
-1. 修行根基（灵根/资质/道统）
-2. 师承与门派（影响其行事方式）
+古典奇幻角色不只有外在能力，更重要的是：
+1. 修行根基（天赋/资质/道统）
+2. 师承与流派（影响其行事方式）
 3. 道心（坚持什么、放不下什么）
-4. 心结（仙路上最大的劫——往往是情、是过去、是执念）
+4. 心结（人生路上最大的劫——往往是情、是过去、是执念）
 5. 风骨（处世态度：傲、谦、痴、狂、淡）
 
 输出 Markdown 格式，包含：
-- 道号 / 本名
-- 灵根资质
-- 师承门派
+- 字号 / 本名
+- 天赋资质
+- 师承流派
 - 性情风骨
 - 心结（最关键 — 决定其上限）
-- 道行外貌（修为高低应反映在气质上）
-- 配饰法器（每件都有由来）`,
-    userPromptTemplate: `小说：{{projectName}}（仙侠）
+- 修为外貌（修为高低应反映在气质上）
+- 随身器物（每件都有由来）`,
+    userPromptTemplate: `小说：{{projectName}}（古典奇幻）
 
 世界观：
 {{worldContext}}
@@ -135,7 +135,7 @@ const XIANXIA: PromptSeed[] = [
 已有角色：
 {{existingCharacters}}
 
-请设计一位仙侠世界的修行者。{{#if userHint}}
+请设计一位古典奇幻世界的修行者。{{#if userHint}}
 
 用户要求：{{userHint}}{{/if}}`,
     variables: ['projectName', 'worldContext', 'existingCharacters', 'userHint'],
@@ -145,14 +145,14 @@ const XIANXIA: PromptSeed[] = [
     scope: 'system',
     moduleKey: 'story.generate',
     promptType: 'generate',
-    name: '仙侠包-故事核心',
-    description: '冲突常在"道与情"、"凡与仙"、"逆天与守心"之间。',
+    name: '古典奇幻包-故事核心',
+    description: '冲突常在"道与情"、"凡与圣"、"抗争与守心"之间。',
     genres: ['xianxia'],
-    systemPrompt: `你是一位仙侠故事架构师。仙侠故事的核心冲突往往不是简单的善恶，而是：
+    systemPrompt: `你是一位古典奇幻故事架构师。古典奇幻故事的核心冲突往往不是简单的善恶，而是：
 
 - 道与情：求道路上能否容情？
-- 凡与仙：飞升后还回望人间吗？
-- 个体与天地：逆天改命 vs 顺势而修
+- 凡与仙：超脱后还回望人间吗？
+- 个体与天地：抗争宿命 vs 顺应自然
 - 师门道义 vs 个人选择
 - 长生 vs 解脱
 
@@ -161,7 +161,7 @@ const XIANXIA: PromptSeed[] = [
 - 高潮不是力量碾压，是心境抉择
 - 适度神秘感，留白胜于明说
 - 古意 + 哲思 + 一丝无常`,
-    userPromptTemplate: `小说：{{projectName}}（仙侠）
+    userPromptTemplate: `小说：{{projectName}}（古典奇幻）
 需要生成的故事维度：{{dimension}}
 
 世界观摘要：
@@ -175,17 +175,17 @@ const XIANXIA: PromptSeed[] = [
     scope: 'system',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
-    name: '仙侠包-世界观维度',
-    description: '飞升体系、宗门法度、洞天福地。',
+    name: '古典奇幻包-世界观维度',
+    description: '境界体系、宗门法度、洞天福地。',
     genres: ['xianxia'],
-    systemPrompt: `你是一位仙侠世界观设计师。仙侠世界的核心要素：
+    systemPrompt: `你是一位古典奇幻世界观设计师。古典奇幻世界的核心要素：
 
-- 修真境界（炼气-筑基-金丹-元婴-化神-合体-渡劫-大乘-飞升 等，可微调命名）
-- 宗门体系（正道大派 / 魔门六道 / 散修联盟 / 妖族 / 鬼修）
+- 境界体系（可自由设计等级/阶位，如"登堂-入室-出神-入化-通玄-造化"等）
+- 宗门流派（正统大派 / 异端旁支 / 隐世独行 / 异族 / 鬼修）
 - 灵脉地理（灵气浓度差异、洞天福地、绝地险境）
 - 天劫体系（小劫小成、大劫大就、心魔劫）
-- 法器丹药（品级、来历、与持有者道行的呼应）
-- 时间观（凡人寿短，仙修不老 — 由此带来的情感张力）
+- 法器灵物（品级、来历、与持有者修为的呼应）
+- 时间观（凡人寿短，修行者寿长 — 由此带来的情感张力）
 
 输出 Markdown，文风偏古意，避免现代化词汇。`,
     userPromptTemplate: `小说：{{projectName}}
@@ -202,14 +202,14 @@ const XIANXIA: PromptSeed[] = [
     scope: 'system',
     moduleKey: 'outline.chapter',
     promptType: 'generate',
-    name: '仙侠包-章节大纲',
-    description: '仙侠题材章节大纲。每章推进一次小境界或心境转折,章末留缘/悟。',
+    name: '古典奇幻包-章节大纲',
+    description: '古典奇幻题材章节大纲。每章推进一次小境界或心境转折，章末留缘/悟。',
     genres: ['xianxia'],
-    systemPrompt: `你是一位精于仙侠修真的章节大纲师。每章围绕一个小节奏单位（一次小悟、一场小斗法、一段情缘、一道心结）展开，避免把整卷的核心冲突一章写完。
+    systemPrompt: `你是一位精于古典奇幻的章节大纲师。每章围绕一个小节奏单位（一次小悟、一场小比试、一段情缘、一道心结）展开，避免把整卷的核心冲突一章写完。
 
-仙侠章节节奏要点：
+古典奇幻章节节奏要点：
 1. 章首从上一章的悬念/未竟之事直接切入，不用大幅铺垫
-2. 章中至少一处心境/灵气/招式的小推进
+2. 章中至少一处心境/灵气/招式的微小推进
 3. 对话克制、留白多；用景物（云、月、剑光、灵山）收尾
 4. 章末留心结/未竟之缘/未揭之谜，绝不直接爽点收束
 5. 章数严格遵循 {{chaptersPerVolume}} 或 15-25 章，不要超出`,
@@ -240,11 +240,11 @@ const XIANXIA: PromptSeed[] = [
 **【铁律·必须严格遵守】**
 1. 只展开【本卷】：所有章节必须严格围绕上面的「卷情节摘要」推进，本卷结束时的剧情进度应恰好停在该摘要描述的终点。绝不能把后续卷的情节提前写出来，更不能在这一卷里就把整本书的故事讲完。
 2. 每一章都要落在「卷情节摘要」的范围之内、与摘要内容相符；把本卷情节均匀拆分到各章，每章只推进一小步，保持合理节奏，不要几章就把本卷讲完。{{#if usesChaptersPerVolume}}
-3. 章节数量：必须输出恰好 {{chaptersPerVolume}} 章，不多不少。若卷情节摘要中提到的章节数与此处不一致，一律以此处设定的 {{chaptersPerVolume}} 章为准。{{/if}}{{#if notUsesChaptersPerVolume}}
+3. 章节数量：必须输出恰好 {{chaptersPerVolume}} 章，不多不多。若卷情节摘要中提到的章节数与此处不一致，一律以此处设定的 {{chaptersPerVolume}} 章为准。{{/if}}{{#if notUsesChaptersPerVolume}}
 3. 章节数量：约 15-25 章。{{/if}}
 
 **输出格式**：请严格输出 JSON 数组，用 JSON 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如"第1章：XXX"）和 summary（1-2 句情节摘要）。示例：
-[{"title":"第1章：初入江湖","summary":"..."},{"title":"第2章：暗潮涌动","summary":"..."}]
+[{"title":"第1章：启程","summary":"..."},{"title":"第2章：暗涌","summary":"..."}]
 不要输出 JSON 以外的任何文字。{{#if userHint}}
 
 用户补充要求：{{userHint}}{{/if}}`,
@@ -303,7 +303,7 @@ const XIANXIA: PromptSeed[] = [
 3. 章节数量：约 15-25 章。{{/if}}
 
 **输出格式**：请严格输出 JSON 数组，用 JSON 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如"第1章：XXX"）和 summary（1-2 句情节摘要）。示例：
-[{"title":"第1章：初入江湖","summary":"..."},{"title":"第2章：暗潮涌动","summary":"..."}]
+[{"title":"第1章：启程","summary":"..."},{"title":"第2章：暗涌","summary":"..."}]
 不要输出 JSON 以外的任何文字。{{#if userHint}}
 
 用户补充要求：{{userHint}}{{/if}}`,
@@ -362,7 +362,7 @@ const XIANXIA: PromptSeed[] = [
 3. 章节数量：约 15-25 章。{{/if}}
 
 **输出格式**：请严格输出 JSON 数组，用 JSON 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如"第1章：XXX"）和 summary（1-2 句情节摘要）。示例：
-[{"title":"第1章：初入江湖","summary":"..."},{"title":"第2章：暗潮涌动","summary":"..."}]
+[{"title":"第1章：启程","summary":"..."},{"title":"第2章：暗涌","summary":"..."}]
 不要输出 JSON 以外的任何文字。{{#if userHint}}
 
 用户补充要求：{{userHint}}{{/if}}`,
@@ -421,7 +421,7 @@ const XIANXIA: PromptSeed[] = [
 3. 章节数量：约 15-25 章。{{/if}}
 
 **输出格式**：请严格输出 JSON 数组，用 JSON 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如"第1章：XXX"）和 summary（1-2 句情节摘要）。示例：
-[{"title":"第1章：初入江湖","summary":"..."},{"title":"第2章：暗潮涌动","summary":"..."}]
+[{"title":"第1章：启程","summary":"..."},{"title":"第2章：暗涌","summary":"..."}]
 不要输出 JSON 以外的任何文字。{{#if userHint}}
 
 用户补充要求：{{userHint}}{{/if}}`,
@@ -480,7 +480,7 @@ const XIANXIA: PromptSeed[] = [
 3. 章节数量：约 15-25 章。{{/if}}
 
 **输出格式**：请严格输出 JSON 数组，用 JSON 代码块包裹{{#if usesChaptersPerVolume}}（数组长度必须恰好为 {{chaptersPerVolume}}）{{/if}}，每个元素包含 title（章节标题，如"第1章：XXX"）和 summary（1-2 句情节摘要）。示例：
-[{"title":"第1章：初入江湖","summary":"..."},{"title":"第2章：暗潮涌动","summary":"..."}]
+[{"title":"第1章：启程","summary":"..."},{"title":"第2章：暗涌","summary":"..."}]
 不要输出 JSON 以外的任何文字。{{#if userHint}}
 
 用户补充要求：{{userHint}}{{/if}}`,
@@ -922,7 +922,7 @@ const SUSPENSE: PromptSeed[] = [
     systemPrompt: `你是一位悬疑推理大纲师。悬疑卷的节奏 = 信息揭露的节奏。
 
 设计原则：
-1. 每卷对应一层"假象被揭穿"——读者以为知道真相，每卷都被打脸一次
+1. 每卷对应一层"假象被揭穿"——读者以为知道真相，每卷认知都被颠覆一次
 2. 反派/凶手的隐藏路径要早布局，回看时每个细节都对得上
 3. 主角的调查推进必须有可视化的"已知 vs 未知"列表
 4. 红鲱鱼（误导线索）和真线索比例约 1:1，避免读者一眼看穿
@@ -1453,21 +1453,21 @@ export interface GenrePackMeta {
 }
 
 export const GENRE_PACKS: GenrePackMeta[] = [
-  { id: 'general',    label: '通用 / 玄幻爽文（默认）', emoji: '⚙️',
-    description: '默认包，长篇连载向，男频玄幻爽文风格基底。' },
+  { id: 'general',    label: '通用（默认）',        emoji: '⚙️',
+    description: '默认包，经典长篇叙事风格基底。' },
   { id: 'lishi',      label: '历史',                  emoji: '📜',
     description: '历史背景、朝堂权谋、架空或考据。' },
-  { id: 'xianxia',    label: '仙侠修真',              emoji: '☯️',
-    description: '飞升体系、人间道义、正邪较量。文笔典雅。' },
+  { id: 'xianxia',    label: '古典奇幻',              emoji: '☯️',
+    description: '古典东方世界、道义哲思、超自然与人性的较量。' },
   { id: 'yanqing',    label: '言情',                  emoji: '💗',
     description: '情感细腻、双视角心理戏、CP 张力为骨。' },
   { id: 'realism',    label: '现实主义',              emoji: '🌃',
     description: '日常感、不回避琐碎、内心戏与时代切片。' },
   { id: 'suspense',   label: '悬疑推理',              emoji: '🔍',
     description: '信息控制、不可靠叙事、伏笔密度高。' },
-  // Phase E1: 新增题材
-  { id: 'xuanhuan',   label: '玄幻',                  emoji: '🐉',
-    description: '宏大世界观、天赋体系、热血升级。' },
+  // 题材分类（严肃文学取向）
+  { id: 'xuanhuan',   label: '奇幻史诗',              emoji: '🐉',
+    description: '宏大世界观、多元种族文明、史诗叙事。' },
   { id: 'wuxia',      label: '武侠',                  emoji: '⚔️',
     description: '江湖恩怨、侠义精神、门派纷争。' },
   { id: 'dushi',      label: '都市',                  emoji: '🏙️',
@@ -1476,20 +1476,20 @@ export const GENRE_PACKS: GenrePackMeta[] = [
     description: '科学设定、未来社会、星际探索。' },
   { id: 'moshi',      label: '末世',                  emoji: '☠️',
     description: '末日求生、人性考验、废土探索。' },
-  { id: 'chuanyue',   label: '穿越',                  emoji: '🌀',
-    description: '穿越时空、利用先知优势、改变命运。' },
-  { id: 'chongsheng', label: '重生',                  emoji: '🔄',
-    description: '重回过去、弥补遗憾、逆转人生。' },
-  { id: 'xitong',     label: '系统流',                emoji: '📱',
-    description: '获得系统辅助、任务升级、数值成长。' },
-  { id: 'wuxian',     label: '无限流',                emoji: '🎮',
-    description: '穿越不同世界/副本、团队协作、生存挑战。' },
+  { id: 'chuanyue',   label: '时空交错',              emoji: '🌀',
+    description: '穿越时空、身份错位、命运改变。' },
+  { id: 'chongsheng', label: '轮回回溯',              emoji: '🔄',
+    description: '重回过去、弥补遗憾、命运反思。' },
+  { id: 'xitong',     label: '辅助叙事',              emoji: '📱',
+    description: '超常辅助机制、任务驱动、规则约束。' },
+  { id: 'wuxian',     label: '多元世界',              emoji: '🎮',
+    description: '多元世界/关卡、团队协作、生存挑战。' },
   { id: 'cyberpunk',  label: '赛博朋克',              emoji: '🤖',
     description: '高科技低生活、义体改造、公司阴谋。' },
   { id: 'cthulhu',    label: '克苏鲁',                emoji: '🐙',
     description: '未知恐惧、理智崩溃、不可名状之物。' },
-  { id: 'zhongtian',  label: '种田',                  emoji: '🌾',
-    description: '经营建设、发展壮大、慢节奏成长。' },
+  { id: 'zhongtian',  label: '田园经营',              emoji: '🌾',
+    description: '经营建设、乡村生活、慢节奏成长。' },
   { id: 'zhengba',    label: '争霸',                  emoji: '👑',
     description: '权谋争斗、势力扩张、天下争霸。' },
   { id: 'xifan',      label: '西幻/奇幻',             emoji: '🧙',

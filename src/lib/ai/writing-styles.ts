@@ -92,22 +92,6 @@ export const WRITING_STYLES: WritingStyle[] = [
     narrativeDistance: '冷眼旁观，克制叙述，用距离感制造讽刺效果',
   },
   {
-    id: 'shuangwen',
-    name: '网文爽文',
-    description: '节奏明快、打脸爽感、金手指开挂',
-    promptInjection: `写作风格要求——网文爽文风：
-- 节奏明快，3-5段一个小高潮
-- 打脸桥段要"啪啪"到位，反派受到惩罚要写得淋漓尽致
-- 主角开挂要有合理铺垫，每次升级给读者爽感
-- 用旁观者的震惊反应烘托主角牛逼
-- 章末必留悬念，吊住读者的阅读欲
-- 对话要爽快利落，少废话`,
-    vocabulary: ['震惊', '不可思议', '逆天', '碾压', '无敌', '膜拜', '臣服'],
-    avoidPatterns: ['拖沓的叙述', '无爽点的日常章节', '主角吃瘪太久'],
-    dialogueStyle: '直接了当，狠话连连，配角负责震惊和吹捧',
-    narrativeDistance: '贴近主角，偶尔切换旁观者视角烘托',
-  },
-  {
     id: 'literary',
     name: '纯文学',
     description: '注重语言质感、意象丰富、节奏舒缓',

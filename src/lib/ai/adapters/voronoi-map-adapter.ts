@@ -99,7 +99,7 @@ export function buildVoronoiMapPrompt(
 
   "namingStyle": "chinese",
   // 命名风格，从以下选一个：
-  // "chinese"     — 中文古风（修仙/武侠/东方奇幻）
+  // "chinese"     — 中文古风（武侠/东方奇幻）
   // "japanese"    — 日式和风（和风/忍者/阴阳师）
   // "european"    — 欧洲中世纪（骑士/城堡/剑与魔法）
   // "arabic"      — 阿拉伯/沙漠（一千零一夜风格）
@@ -119,7 +119,7 @@ export function buildVoronoiMapPrompt(
 **参数设计指导**：
 - **遵循历史地理学 · 人地互动常识**：城镇 / 国家依水土而聚——大河流域、海岸、河口、绿洲、平原、交通要冲（渡口 / 关隘 / 港口 / 商路）与矿盐良田是人口与城池密集区；沙漠、极地、高山、密林地广人稀。据此推断：① burgDensity（水土丰美的世界设高，荒漠极地世界设低）；② stateCount 与国界——大山脉 / 宽河 / 沙海是天然疆界，国家依地形分块而非均分；③ 生态配色随气候带。整体让"哪里该有城、哪里该荒、国界沿何处"符合地理逻辑，避免把城镇均匀撒满或撒进不毛之地。
 - 根据世界观风格选择 heightmapTemplate：比如"诸岛"用 archipelago，"一块大陆"用 pangea，"高原"用 highland
-- 根据世界观文化氛围选择 namingStyle：中式修仙/武侠 → chinese；和风 → japanese；西方奇幻 → european 或 highFantasy
+- 根据世界观文化氛围选择 namingStyle：中式古典/武侠 → chinese；和风 → japanese；西方奇幻 → european 或 highFantasy
 - 如果世界观提到"北方寒冷"，设 temperatureShift 为负值；"干旱沙漠"，设 precipitationFactor < 0.6；"群岛"，设 landRatio=0.25-0.35 + heightmapTemplate="archipelago"
 - burgNames 的前 stateCount 个会作为首都名，之后的作为普通城镇名；burgNames 长度至少为 stateCount 的 2-3 倍
 - 补全的名字（用户没给的）必须符合所选 namingStyle 风格`

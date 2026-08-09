@@ -407,7 +407,7 @@ export default function InspirationPanel({ project }: Props) {
           <AutoResizeTextarea
             value={inspiration}
             onChange={e => setInspiration(e.target.value)}
-            placeholder={"随便写点什么...\n\n例如：\n- 一个在末世废墟中寻找失踪妹妹的退役军人\n- 古代宫廷里，一个替身公主发现了皇帝的秘密\n- 赛博朋克 + 修仙，用代码修炼的程序员\n- 甚至只是几个关键词：深海、孤岛、失忆、怪物"}
+            placeholder={"随便写点什么...\n\n例如：\n- 一个在末世废墟中寻找失踪妹妹的退役军人\n- 古代宫廷里，一个替身公主发现了皇帝的秘密\n- 赛博朋克世界中，一个用代码重构自我意识的程序员\n- 甚至只是几个关键词：深海、孤岛、失忆、怪物"}
             className="w-full text-sm bg-bg-base border border-border-default rounded-lg px-4 py-3 text-text-primary placeholder:text-text-muted resize-none"
             minRows={5}
           />

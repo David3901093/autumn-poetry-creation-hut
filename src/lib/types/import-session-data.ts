@@ -17,11 +17,11 @@ export interface WritingTechniques {
   narrativeStyle?: string
   /** 文笔风格（语言特色、修辞手法、节奏感） */
   proseStyle?: string
-  /** 开篇技法 / 黄金三章分析 */
+  /** 开篇技法分析 */
   openingTechnique?: string
   /** 情节结构与套路（起承转合、伏笔回收、悬念设置） */
   plotStructure?: string
-  /** 高潮设计（上架高潮、卷末高潮、全书高潮） */
+  /** 高潮设计（关键转折、卷末高潮、全书高潮） */
   climaxDesign?: string
   /** 节奏控制（快慢交替、张弛有度） */
   pacingControl?: string
@@ -31,7 +31,7 @@ export interface WritingTechniques {
   dialogueTechnique?: string
   /** 冲突设计与升级模式 */
   conflictEscalation?: string
-  /** 爽点 / 情绪节拍设计 */
+  /** 情感节拍 / 情绪张力设计 */
   emotionalBeats?: string
   /** 伏笔与回收 */
   foreshadowing?: string
@@ -67,7 +67,7 @@ export type FictionDimension = (typeof FICTION_DIMENSIONS)[number]
 /** 13 个小说维度中文标签 */
 export const FICTION_DIMENSION_LABELS: Record<FictionDimension, string> = {
   narrativeStyle: '叙事视角与手法',
-  openingTechnique: '开篇技法 / 黄金三章',
+  openingTechnique: '开篇技法',
   plotStructure: '情节结构与套路',
   pacingControl: '节奏控制',
   climaxDesign: '高潮设计',

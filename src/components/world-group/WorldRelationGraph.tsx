@@ -3,10 +3,10 @@
  * 自适应布局（智能默认 + 手动切换），纯 SVG，不引第三方库。
  *
  * 4 种布局模板：
- *   - flow     横向流程线（诸天流/快穿）
- *   - radial   中心辐射（无限流：主世界居中）
- *   - ladder   纵向阶梯（修仙多界：飞升向上）
- *   - tree     树状分支（平行世界）
+ *   - flow     横向流程线（多线平行推进）
+ *   - radial   中心辐射（主世界居中，分支辐射）
+ *   - ladder   纵向阶梯（层级递进，逐级向上）
+ *   - tree     树状分支（平行/分岔世界）
  */
 import { useState, useMemo } from 'react'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -25,7 +25,7 @@ const LAYOUT_LABELS: Record<LayoutMode, string> = {
 /** 连线颜色/样式（按关系类型区分） */
 const LINK_STYLE: Record<WorldGroupLinkType, { color: string; dash?: string }> = {
   portal: { color: '#3b82f6' },              // 传送门 实线蓝
-  ascension: { color: '#a855f7', dash: '5 4' }, // 飞升 紫虚线
+  ascension: { color: '#a855f7', dash: '5 4' }, // 跃迁 紫虚线
   summon: { color: '#f59e0b' },              // 召唤 橙
   branch: { color: '#10b981', dash: '2 3' }, // 分支 绿点线
   return: { color: '#6b7280', dash: '6 3' }, // 回归 灰虚线
@@ -40,9 +40,9 @@ interface Pos { x: number; y: number }
 
 /** 智能默认布局：依据世界类型猜测 */
 function smartDefault(groups: WorldGroup[]): LayoutMode {
-  if (groups.some(g => g.type === 'instance')) return 'radial'      // 有副本 → 无限流
+  if (groups.some(g => g.type === 'instance')) return 'radial'      // 有独立世界 → 中心辐射
   const ascensionCount = groups.filter(g => g.type === 'ascension').length
-  if (ascensionCount >= 2) return 'ladder'                          // 多上界 → 修仙多界
+  if (ascensionCount >= 2) return 'ladder'                          // 多上界 → 阶梯递进
   if (groups.some(g => g.type === 'parallel')) return 'tree'        // 平行世界 → 树状
   return 'flow'                                                     // 默认横向流程
 }
@@ -67,7 +67,7 @@ function computePositions(groups: WorldGroup[], mode: LayoutMode): Map<number, P
       pos.set(g.id!, { x: W / 2 + radius * Math.cos(angle), y: H / 2 + radius * Math.sin(angle) })
     })
   } else if (mode === 'ladder') {
-    // 按 order 分层，从下往上（飞升向上）
+    // 按 order 分层，从下往上（递进向上）
     const sorted = [...groups].sort((a, b) => a.order - b.order)
     const gap = (H - 2 * NODE_R - 40) / Math.max(1, n - 1)
     sorted.forEach((g, i) => pos.set(g.id!, { x: W / 2, y: H - NODE_R - 20 - i * gap }))

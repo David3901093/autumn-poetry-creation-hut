@@ -43,7 +43,7 @@ type FieldKey = 'origin' | 'power' | 'divine'
 
 const FIELDS: { key: FieldKey; label: string; icon: string; desc: string }[] = [
   { key: 'origin', label: '世界来源', icon: '🌌', desc: '创世神话 / 历史时期 / 文明起源……世界从何而来？' },
-  { key: 'power',  label: '力量体系', icon: '⚡', desc: '修真等级 / 社会等级 / 科技层级……力量如何分层、怎么晋升？' },
+  { key: 'power',  label: '超凡体系', icon: '⚡', desc: '超凡能力 / 社会等级 / 科技层级……力量如何分层、怎么晋升？' },
   { key: 'divine', label: '神明与信仰', icon: '🌟', desc: '是否存在神明或宗教？神明 / 信仰的层级、名号、规则与限制。' },
 ]
 

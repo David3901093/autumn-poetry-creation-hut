@@ -179,15 +179,15 @@ export const BUILTIN_CATEGORIES: BuiltInCategorySeed[] = [
       { key: 'habitat', label: '生长环境', type: 'text' },
       { key: 'maturity', label: '成熟周期', type: 'text' },
       { key: 'difficulty', label: '采集难度', type: 'select', options: ['容易', '一般', '困难', '极难'] },
-      { key: 'craftInto', label: '可炼丹药', type: 'ref', refCategory: 'artifact', refMulti: true },
+      { key: 'craftInto', label: '可加工成品', type: 'ref', refCategory: 'artifact', refMulti: true },
     ],
   },
   {
     domain: 'natural', builtInKey: 'beast', name: '灵兽异兽', icon: '🐅',
     fields: [
       { key: 'kind', label: '类别', type: 'select', options: ['走兽', '飞禽', '水族', '虫豸', '异种'] },
-      // Phase 37 修炼体系落地后升级为 ref→cultivationSystems；当前以文本占位
-      { key: 'cultivation', label: '修炼体系', type: 'text', placeholder: '所属修炼体系（Phase 37 后可关联）' },
+      // Phase 37 超凡体系落地后升级为 ref→powerSystems；当前以文本占位
+      { key: 'cultivation', label: '超凡归属', type: 'text', placeholder: '所属超凡体系（Phase 37 后可关联）' },
       { key: 'realm', label: '当前境界', type: 'text' },
       { key: 'body', label: '体型外貌', type: 'longtext' },
       { key: 'habit', label: '习性性情', type: 'longtext' },
@@ -244,7 +244,7 @@ export const BUILTIN_CATEGORIES: BuiltInCategorySeed[] = [
   {
     domain: 'humanity', builtInKey: 'artifact', name: '人工器物', icon: '🗡️',
     fields: [
-      { key: 'type', label: '类别', type: 'select', options: ['武器', '防具', '法器', '丹药', '功法秘籍', '阵法', '材料', '其他'] },
+      { key: 'type', label: '类别', type: 'select', options: ['武器', '防具', '器物', '药剂', '典籍', '机关', '材料', '其他'] },
       { key: 'rank', label: '品级品阶', type: 'select', options: PIN_JI_OPTIONS },
       { key: 'appearance', label: '外观', type: 'longtext' },
       { key: 'effect', label: '能力效果', type: 'longtext' },

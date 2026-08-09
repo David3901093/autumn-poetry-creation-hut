@@ -216,10 +216,10 @@ export const WORLD_RULE_TREE: WorldRuleNodeDef[] = [
   {
     id: 'supernatural', label: '力量与超自然', icon: '✨',
     children: [
-      { id: 'supernatural.system', label: '力量体系', icon: '🔥', hints: ['修炼等级', '规则限制', '晋升路径'] },
-      { id: 'supernatural.beings', label: '超自然存在', icon: '👹', hints: ['神明', '妖魔', '鬼怪', '仙人'] },
-      { id: 'supernatural.artifacts', label: '灵材法器', icon: '💎', hints: ['法宝', '丹药', '灵石', '阵法'] },
-      { id: 'supernatural.impact', label: '力量与社会', icon: '⚡', hints: ['修士vs凡人', '力量vs权力', '管理制度'] },
+      { id: 'supernatural.system', label: '超凡体系', icon: '🔥', hints: ['能力阶位', '规则限制', '成长路径'] },
+      { id: 'supernatural.beings', label: '超自然存在', icon: '👹', hints: ['神灵', '异兽', '亡灵', '超凡者'] },
+      { id: 'supernatural.artifacts', label: '关键资源与器物', icon: '💎', hints: ['圣物', '药剂', '能量物质', '机关阵法'] },
+      { id: 'supernatural.impact', label: '力量与社会', icon: '⚡', hints: ['超凡者vs凡人', '力量vs权力', '管理制度'] },
     ],
   },
 ]

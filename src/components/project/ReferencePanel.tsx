@@ -568,7 +568,7 @@ function DeepAnalysisTab({
           </>
         ) : (
           <>
-            上传优秀网文 / 小说样本，让 AI 从
+            上传优秀作品样本，让 AI 从
             <span className="text-accent font-medium"> 叙事架构、开篇技法、情节节奏、人物塑造、冲突升级、伏笔悬念、文笔对话、世界观构建 </span>
             八个维度提炼创作方法论。分析结果永久保留在浏览器本地，创作时可「引用手法」注入 AI prompt 上下文。
           </>

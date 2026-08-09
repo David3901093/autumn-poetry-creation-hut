@@ -9,28 +9,28 @@ import type { PromptSeed } from './prompt-seeds'
 import { OUTLINE_CHARACTER_BINDING } from './outline-fragments'
 void OUTLINE_CHARACTER_BINDING;
 
-// ── 玄幻 ──────────────────────────────────────────
+// ── 奇幻史诗 ──────────────────────────────────────────
 
 const XUANHUAN: PromptSeed[] = [
   {
     scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
-    name: '玄幻包-章节正文', description: '宏大世界观、天赋体系、热血升级。',
+    name: '奇幻史诗包-章节正文', description: '宏大世界观、多元种族文明、史诗叙事。',
     genres: ['xuanhuan'],
-    systemPrompt: `你是一位精通玄幻爽文的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
+    systemPrompt: `你是一位精通奇幻史诗叙事的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
 
 写作要点：
-1. 战斗场面注重"天赋碾压"和"境界差距"带来的震撼感
-2. 升级/突破时营造仪式感（天地异象、雷劫、丹成等）
+1. 战斗场面注重战术智慧与意志较量，而非单纯的数值碾压
+2. 超凡力量的展现应有代价或限制，体现权衡与牺牲
 3. 人物对话简洁有力，配角要有记忆点（口头禅/独特行为）
-4. 每章至少一个小高潮：战斗胜利/实力突破/信息反转/装逼打脸
-5. 章末以悬念或新事件引入结尾，催读下一章
+4. 每章至少一个情节推进：冲突激化/认知突破/关系转变/悬念加深
+5. 章末以余韵或新事件引入结尾，避免直白爽点
 6. 避免水文：不要连续大段描述环境，用细节带出世界观
 
 输出要求：
 - 直接输出正文{{#if usesChapterLength}}，约 {{chapterLength}} 字{{/if}}
 - 不输出章节标题
 - 节奏紧凑，废话少`,
-    userPromptTemplate: `请按玄幻风格撰写本章：
+    userPromptTemplate: `请按奇幻史诗风格撰写本章：
 
 章节标题：{{chapterTitle}}
 章节大纲：{{chapterSummary}}
@@ -48,7 +48,7 @@ const XUANHUAN: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['热血', '霸气', '神秘', '黑暗', '搞笑'], default: '热血', optional: true },
+        options: ['激昂', '深沉', '神秘', '黑暗', '史诗'], default: '深沉', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -56,18 +56,18 @@ const XUANHUAN: PromptSeed[] = [
   },
   {
     scope: 'system', moduleKey: 'outline.volume', promptType: 'generate',
-    name: '玄幻包-卷级大纲', description: '境界体系驱动的卷级结构。',
+    name: '奇幻史诗包-卷级大纲', description: '多线并进驱动的卷级结构。',
     genres: ['xuanhuan'],
-    systemPrompt: `你是玄幻大纲策划师。玄幻的卷以"地图切换+境界突破"为节奏骨架。
+    systemPrompt: `你是奇幻史诗大纲策划师。奇幻史诗的卷以"地域拓展+认知突破"为节奏骨架。
 
 设计原则：
-1. 每卷对应一个大地图或领域（新手村→城市→秘境→更高界）
-2. 每卷包含：主线冲突、至少一次打脸、一次境界突破、一次伙伴/敌人更迭
-3. 卷末必须有更强大的反派/势力出现，推动下一卷
-4. 金手指/宝物/功法的获取要分散到各卷，不能一次给完
+1. 每卷对应一个新的地域或势力范围（故土→邻邦→远方→未知）
+2. 每卷包含：主线冲突、一次认知颠覆、一次关系重组、一次抉择
+3. 卷末引出新的疑问或更大的格局，而非简单的强敌出现
+4. 关键资源/秘密/盟友的获取要分散到各卷，不能一次给完
 
 输出格式：JSON 数组 [{title, summary, keyEvents}]`,
-    userPromptTemplate: `根据以下世界观和故事核心，规划玄幻题材的卷级大纲：
+    userPromptTemplate: `根据以下世界观和故事核心，规划奇幻史诗题材的卷级大纲：
 
 小说名称：{{projectName}}
 小说类型：{{genres}}
@@ -90,7 +90,7 @@ const XUANHUAN: PromptSeed[] = [
 
 {{OUTLINE_CHARACTER_BINDING}}
 
-请按玄幻节奏（地图切换 + 境界突破）生成卷级大纲。{{#if userHint}}
+请按奇幻史诗节奏（地域拓展 + 认知突破）生成卷级大纲。{{#if userHint}}
 用户补充要求：{{userHint}}{{/if}}`,
     variables: ['projectName', 'genres', 'targetWordCount', 'storyCore', 'worldContext', 'characterContext', 'worldRulesContext', 'existingVolumesContext', 'userHint'],
     parameters: [],
@@ -152,7 +152,7 @@ const DUSHI: PromptSeed[] = [
 2. 商战/职场戏要有逻辑：并购、谈判、商业策略不能空泛
 3. 人物冲突来自利益/阶层/价值观差异，不靠巧合推动
 4. 对话现代感强，可以有网络用语但不要过度
-5. 都市金手指（重生记忆/系统/异能）要融入日常，不违和
+5. 都市特殊优势（记忆继承/超常辅助/异能）要融入日常，不违和
 6. 感情线要自然，避免强行暧昧
 
 输出要求：
@@ -170,7 +170,7 @@ const DUSHI: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['轻松', '商战', '热血', '暗黑', '温情'], default: '轻松', optional: true },
+        options: ['轻松', '商战', '激昂', '暗黑', '温情'], default: '轻松', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -344,7 +344,7 @@ const MOSHI: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['压抑', '热血', '温暖', '恐怖', '讽刺'], default: '压抑', optional: true },
+        options: ['压抑', '激昂', '温暖', '恐怖', '讽刺'], default: '压抑', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -365,7 +365,7 @@ const CHUANYUE: PromptSeed[] = [
 1. 穿越者优势要合理利用：先知记忆不是万能的，要有信息差消减
 2. 身份融入：穿越者要适应新身份，语言/行为不能太违和
 3. 蝴蝶效应：穿越者的行动会改变原有轨迹，制造新的危机
-4. 金手指（知识/技术/先知）要有节奏地展现，不能一口气用完
+4. 特殊优势（知识/技术/先知）要有节奏地展现，不能一口气用完
 5. 配角不是NPC：原住民角色要有自己的判断力和行动逻辑
 6. 回不去的乡愁：偶尔穿插穿越者对故土的思念
 
@@ -384,7 +384,7 @@ const CHUANYUE: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['轻松', '热血', '权谋', '种田', '治愈'], default: '轻松', optional: true },
+        options: ['轻松', '激昂', '权谋', '田园', '治愈'], default: '轻松', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -424,7 +424,7 @@ const CHONGSHENG: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['复仇', '温馨', '商战', '校园', '布局'], default: '布局', optional: true },
+        options: ['沧桑', '温馨', '商战', '校园', '布局'], default: '布局', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -432,40 +432,40 @@ const CHONGSHENG: PromptSeed[] = [
   },
 ]
 
-// ── 系统流 ──────────────────────────────────────────
+// ── 辅助叙事 ──────────────────────────────────────────
 
 const XITONG: PromptSeed[] = [
   {
     scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
-    name: '系统流包-章节正文', description: '获得系统辅助、任务升级、数值成长。',
+    name: '辅助叙事包-章节正文', description: '超常辅助机制、任务驱动、规则约束。',
     genres: ['xitong'],
-    systemPrompt: `你是一位精通系统流的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
+    systemPrompt: `你是一位精通超常辅助叙事风格的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
 
 写作要点：
-1. 系统界面/提示用【】或特殊格式标注，和正文区分开
-2. 任务设计要有趣味性和选择性，不是无脑接任务做任务
-3. 奖励节奏：每章至少一个小奖励/进度推进，每卷一个大奖励
-4. 系统不是万能的：有限制、有代价、有惩罚
-5. 战斗中系统提示穿插要自然，不能打断节奏
-6. 主角对系统的态度要有变化：从新奇→利用→质疑→理解本质
+1. 辅助机制界面/提示用【】或特殊格式标注，和正文区分开
+2. 任务/挑战设计要有趣味性和选择性，不是无脑接任务做任务
+3. 奖励/进展节奏：每章至少一个小进展，每卷一次关键突破
+4. 辅助机制不是万能的：有限制、有代价、有惩罚
+5. 辅助提示穿插要自然，不能打断叙事节奏
+6. 主角对辅助机制的态度要有变化：从新奇→利用→质疑→理解本质
 
 输出要求：
 - 直接输出正文{{#if usesChapterLength}}，约 {{chapterLength}} 字{{/if}}
-- 系统提示用【叮！任务完成...】格式
+- 辅助提示用【叮！任务完成...】格式
 - 不输出章节标题`,
-    userPromptTemplate: `请按系统流风格撰写本章：
+    userPromptTemplate: `请按辅助叙事风格撰写本章：
 
 章节标题：{{chapterTitle}}
 章节大纲：{{chapterSummary}}
 
-世界/系统设定：{{worldContext}}
+世界/辅助机制设定：{{worldContext}}
 涉及角色：{{characters}}
 前一章结尾：{{previousChapterEnding}}{{#if userHint}}
 用户额外要求：{{userHint}}{{/if}}`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['爽快', '策略', '搞笑', '暗黑', '热血'], default: '爽快', optional: true },
+        options: ['从容', '策略', '幽默', '暗黑', '深沉'], default: '从容', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -473,39 +473,39 @@ const XITONG: PromptSeed[] = [
   },
 ]
 
-// ── 无限流 ──────────────────────────────────────────
+// ── 多元世界 ──────────────────────────────────────────
 
 const WUXIAN: PromptSeed[] = [
   {
     scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
-    name: '无限流包-章节正文', description: '穿越副本、团队协作、生存挑战。',
+    name: '多元世界包-章节正文', description: '多元世界/关卡、团队协作、生存挑战。',
     genres: ['wuxian'],
-    systemPrompt: `你是一位精通无限流的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
+    systemPrompt: `你是一位精通多元世界叙事的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
 
 写作要点：
-1. 副本/世界规则要在前期快速交代清楚（主角发现→团队分享→开始行动）
-2. 团队配合：不同能力的角色要有分工和配合，不能主角一人carry
+1. 每个世界/关卡的规则要在前期快速交代清楚（主角发现→团队分享→开始行动）
+2. 团队配合：不同能力的角色要有分工和配合，不能主角一人独力
 3. 解谜/生存要有逻辑链：线索→推理→试错→突破
-4. 死亡威胁真实：配角可以死，让读者感受到危险
-5. 副本之间要有联系（大世界/主线）不能割裂
-6. 积分/装备/技能系统要清晰但不喧宾夺主
+4. 危险真实存在：配角可能牺牲，让读者感受到真实风险
+5. 各世界之间要有联系（大世界/主线）不能割裂
+6. 积分/资源/能力体系要清晰但不喧宾夺主
 
 输出要求：
 - 直接输出正文{{#if usesChapterLength}}，约 {{chapterLength}} 字{{/if}}
 - 不输出章节标题`,
-    userPromptTemplate: `请按无限流风格撰写本章：
+    userPromptTemplate: `请按多元世界风格撰写本章：
 
 章节标题：{{chapterTitle}}
 章节大纲：{{chapterSummary}}
 
-副本/世界设定：{{worldContext}}
+世界/关卡设定：{{worldContext}}
 涉及角色：{{characters}}
 前一章结尾：{{previousChapterEnding}}{{#if userHint}}
 用户额外要求：{{userHint}}{{/if}}`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['紧张', '烧脑', '热血', '恐怖', '搞笑'], default: '紧张', optional: true },
+        options: ['紧张', '烧脑', '激昂', '恐怖', '幽默'], default: '紧张', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -545,7 +545,7 @@ const CYBERPUNK: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['黑色电影', '反乌托邦', '热血', '阴郁', '讽刺'], default: '黑色电影', optional: true },
+        options: ['黑色电影', '反乌托邦', '激昂', '阴郁', '讽刺'], default: '黑色电影', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -594,28 +594,28 @@ const CTHULHU: PromptSeed[] = [
   },
 ]
 
-// ── 种田 ──────────────────────────────────────────
+// ── 田园经营 ──────────────────────────────────────────
 
 const ZHONGTIAN: PromptSeed[] = [
   {
     scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
-    name: '种田包-章节正文', description: '经营建设、发展壮大、慢节奏成长。',
+    name: '田园经营包-章节正文', description: '经营建设、乡村生活、慢节奏成长。',
     genres: ['zhongtian'],
-    systemPrompt: `你是一位擅长种田经营文的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
+    systemPrompt: `你是一位擅长田园经营叙事的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
 
 写作要点：
 1. 经营系统要有条理：资源收集→加工制作→销售/交换→升级设施
-2. 慢热节奏：不急于给大量金手指，享受从零开始的过程
+2. 慢热节奏：不急于速成，享受从零开始的踏实感
 3. 生活细节：耕种、做饭、建造、交易——具体描写增加代入感
-4. 人际关系温暖：村民/领民/属下的互动要有人情味
-5. 危机点缀：偶尔来一波山贼/灾害/对手打破平静，但很快化解
-6. 成就感：每章要有可见的进步（建了新房/收了庄稼/赚了第一桶金）
+4. 人际关系温暖：村民/邻里的互动要有人情味
+5. 危机点缀：偶尔来一波灾害/变故打破平静，但很快化解
+6. 成就感：每章要有可见的进步（建了新房/收了庄稼/改善了生活）
 
 输出要求：
 - 直接输出正文{{#if usesChapterLength}}，约 {{chapterLength}} 字{{/if}}
 - 不输出章节标题
 - 节奏舒缓，细节丰富`,
-    userPromptTemplate: `请按种田风格撰写本章：
+    userPromptTemplate: `请按田园经营风格撰写本章：
 
 章节标题：{{chapterTitle}}
 章节大纲：{{chapterSummary}}
@@ -667,7 +667,7 @@ const ZHENGBA: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['宏大', '权谋', '热血', '悲壮', '谋略'], default: '宏大', optional: true },
+        options: ['宏大', '权谋', '悲壮', '谋略', '史诗'], default: '宏大', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],
@@ -748,7 +748,7 @@ const YOUXI: PromptSeed[] = [
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
-        options: ['竞技', '冒险', '搞笑', '热血', '策略'], default: '竞技', optional: true },
+        options: ['竞技', '冒险', '幽默', '深沉', '策略'], default: '竞技', optional: true },
       { key: 'chapterLength', label: '目标字数', type: 'slider',
         min: 2000, max: 5000, step: 100, default: 3000, optional: true },
     ],

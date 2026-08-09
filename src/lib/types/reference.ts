@@ -75,7 +75,7 @@ export type CreateReferenceInput = Omit<Reference, 'id' | 'createdAt' | 'updated
  *
  * 维度设计理念：
  *   1. narrativeStructure  叙事架构 —— 视角、时间线、POV 切换
- *   2. openingTechnique    开篇与黄金三章 —— 钩子、角色引入、世界展示节奏
+ *   2. openingTechnique    开篇技法 —— 钩子、角色引入、世界展示节奏
  *   3. plotRhythm          情节结构与节奏 —— 起承转合、高潮分布、张弛有度
  *   4. characterCraft      人物塑造 —— 多维人物、弧线、标签、动态变化
  *   5. conflictEscalation  冲突与升级 —— 外在/内在冲突链、压力曲线
@@ -98,7 +98,7 @@ export interface ReferenceChunkAnalysis {
   // ── 13 个小说维度（每个维度一段 Markdown 文字；key 与 WritingTechniques 统一） ──
   /** 叙事视角与手法 */
   narrativeStyle?: string
-  /** 开篇技法 / 黄金三章 */
+  /** 开篇技法 */
   openingTechnique?: string
   /** 情节结构与套路 */
   plotStructure?: string

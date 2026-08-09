@@ -25,8 +25,8 @@ interface LegacyFaction {
 }
 
 const ITEM_TYPE_LABEL: Record<string, string> = {
-  weapon: '武器', armor: '防具', artifact: '法器', pill: '丹药',
-  material: '材料', manual: '功法秘籍', formation: '阵法', special: '其他', other: '其他',
+  weapon: '武器', armor: '防具', artifact: '器物', pill: '药剂',
+  material: '材料', manual: '典籍', formation: '机关', special: '其他', other: '其他',
 }
 
 /** 在事务内找到(或按内置 seed 创建)某项目的指定内置分类,返回其 id */
