@@ -111,9 +111,9 @@ export default function CommandPanel({ workId }: Props) {
       setError('无法写出配置文件。请在弹出的目录选择框里选择项目根目录。')
       return
     }
-    // 提示用户去 ZCode 执行 /write
+    // 提示用户去 ZCode 执行 /写
     setError(null)
-    await add({ workId, type: 'idea', content: `配置已写出。请在 ZCode 执行 /write 生成《${work.title}》。生成完后切回浏览器，页面会自动读取结果。` })
+    await add({ workId, type: 'idea', content: `配置已写出到项目根目录。现在请切换到 ZCode 桌面程序，执行 /写 生成《${work.title}》。完成后切回浏览器，页面会自动检测生成结果（最长 60 秒）。` })
     // 启动轮询（每 2 秒检查 作品/ 目录，30 秒超时）
     resetKnownOutputs()
     if (pollTimer.current) clearInterval(pollTimer.current)

@@ -58,60 +58,76 @@ const SECTIONS: Section[] = [
     content: (
       <div className="space-y-3">
         <p className="text-sm text-text-secondary leading-relaxed">
-          使用 AI 功能前，去「设置」页填 API Key。三种方案按需选：
+          网页本身就是一个完整的创作工具，AI 生成全程在浏览器内完成，不需要其他程序。
+          使用 AI 功能前，去「设置」页填 API Key 即可。
         </p>
         <div className="space-y-2.5">
           <div className="p-3 rounded-lg border border-accent/30 bg-accent/5">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-semibold text-accent">① 用 ZCode 写（零配置、免费）</p>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent">推荐新手</span>
+              <p className="text-sm font-semibold text-accent">① 网页内直接生成（推荐）</p>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent">内置 · 一键</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              <strong>什么是 ZCode：</strong>ZCode 是你在电脑上安装的一个桌面程序（类似微信客户端），
-              它内置了 AI 写作能力。你<strong>正在看的这个网页</strong>和 ZCode 是两个独立窗口，但它们共用同一个数据仓库。
+              在设置里填好 API Key（DeepSeek / Qwen / GLM 等任一 provider），
+              然后在命令区输入指令、点「发送」，AI 就<strong>在当前页面内</strong>流式生成正文，
+              无需切换任何程序，无需复制粘贴。这是网页的<strong>原生功能</strong>。
             </p>
-            <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary space-y-1">
-              <p className="font-semibold text-text-primary">三个角色的关系：</p>
-              <p>🔹 <strong>ZCode 桌面程序</strong> = 打字、跟 AI 对话、生成正文的地方</p>
-              <p>🔹 <strong>这个网页（文创小助手）</strong> = 存放作品、管理项目、看目录的地方</p>
-              <p>🔹 <strong>你的电脑硬盘 / 浏览器 IndexedDB</strong> = 两边共享的数据库</p>
-            </div>
-            <p className="mt-2 text-xs font-semibold text-text-primary">怎么用：</p>
-            <div className="mt-1.5 space-y-1.5 text-[11px] text-text-secondary">
-              <p><strong>第 1 步：</strong>同时打开两个窗口——一边是 ZCode 桌面程序，一边是这个网页（浏览器）。</p>
-              <p><strong>第 2 步：</strong>在 ZCode 里输入 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code> 开头的话，例如：</p>
-              <p className="pl-4 text-text-muted">
-                <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写 武则天驯马的一段，200 字</code>
-              </p>
-              <p><strong>第 3 步：</strong>ZCode 会生成正文 → 你复制 → 粘贴到这个网页的「正文区」。</p>
-              <p><strong>第 4 步：</strong>回到这个网页点保存，作品就存在项目里了。</p>
-            </div>
-            <div className="mt-2 p-2 bg-accent/5 border border-accent/20 rounded text-[11px] text-text-secondary">
-              <strong>优点：</strong>不用注册任何账号、不用填 API Key、完全免费。<br />
-              <strong>缺点：</strong>需要 ZCode + 网页两个窗口来回切换；正文需要手动复制粘贴，不能一键插入。
+            <div className="mt-2 p-2 bg-accent/5 border border-accent/20 rounded text-[11px] text-text-secondary space-y-0.5">
+              <p><strong>步骤：</strong>设置 → AI 配置 → 填 API Key → 回到命令区 → 点「发送」</p>
+              <p><strong>优点：</strong>一键生成、流式显示、可插回正文、支持 Agent 模式。</p>
+              <p><strong>缺点：</strong>需要 API Key（DeepSeek 约 ¥1 / 百万 token，很便宜）。</p>
             </div>
           </div>
           <div className="p-3 rounded-lg border border-border bg-bg-elevated">
             <div className="flex items-center justify-between mb-1.5">
               <p className="text-sm font-semibold text-text-primary">② DeepSeek API</p>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">推荐长期使用</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">方案① 的 provider 之一</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
               性价比之王（约 ¥1 / 百万 token）。OpenAI 兼容最干净、长文写作友好。
-              需自行注册充值。浏览器可直连（无 CORS）。
+              浏览器可直连（无 CORS）。填进设置页即可使用方案①。
             </p>
           </div>
           <div className="p-3 rounded-lg border border-border bg-bg-elevated">
             <div className="flex items-center justify-between mb-1.5">
               <p className="text-sm font-semibold text-text-primary">③ 火山引擎（豆包）</p>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">需代理</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">方案① 的 provider 之一</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              国内大厂，服务稳定。订阅套餐额度限特定场景，需另充按量 token。
-              浏览器直连有 CORS，<strong>必须走代理</strong>：
+              国内大厂，服务稳定。浏览器直连有 CORS，<strong>必须走代理</strong>：
               <code className="ml-1 px-1 py-0.5 bg-bg-hover rounded text-[10px]">/doubao-proxy/api/v3</code>
               + 接入点 ID。
             </p>
+          </div>
+
+          <div className="p-3 rounded-lg border border-border bg-bg-elevated">
+            <div className="flex items-center justify-between mb-1.5">
+              <p className="text-sm font-semibold text-text-primary">④ ZCode 桥模式（可选）</p>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-hover text-text-muted">需手动操作</span>
+            </div>
+            <p className="text-xs text-text-secondary leading-relaxed">
+              <strong>ZCode 是另一个独立的桌面程序，不是网页内置的功能。</strong>网页与 ZCode 之间没有直接的程序调用接口，
+              只能通过文件系统"桥接"：网页把配置写到硬盘 → 你在 ZCode 里手动执行 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code> → 网页检测硬盘上的生成结果。
+              <strong>这仍然需要两个程序来回切换。</strong>仅在你不想配 API Key、又不介意手动操作时考虑。
+            </p>
+            <div className="mt-2 p-2 bg-bg-surface/80 rounded border border-border text-[11px] text-text-secondary space-y-1">
+              <p className="font-semibold text-text-primary">为什么无法一键：</p>
+              <p>🔹 网页运行在浏览器沙箱里，无法直接启动或调用桌面上的 ZCode 程序</p>
+              <p>🔹 ZCode 本身不提供 HTTP 接口供网页调用</p>
+              <p>🔹 目前唯一的桥接方式是通过 File System Access API 读写共享文件夹</p>
+            </div>
+            <p className="mt-2 text-xs font-semibold text-text-primary">如果用：</p>
+            <div className="mt-1.5 space-y-1.5 text-[11px] text-text-secondary">
+              <p><strong>第 1 步：</strong>设置页 → 外观 → 开启「ZCode 生成模式」开关。</p>
+              <p><strong>第 2 步：</strong>散文侧栏 → 生成模式 → 选「ZCode 模式」。</p>
+              <p><strong>第 3 步：</strong>在命令区输入指令并发送 → 网页自动写出配置文件到项目根目录。</p>
+              <p><strong>第 4 步：</strong>切换到 ZCode 桌面程序，执行 <code className="px-1 py-0.5 bg-bg-hover rounded text-[10px]">/写</code>。</p>
+              <p><strong>第 5 步：</strong>切回网页，等待网页自动检测生成结果（最长 60 秒）。</p>
+            </div>
+            <div className="mt-2 p-2 bg-accent/5 border border-accent/20 rounded text-[11px] text-text-secondary">
+              <strong>优点：</strong>不用注册账号、不用充钱。<br />
+              <strong>缺点：</strong>需要 Chrome/Edge、需要 ZCode 程序、需要手动执行命令、两个窗口切换、不能一键插入。
+            </div>
           </div>
         </div>
         <div className="mt-3 p-3 bg-warning/5 border border-warning/20 rounded-lg text-xs text-warning">

@@ -187,7 +187,7 @@ export default function EssaySidebar({ workId, category }: Props) {
               className="w-full px-2 py-1.5 text-sm bg-bg-elevated border border-border rounded-lg text-text-primary"
             >
               <option value="api">API 模式（默认，直接生成）</option>
-              {zcodeModeEnabled && <option value="zcode">ZCode 模式（不耗 token，需手动敲 /write）</option>}
+              {zcodeModeEnabled && <option value="zcode">ZCode 桥模式（需手动在 ZCode 中执行 /写，两个程序切换）</option>}
             </select>
           </Field>
         </>
