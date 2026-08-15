@@ -97,6 +97,12 @@ export default function EssayWorkspacePage() {
     if (current?.category) setActive(current.category as any)
   }, [current?.category, setActive])
 
+  // 自定义分类不做过场动画：消费掉待播标志，避免泄漏到下一个页面
+  // （否则退出自定义作品时，下一个页面的进场动画会误播，看起来像退场动画）
+  useEffect(() => {
+    if (current?.category === 'custom') window.__entryPlay = false
+  }, [current?.category])
+
   if (!current) {
     return (
       <div className="min-h-screen bg-bg-base">
@@ -228,7 +234,7 @@ export default function EssayWorkspacePage() {
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
             <div className="book-page flex-1">
-              <BodyPanel workId={current.id!} category={current.category}
+              <BodyPanel workId={current.id!} category={current.category} dockExpanded={dockExpanded}
                 toolbarSlot={
                   <EssayBookmark expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
                 }
@@ -249,7 +255,7 @@ export default function EssayWorkspacePage() {
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
             <div className="stage-center flex-1">
-              <BodyPanel workId={current.id!} category={current.category}
+              <BodyPanel workId={current.id!} category={current.category} dockExpanded={dockExpanded}
                 toolbarSlot={
                   <ScriptScroll expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
                 }
@@ -272,7 +278,7 @@ export default function EssayWorkspacePage() {
             <div className="scroll-paper flex-1">
               <span className="scroll-paper-curl-top" />
               <span className="scroll-paper-curl-bottom" />
-              <BodyPanel workId={current.id!} category={current.category}
+              <BodyPanel workId={current.id!} category={current.category} dockExpanded={dockExpanded}
                 toolbarSlot={
                   <PoetryBrush expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
                 }
@@ -294,7 +300,7 @@ export default function EssayWorkspacePage() {
               <EssaySidebar workId={current.id!} category={current.category} />
             </CollapsibleSidebar>
             <div className="flex-1 relative min-w-0 flex flex-col">
-              <BodyPanel workId={current.id!} category={current.category}
+              <BodyPanel workId={current.id!} category={current.category} dockExpanded={dockExpanded}
                 toolbarSlot={
                   <InspirationBubble expanded={dockExpanded} onToggle={() => setDockExpanded(v => !v)} />
                 }

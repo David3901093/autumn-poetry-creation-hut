@@ -81,7 +81,7 @@ describe('EntryAnimation + three.js / CSS fallback（v0.4）', () => {
     if (canvas) expect(canvas.style.pointerEvents).toBe('none')
   })
 
-  it('定时器触发后道具卸载 + entering 切到 fadein，页面内容保留', () => {
+  it('定时器触发后道具卸载 + 进入揭幕阶段，最终完成（fade）', () => {
     stubMatchMedia(false)
     vi.useFakeTimers()
     const { container } = render(
@@ -91,10 +91,30 @@ describe('EntryAnimation + three.js / CSS fallback（v0.4）', () => {
     )
     expect(container.querySelector('.entry-root')?.getAttribute('data-entering')).toBe('true')
     expect(hasEntryProp(container)).toBe(true)
-    actFn(() => { vi.advanceTimersByTime(1500) })
+    actFn(() => { vi.advanceTimersByTime(1200) })
+    // 1.2s：道具撤场，进入揭幕阶段
+    expect(container.querySelector('.entry-root')?.getAttribute('data-entering')).toBe('reveal')
+    expect(hasEntryProp(container)).toBe(false)
+    actFn(() => { vi.advanceTimersByTime(500) })
+    // 1.7s：揭幕完成
+    expect(container.querySelector('.entry-root')?.getAttribute('data-entering')).toBe('done')
+    expect(container.querySelector('.page-content')).not.toBeNull()
+    vi.useRealTimers()
+  })
+
+  it('scroll 变体维持 1.5s 直收（无揭幕阶段）', () => {
+    stubMatchMedia(false)
+    vi.useFakeTimers()
+    const { container } = render(
+      <EntryAnimation variant="scroll">
+        <span className="page-content">页面</span>
+      </EntryAnimation>,
+    )
+    actFn(() => { vi.advanceTimersByTime(1200) })
+    expect(container.querySelector('.entry-root')?.getAttribute('data-entering')).toBe('true')
+    actFn(() => { vi.advanceTimersByTime(300) })
     expect(container.querySelector('.entry-root')?.getAttribute('data-entering')).toBe('done')
     expect(hasEntryProp(container)).toBe(false)
-    expect(container.querySelector('.page-content')).not.toBeNull()
     vi.useRealTimers()
   })
 

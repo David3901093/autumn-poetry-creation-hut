@@ -7,6 +7,8 @@ interface Props {
   category?: string
   /** 工具栏右侧插槽（放文体信物） */
   toolbarSlot?: React.ReactNode
+  /** 命令区展开状态：展开时信物左移挂到命令区左缘，避免钉在视口右缘挡住命令区文字 */
+  dockExpanded?: boolean
 }
 
 /**
@@ -20,7 +22,7 @@ interface Props {
  * - 编辑模式：textarea 直接是 markdown
  * - 可视化模式：contentEditable 里是 HTML，保存时转 markdown；加载时 markdown 转 HTML
  */
-export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
+export default function BodyPanel({ workId, category, toolbarSlot, dockExpanded }: Props) {
   const work = useEssayWorkStore((s) => s.current)
 
   // 根据文体决定背景 class
@@ -363,7 +365,10 @@ export default function BodyPanel({ workId, category, toolbarSlot }: Props) {
             这里只留一个不占宽的占位，让中间居中内容不被挤到右边缘。 */}
         <div style={{ width: 0, flexShrink: 0 }} aria-hidden />
         {toolbarSlot && createPortal(
-          <div className="fixed top-[92px] right-4 flex items-center justify-end" style={{ zIndex: 35 }}>
+          <div
+            className="fixed top-[92px] flex items-center justify-end transition-[right] duration-[280ms] ease-[ease]"
+            style={{ zIndex: 35, right: dockExpanded ? 376 : 16 }}
+          >
             {toolbarSlot}
           </div>,
           document.body

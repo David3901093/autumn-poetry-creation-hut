@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import EntrySceneCanvas from './EntrySceneCanvas'
 
 // 全局标志：点击导航进入时设 true（播开场），后退时不设（默认 undefined，不播）
 declare global {
@@ -49,12 +50,32 @@ export default function EntryAnimation({ variant, children }: Props) {
   const wantPlay = snapshotRef.current === true || snapshotRef.current === undefined
   const skip = reduce || !wantPlay
 
-  const [entering, setEntering] = useState<'true' | 'done'>(skip ? 'done' : 'true')
+  const [entering, setEntering] = useState<'true' | 'reveal' | 'done'>(skip ? 'done' : 'true')
   const [done, setDone] = useState(skip)
   const timerRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (skip) return
+    // 除小说（scroll）外的变体：道具 1.2s 收势即撤画布，真实页面以 clip-path 揭幕接力
+    // （book/curtain 从中缝向两侧、brush 自上而下、fade 中心扩散），1.65s 完成。
+    // 揭幕是 mask 展开不是淡入；scroll 维持 1.5s 直收
+    if (variant !== 'scroll') {
+      // 剧本整体放缓：道具收势更久、揭幕更长，避免闪现
+      const propsMs = variant === 'curtain' ? 1600 : 1200
+      const revealMs = variant === 'curtain' ? 700 : 450
+      const tReveal = window.setTimeout(() => {
+        setDone(true)
+        setEntering('reveal')
+      }, propsMs)
+      const tDone = window.setTimeout(() => {
+        setEntering('done')
+        window.__entryPlay = false
+      }, propsMs + revealMs + 50)
+      return () => {
+        window.clearTimeout(tReveal)
+        window.clearTimeout(tDone)
+      }
+    }
     // 播完后清零 __entryPlay，避免后退导航误播
     timerRef.current = window.setTimeout(() => {
       setDone(true)
@@ -64,7 +85,7 @@ export default function EntryAnimation({ variant, children }: Props) {
     return () => {
       if (timerRef.current != null) window.clearTimeout(timerRef.current)
     }
-  }, [skip])
+  }, [skip, variant])
 
   return (
     <>
@@ -72,46 +93,8 @@ export default function EntryAnimation({ variant, children }: Props) {
       <div data-entering={entering} data-variant={variant} data-done={done} className="entry-root">
         {children}
       </div>
-      {/* CSS 3D 道具：展开后淡出卸载 */}
-      {!done && (
-        <div className="entry-curtain-stage fixed inset-0 z-[100] pointer-events-none" data-entry={variant}>
-          {variant === 'scroll' && (
-            <>
-              <div className="entry-scroll-paper" />
-              <div className="entry-scroll-rod entry-scroll-rod-top" />
-              <div className="entry-scroll-rod entry-scroll-rod-bottom" />
-            </>
-          )}
-          {variant === 'book' && (
-            <>
-              <div className="entry-book-page entry-book-page-left" />
-              <div className="entry-book-page entry-book-page-right" />
-            </>
-          )}
-          {variant === 'curtain' && (
-            <>
-              <div className="entry-curtain-rod" />
-              <div className="entry-stage-curtain entry-stage-curtain-left">
-                <span className="entry-curtain-fold" /><span className="entry-curtain-fold" />
-                <span className="entry-curtain-fold" /><span className="entry-curtain-fold" />
-                <span className="entry-curtain-fold" />
-              </div>
-              <div className="entry-stage-curtain entry-stage-curtain-right">
-                <span className="entry-curtain-fold" /><span className="entry-curtain-fold" />
-                <span className="entry-curtain-fold" /><span className="entry-curtain-fold" />
-                <span className="entry-curtain-fold" />
-              </div>
-            </>
-          )}
-          {variant === 'brush' && (
-            <>
-              <div className="entry-brush-ink" />
-              <div className="entry-brush-stroke" />
-            </>
-          )}
-          {variant === 'fade' && <div className="entry-fade-veil" />}
-        </div>
-      )}
+      {/* 道具层：优先 three.js 三维开场（WebGL 可用时），不可用自动退回 CSS 道具 */}
+      {!done && <EntrySceneCanvas variant={variant} />}
     </>
   )
 }

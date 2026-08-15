@@ -2307,6 +2307,41 @@ body {
   animation: entry-anim-fade-main 0.8s 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
+/* ── 揭幕收尾（方案一）：道具 1.2s 收势撤场，真实页面用 clip-path 展开接力。
+      揭幕是 mask 展开不是淡入；未揭开区域露出 .entry-root 背景读作纸边。
+      book 从中缝向两侧（书脊裂开）；curtain/brush 自上而下——
+      幕布收势向上、页面下行展开，一升一降交错；笔落纸行同向；
+      fade 中心扩散（中性页）── */
+@keyframes entry-reveal-split {
+  0%   { -webkit-clip-path: inset(0 49% 0 49%); clip-path: inset(0 49% 0 49%); }
+  100% { -webkit-clip-path: inset(0 0 0 0); clip-path: inset(0 0 0 0); }
+}
+.entry-root[data-entering='reveal'][data-variant='book'] {
+  background: var(--bg-base);
+  animation: entry-reveal-split 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes entry-reveal-drop {
+  0%   { -webkit-clip-path: inset(0 0 100% 0); clip-path: inset(0 0 100% 0); }
+  100% { -webkit-clip-path: inset(0 0 0 0); clip-path: inset(0 0 0 0); }
+}
+.entry-root[data-entering='reveal'][data-variant='brush'] {
+  background: var(--bg-base);
+  animation: entry-reveal-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* 剧本：幕布收势在 1.6s 才完成，揭幕放缓到 0.7s 且起手更缓，一升一落交错不闪现 */
+.entry-root[data-entering='reveal'][data-variant='curtain'] {
+  background: var(--bg-base);
+  animation: entry-reveal-drop 0.7s cubic-bezier(0.4, 0, 0.25, 1) both;
+}
+@keyframes entry-reveal-bloom {
+  0%   { -webkit-clip-path: circle(0% at 50% 50%); clip-path: circle(0% at 50% 50%); }
+  100% { -webkit-clip-path: circle(75% at 50% 50%); clip-path: circle(75% at 50% 50%); }
+}
+.entry-root[data-entering='reveal'][data-variant='fade'] {
+  background: var(--bg-base);
+  animation: entry-reveal-bloom 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @keyframes entry-page-fade-in {
   0%   { opacity: 0; }
   100% { opacity: 1; }

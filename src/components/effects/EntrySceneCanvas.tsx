@@ -153,40 +153,62 @@ function initScene(
   dirLight.position.set(2, 3, 5)
   scene.add(dirLight)
 
-  const DURATION = 1200
+  const DURATION = variant === 'curtain' ? 1500 : 1200
   const FADE_START = 1200
-  const FADE_END = 1500
+  // RAF 循环终点必须晚于外层撤场时刻（curtain 1.6s 才撤场）：循环到点会销毁上下文，
+  // 画布瞬间变透明——若这发生在撤场之前，页面会先透出、再被揭幕剪掉，产生闪动
+  const FADE_END = variant === 'curtain' ? 1700 : 1500
 
-  const pageMaterial = (color: THREE.Color) => new THREE.MeshStandardMaterial({
-    color, side: THREE.DoubleSide, roughness: 0.85, metalness: 0.05,
-  })
-
-  let update: (progress: number) => void
+  let update: (progress: number, elapsedMs: number) => void
 
   if (variant === 'book') {
-    const pageW = 5, pageH = 7
-    const leftPage = new THREE.Mesh(new THREE.PlaneGeometry(pageW, pageH, 8, 12), pageMaterial(surfaceColor))
-    leftPage.geometry.translate(-pageW / 2, 0, 0)
-    scene.add(leftPage)
-    const rightPage = new THREE.Mesh(new THREE.PlaneGeometry(pageW, pageH, 8, 12), pageMaterial(surfaceColor))
-    rightPage.geometry.translate(pageW / 2, 0, 0)
-    scene.add(rightPage)
+    // 双页书封：铰链在中央书脊，左右两页向两侧旋开（远离镜头方向）
+    const pageW = 7, pageH = 8
+    // 无光照纯色：纸面比背景深 3%，边缘再深一档当纸边，立体感来自色差而非阴影
+    const faceMat = new THREE.MeshBasicMaterial({
+      color: bgColor.clone().multiplyScalar(0.97),
+      side: THREE.DoubleSide,
+    })
+    const rimMat = new THREE.MeshBasicMaterial({
+      color: bgColor.clone().multiplyScalar(0.90),
+      side: THREE.DoubleSide,
+    })
+    const pageGeo = (w: number, h: number, dir: number) => {
+      const g = new THREE.PlaneGeometry(w, h)
+      g.translate((dir * w) / 2, 0, 0)
+      return g
+    }
+    const makePage = (dir: number) => {
+      const page = new THREE.Group()
+      const rim = new THREE.Mesh(pageGeo(pageW + 0.16, pageH + 0.16, dir), rimMat)
+      rim.position.z = -0.012
+      page.add(rim)
+      page.add(new THREE.Mesh(pageGeo(pageW, pageH, dir), faceMat))
+      return page
+    }
+    const leftPage = makePage(-1)
+    const rightPage = makePage(1)
+    scene.add(leftPage, rightPage)
     const spine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.2, pageH, 0.4),
+      new THREE.BoxGeometry(0.18, pageH + 0.3, 0.36),
       new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.7 }),
     )
     scene.add(spine)
     camera.position.set(0, 0, 7)
     update = (p) => {
-      const angle = p * Math.PI * 0.58
-      leftPage.rotation.y = angle
-      rightPage.rotation.y = -angle
-      const bulge = Math.sin(p * Math.PI) * 0.2
-      leftPage.position.z = bulge
-      rightPage.position.z = bulge
+      // 倒放：书页从中缝立起，缓缓向外铺开，最终平铺盖满页面
+      const angle = (1 - p) * Math.PI * 0.58
+      leftPage.rotation.y = -angle
+      rightPage.rotation.y = angle
+      const bulge = Math.sin(p * Math.PI) * 0.12
+      leftPage.position.z = -bulge
+      rightPage.position.z = -bulge
     }
   } else if (variant === 'scroll') {
-    const rodGeom = new THREE.CylinderGeometry(0.12, 0.12, 7, 16)
+    // 卷轴铺满全屏：尺寸按视口实时计算（杆长出屏、纸留余量）
+    const scrollVisH = 2 * 8 * Math.tan(Math.PI / 8) // camera z=8, fov45 的可视高度
+    const scrollVisW = scrollVisH * (window.innerWidth / window.innerHeight)
+    const rodGeom = new THREE.CylinderGeometry(0.12, 0.12, scrollVisW + 0.6, 16)
     const rodMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.5, metalness: 0.2 })
     const topRod = new THREE.Mesh(rodGeom, rodMat)
     topRod.rotation.z = Math.PI / 2
@@ -196,24 +218,27 @@ function initScene(
     scene.add(bottomRod)
     // 纸张用 MeshBasicMaterial（无光照），避免阴影扫过感
     const paper = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.5, 5, 1, 12),
+      new THREE.PlaneGeometry(scrollVisW + 0.4, scrollVisH + 0.4, 1, 12),
       new THREE.MeshBasicMaterial({ color: surfaceColor, side: THREE.DoubleSide }),
     )
     scene.add(paper)
     camera.position.set(0, 0, 8)
     update = (p) => {
-      const dist = p * 3
+      const dist = p * (scrollVisH / 2 + 0.4)
       topRod.position.y = dist
       bottomRod.position.y = -dist
       paper.scale.y = p
     }
   } else if (variant === 'curtain') {
     const curtainMat = new THREE.MeshStandardMaterial({ color: accentColor, side: THREE.DoubleSide, roughness: 0.9 })
+    // 幕布从杆上垂下（原点收到杆处），收势时 scale.y 归零即拢入杆
     const leftCurtain = new THREE.Mesh(new THREE.PlaneGeometry(4, 7, 12, 1), curtainMat)
-    leftCurtain.geometry.translate(-2, 0, 0)
+    leftCurtain.geometry.translate(-2, -3.5, 0)
+    leftCurtain.position.y = 3.6
     scene.add(leftCurtain)
     const rightCurtain = new THREE.Mesh(new THREE.PlaneGeometry(4, 7, 12, 1), curtainMat)
-    rightCurtain.geometry.translate(2, 0, 0)
+    rightCurtain.geometry.translate(2, -3.5, 0)
+    rightCurtain.position.y = 3.6
     scene.add(rightCurtain)
     const rod = new THREE.Mesh(
       new THREE.BoxGeometry(8.5, 0.2, 0.2),
@@ -222,7 +247,7 @@ function initScene(
     rod.position.y = 3.6
     scene.add(rod)
     camera.position.set(0, 0, 9)
-    update = (p) => {
+    update = (p, elapsedMs) => {
       leftCurtain.position.x = -p * 4.5
       rightCurtain.position.x = p * 4.5
       const fold = (1 - p) * 0.3
@@ -232,6 +257,11 @@ function initScene(
       for (let i = 0; i < rPos.count; i++) rPos.setZ(i, Math.sin(rPos.getX(i) * 3) * fold)
       lPos.needsUpdate = true
       rPos.needsUpdate = true
+      // 收势：幕布拢入杆、杆收拢（1000-1450ms，450ms 从容收拢不闪现）
+      const s = elapsedMs < 1000 ? 1 : Math.max(0, 1 - (elapsedMs - 1000) / 450)
+      leftCurtain.scale.y = s
+      rightCurtain.scale.y = s
+      rod.scale.x = s
     }
   } else if (variant === 'brush') {
     const brushGroup = new THREE.Group()
@@ -255,10 +285,14 @@ function initScene(
     )
     scene.add(ink)
     camera.position.set(0, 0, 8)
-    update = (p) => {
+    update = (p, elapsedMs) => {
       brushGroup.position.y = 3 - p * 5.5
       ink.scale.y = p
       ink.position.y = 1 - p * 3
+      // 收势：笔收细、墨线收窄归零（1000-1150ms），随后撤画布由上而下揭幕接力
+      const s = elapsedMs < 1000 ? 1 : Math.max(0, 1 - (elapsedMs - 1000) / 150)
+      brushGroup.scale.setScalar(s)
+      ink.scale.x = s
     }
   } else {
     const veil = new THREE.Mesh(
@@ -280,8 +314,12 @@ function initScene(
     if (!startTime) startTime = now
     const elapsed = now - startTime
     const progress = Math.min(elapsed / DURATION, 1)
-    update(easeOutCubic(progress))
-    if (elapsed >= FADE_START) {
+    const eased = variant === 'curtain'
+      ? 1 - (1 - progress) * (1 - progress) // 二次缓出：幕布拉开更从容
+      : easeOutCubic(progress)
+    update(eased, elapsed)
+    renderer.render(scene, camera)
+    if (elapsed >= FADE_START && variant === 'scroll') {
       const fadeP = Math.min((elapsed - FADE_START) / (FADE_END - FADE_START), 1)
       canvas.style.opacity = String(1 - fadeP)
     }
